@@ -13,8 +13,6 @@ public class PlayerHealth : NetworkBehaviour
     public static PlayerHealth Local { get; private set; }
 
     [SerializeField] float maxHp = 100f;
-    [SerializeField] float perfectDodgeRefund = 25f;
-    [SerializeField] float hitShake = 0.8f;
 
     readonly SyncVar<float> _hp = new();
 
@@ -52,10 +50,10 @@ public class PlayerHealth : NetworkBehaviour
         {
             // Dashed through the hit: design doc lists just-dodge reward as open, stamina refund is a placeholder.
             _perfectUntil = Time.time + 0.5f;
-            _motor.RefundStamina(perfectDodgeRefund);
+            _motor.RefundStamina(_motor.Tuning.perfectDodgeRefund);
             return;
         }
-        if (_impulse) _impulse.GenerateImpulse(hitShake);
+        if (_impulse) _impulse.GenerateImpulse(_motor.Tuning.hurtShake);
         CmdTakeDamage(damage);
     }
 

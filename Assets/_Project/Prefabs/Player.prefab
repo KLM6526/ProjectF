@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 8057136361813393802}
   - component: {fileID: 3765856604844093561}
   - component: {fileID: 6658055758944790904}
+  - component: {fileID: 5338618173109108427}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -241,16 +242,7 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
-  moveSpeed: 6
-  turnSpeed: 15
-  gravity: -25
-  dashSpeed: 18
-  dashDuration: 0.2
-  iFrameDuration: 0.15
-  dashCost: 25
-  maxStamina: 100
-  staminaRegen: 30
-  regenDelay: 0.5
+  tuning: {fileID: 11400000, guid: bd61061ed8865794a8285cd32b72e619, type: 2}
 --- !u!114 &8057136361813393802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,8 +312,6 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
   maxHp: 100
-  perfectDodgeRefund: 25
-  hitShake: 0.8
 --- !u!114 &6658055758944790904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -337,35 +327,24 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
-  combo:
-  - damage: 40
-    windup: 0.1
-    active: 0.08
-    recovery: 0.2
-    range: 2.2
-    radius: 1
-    lungeSpeed: 4
-    hitstop: 0.05
-    shake: 0.3
-  - damage: 50
-    windup: 0.1
-    active: 0.08
-    recovery: 0.22
-    range: 2.2
-    radius: 1
-    lungeSpeed: 4
-    hitstop: 0.06
-    shake: 0.4
-  - damage: 90
-    windup: 0.18
-    active: 0.1
-    recovery: 0.35
-    range: 2.8
-    radius: 1.3
-    lungeSpeed: 7
-    hitstop: 0.12
-    shake: 1
   weapon: {fileID: 2662559949969533465}
+--- !u!114 &5338618173109108427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0deb053c36ae66f4b9d11a5d81895024, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::LockOn
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+  maxDistance: 40
+  cameraTurnSpeed: 360
 --- !u!1 &6533829332162711363
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,6 +12,7 @@ public static class Phase1CombatSetup
     const string BossPath = "Assets/_Project/Prefabs/Boss.prefab";
     const string ScenePath = "Assets/_Project/Scenes/Arena.unity";
     const string MatDir = "Assets/_Project/Materials";
+    const string TuningDir = "Assets/_Project/Tuning";
 
     [MenuItem("ProjectF/Setup Phase 1 Combat")]
     public static void Run()
@@ -31,10 +32,12 @@ public static class Phase1CombatSetup
         if (!root.TryGetComponent<CinemachineImpulseSource>(out _)) root.AddComponent<CinemachineImpulseSource>();
         if (!root.TryGetComponent<PlayerHealth>(out _)) root.AddComponent<PlayerHealth>();
         if (!root.TryGetComponent<PlayerCombat>(out var combat)) combat = root.AddComponent<PlayerCombat>();
+        if (!root.TryGetComponent<LockOn>(out _)) root.AddComponent<LockOn>();
 
         var so = new SerializedObject(combat);
         so.FindProperty("weapon").objectReferenceValue = root.transform.GetChild(0);
         so.ApplyModifiedPropertiesWithoutUndo();
+        Assign(root.GetComponent<PlayerMotor>(), "tuning", Tuning<PlayerTuning>("PlayerTuning"));
 
         PrefabUtility.SaveAsPrefabAsset(root, PlayerPath);
         PrefabUtility.UnloadPrefabContents(root);
@@ -46,7 +49,7 @@ public static class Phase1CombatSetup
         var boss = new GameObject("Boss");
         boss.AddComponent<NetworkObject>();
         boss.AddComponent<NetworkTransform>();
-        boss.AddComponent<Boss>();
+        Assign(boss.AddComponent<Boss>(), "tuning", Tuning<BossTuning>("BossTuning"));
 
         // Everything within melee reach of a ground-level player (hit sphere sits ~1m up).
         AddPart(boss, "Body", PrimitiveType.Cube, new Vector3(0f, 2f, 0f), new Vector3(4f, 4f, 4f), Mat("BossBody", new Color(0.35f, 0.35f, 0.4f)), 1f, 0f);
@@ -82,6 +85,24 @@ public static class Phase1CombatSetup
         Object.DestroyImmediate(prim);
         AssetDatabase.CreateAsset(mat, path);
         return mat;
+    }
+
+    static T Tuning<T>(string name) where T : ScriptableObject
+    {
+        System.IO.Directory.CreateDirectory(TuningDir);
+        string path = $"{TuningDir}/{name}.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+        if (asset != null) return asset;
+        asset = ScriptableObject.CreateInstance<T>();
+        AssetDatabase.CreateAsset(asset, path);
+        return asset;
+    }
+
+    static void Assign(Object target, string field, Object value)
+    {
+        var so = new SerializedObject(target);
+        so.FindProperty(field).objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void SetupScene(GameObject bossPrefab)

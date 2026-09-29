@@ -1,0 +1,24 @@
+using UnityEngine;
+
+/// <summary>Boss values as an asset so Play Mode edits persist. See <see cref="PlayerTuning"/>.</summary>
+[CreateAssetMenu(menuName = "ProjectF/Boss Tuning")]
+public class BossTuning : ScriptableObject
+{
+    public float maxHp = 3000f;
+    public float turnSpeed = 90f;
+    public float idleTime = 1.5f;
+    public float staggerTime = 3f;
+    public float respawnDelay = 5f;
+
+    [Header("Slam: circle around the boss")]
+    public float slamRadius = 7f;
+    public float slamWarn = 1.2f;
+    public float slamDamage = 30f;
+
+    [Header("Stomp: circles chasing players")]
+    public int stompCount = 3;
+    public float stompRadius = 3f;
+    public float stompWarn = 0.9f;
+    public float stompInterval = 0.6f;
+    public float stompDamage = 20f;
+}

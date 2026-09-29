@@ -20,12 +20,14 @@ public class BossPart : MonoBehaviour
     Renderer _renderer;
     MaterialPropertyBlock _block;
     Color _color;
-    float _flashUntil;
+    Vector3 _restPos;
+    float _flashUntil, _shake;
 
     public void Init(Boss boss, int index)
     {
         Boss = boss;
         Index = index;
+        _restPos = transform.localPosition;
         Collider = GetComponent<Collider>();
         _renderer = GetComponent<Renderer>();
         _block = new MaterialPropertyBlock();
@@ -39,21 +41,27 @@ public class BossPart : MonoBehaviour
         if (_renderer) _renderer.enabled = !broken;
     }
 
-    /// <summary>Local-only hit flash for the attacker.</summary>
-    public void Flash()
+    /// <summary>Local-only hit reaction for the attacker: white flash and jitter, lasting the hitstop.</summary>
+    public void Flash(float duration, float shake)
     {
         if (!_renderer) return;
-        _flashUntil = Time.time + 0.08f;
+        // Floor keeps very short hitstops visible for at least a couple of frames.
+        _flashUntil = Time.time + Mathf.Max(duration, 0.05f);
+        _shake = shake;
         SetColor(Color.white);
     }
 
     void Update()
     {
-        if (_flashUntil > 0f && Time.time >= _flashUntil)
+        if (_flashUntil <= 0f) return;
+        if (Time.time < _flashUntil)
         {
-            _flashUntil = 0f;
-            SetColor(_color);
+            transform.localPosition = _restPos + Random.insideUnitSphere * _shake;
+            return;
         }
+        _flashUntil = 0f;
+        transform.localPosition = _restPos;
+        SetColor(_color);
     }
 
     void SetColor(Color c)

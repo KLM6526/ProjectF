@@ -152,23 +152,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 893dd50a30d1cb241bbd16531939596d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boss
+  m_EditorClassIdentifier: ProjectF::Boss
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 3049813400578635979}
   _networkObjectCache: {fileID: 0}
-  maxHp: 3000
-  turnSpeed: 90
-  idleTime: 1.5
-  staggerTime: 3
-  respawnDelay: 5
-  slamRadius: 7
-  slamWarn: 1.2
-  slamDamage: 30
-  stompCount: 3
-  stompRadius: 3
-  stompWarn: 0.9
-  stompInterval: 0.6
-  stompDamage: 20
+  tuning: {fileID: 11400000, guid: d66976f10ffc7e042bd44e61a161cbe1, type: 2}
 --- !u!1 &4131312655031137499
 GameObject:
   m_ObjectHideFlags: 0
@@ -293,7 +281,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4872f54f95d2284e8a29aa23ccb7560, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossPart
+  m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 2.5
   breakHp: 150
 --- !u!1 &4567561953751352496
@@ -420,7 +408,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4872f54f95d2284e8a29aa23ccb7560, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossPart
+  m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 1.2
   breakHp: 400
 --- !u!1 &5580097654930614425
@@ -547,7 +535,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4872f54f95d2284e8a29aa23ccb7560, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossPart
+  m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 1.2
   breakHp: 400
 --- !u!1 &7551775838882788781
@@ -674,6 +662,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4872f54f95d2284e8a29aa23ccb7560, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossPart
+  m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 1
   breakHp: 0

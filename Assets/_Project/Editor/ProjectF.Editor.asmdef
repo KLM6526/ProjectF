@@ -1,0 +1,20 @@
+{
+    "name": "ProjectF.Editor",
+    "rootNamespace": "",
+    "references": [
+        "ProjectF",
+        "FishNet.Runtime",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

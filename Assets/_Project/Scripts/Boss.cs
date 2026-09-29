@@ -9,23 +9,7 @@ using UnityEngine;
 /// </summary>
 public class Boss : NetworkBehaviour
 {
-    [SerializeField] float maxHp = 3000f;
-    [SerializeField] float turnSpeed = 90f;
-    [SerializeField] float idleTime = 1.5f;
-    [SerializeField] float staggerTime = 3f;
-    [SerializeField] float respawnDelay = 5f;
-
-    [Header("Slam: circle around the boss")]
-    [SerializeField] float slamRadius = 7f;
-    [SerializeField] float slamWarn = 1.2f;
-    [SerializeField] float slamDamage = 30f;
-
-    [Header("Stomp: circles chasing players")]
-    [SerializeField] int stompCount = 3;
-    [SerializeField] float stompRadius = 3f;
-    [SerializeField] float stompWarn = 0.9f;
-    [SerializeField] float stompInterval = 0.6f;
-    [SerializeField] float stompDamage = 20f;
+    [SerializeField] BossTuning tuning;
 
     readonly SyncVar<float> _hp = new();
     readonly SyncList<float> _partHp = new();
@@ -48,6 +32,9 @@ public class Boss : NetworkBehaviour
         };
     }
 
+    public float Hp => _hp.Value;
+    public float MaxHp => tuning.maxHp;
+
     public bool TryGetPart(int index, out BossPart part)
     {
         part = index >= 0 && index < _parts.Length ? _parts[index] : null;
@@ -65,7 +52,7 @@ public class Boss : NetworkBehaviour
     [Server]
     void ResetState()
     {
-        _hp.Value = maxHp;
+        _hp.Value = tuning.maxHp;
         _partHp.Clear();
         foreach (var p in _parts) _partHp.Add(p.breakHp);
     }
@@ -89,7 +76,7 @@ public class Boss : NetworkBehaviour
             if (_partHp[partIndex] <= 0f)
             {
                 Interrupt("PART BROKEN - STAGGER");
-                _ai = StartCoroutine(AiLoop(staggerTime));
+                _ai = StartCoroutine(AiLoop(tuning.staggerTime));
             }
         }
     }
@@ -104,7 +91,7 @@ public class Boss : NetworkBehaviour
 
     IEnumerator Respawn()
     {
-        yield return new WaitForSeconds(respawnDelay);
+        yield return new WaitForSeconds(tuning.respawnDelay);
         ResetState();
         _ai = StartCoroutine(AiLoop(1f));
     }
@@ -116,23 +103,23 @@ public class Boss : NetworkBehaviour
         {
             var players = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
             _faceTarget = players.Length > 0 ? players[Random.Range(0, players.Length)].transform : null;
-            yield return new WaitForSeconds(idleTime);
+            yield return new WaitForSeconds(tuning.idleTime);
 
             if (players.Length == 0 || Random.value < 0.5f)
             {
-                RpcTelegraph(transform.position, slamRadius, slamWarn, slamDamage);
-                yield return new WaitForSeconds(slamWarn + 0.5f);
+                RpcTelegraph(transform.position, tuning.slamRadius, tuning.slamWarn, tuning.slamDamage);
+                yield return new WaitForSeconds(tuning.slamWarn + 0.5f);
                 continue;
             }
 
-            for (int i = 0; i < stompCount; i++)
+            for (int i = 0; i < tuning.stompCount; i++)
             {
                 var target = players[Random.Range(0, players.Length)];
                 if (target == null) break; // player left mid-pattern
-                RpcTelegraph(target.transform.position, stompRadius, stompWarn, stompDamage);
-                yield return new WaitForSeconds(stompInterval);
+                RpcTelegraph(target.transform.position, tuning.stompRadius, tuning.stompWarn, tuning.stompDamage);
+                yield return new WaitForSeconds(tuning.stompInterval);
             }
-            yield return new WaitForSeconds(stompWarn);
+            yield return new WaitForSeconds(tuning.stompWarn);
         }
     }
 
@@ -141,7 +128,7 @@ public class Boss : NetworkBehaviour
         if (!IsServerInitialized || _faceTarget == null || _ai == null) return;
         Vector3 dir = Vector3.ProjectOnPlane(_faceTarget.position - transform.position, Vector3.up);
         if (dir.sqrMagnitude > 0.01f)
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), tuning.turnSpeed * Time.deltaTime);
     }
 
     [ObserversRpc]
@@ -190,8 +177,8 @@ public class Boss : NetworkBehaviour
     {
         if (!IsClientInitialized) return;
         float w = 400f, x = (Screen.width - w) / 2f;
-        GUI.Box(new Rect(x, 10, w * Mathf.Clamp01(_hp.Value / maxHp), 20), GUIContent.none);
-        GUI.Label(new Rect(x, 10, w, 20), $"  GUARDIAN  {_hp.Value:0} / {maxHp:0}");
+        GUI.Box(new Rect(x, 10, w * Mathf.Clamp01(_hp.Value / tuning.maxHp), 20), GUIContent.none);
+        GUI.Label(new Rect(x, 10, w, 20), $"  GUARDIAN  {_hp.Value:0} / {tuning.maxHp:0}");
         for (int i = 0; i < _parts.Length && i < _partHp.Count; i++)
         {
             if (_parts[i].breakHp <= 0f) continue;
