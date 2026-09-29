@@ -21,4 +21,23 @@ public class BossTuning : ScriptableObject
     public float stompWarn = 0.9f;
     public float stompInterval = 0.6f;
     public float stompDamage = 20f;
+
+    [Header("Phase 2 (below phase2Threshold of max HP)")]
+    public float phase2Threshold = 0.5f;
+    [Tooltip("Idle time between patterns is multiplied by this in phase 2.")]
+    public float phase2IdleMult = 0.7f;
+    [Tooltip("Sweep: ring around the boss; standing inside safeRadius dodges it.")]
+    public float sweepRadius = 9f;
+    public float sweepSafeRadius = 3.5f;
+    public float sweepWarn = 1.3f;
+    public float sweepDamage = 30f;
+    public float summonInterval = 12f;
+    public int summonCount = 3;
+
+    [Header("Rewards (team XP)")]
+    public int partBreakXp = 60;
+    public int phase2Xp = 120;
+
+    [Header("Aggro: pick targets by damage dealt in this window")]
+    public float aggroWindow = 5f;
 }

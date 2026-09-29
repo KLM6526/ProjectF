@@ -46,6 +46,22 @@ public class PlayerTuning : ScriptableObject
         new() { damage = 90, windup = 0.18f, active = 0.10f, recovery = 0.35f, chainDelay = 0.00f, range = 2.8f, radius = 1.3f, lungeSpeed = 7f, hitstop = 0.12f, shake = 1.0f },
     };
 
+    [Header("Basic attack routes (wolf)")]
+    [Tooltip("Route A (flurry) and ultimate frenzy: longer, faster chain.")]
+    public AttackStep[] comboFlurry =
+    {
+        new() { damage = 28, windup = 0.07f, active = 0.06f, recovery = 0.14f, chainDelay = 0.05f, range = 2.2f, radius = 1.0f, lungeSpeed = 4f, hitstop = 0.04f, shake = 0.25f },
+        new() { damage = 28, windup = 0.07f, active = 0.06f, recovery = 0.14f, chainDelay = 0.05f, range = 2.2f, radius = 1.0f, lungeSpeed = 4f, hitstop = 0.04f, shake = 0.25f },
+        new() { damage = 32, windup = 0.08f, active = 0.06f, recovery = 0.15f, chainDelay = 0.05f, range = 2.2f, radius = 1.0f, lungeSpeed = 4f, hitstop = 0.05f, shake = 0.3f },
+        new() { damage = 32, windup = 0.08f, active = 0.06f, recovery = 0.15f, chainDelay = 0.05f, range = 2.2f, radius = 1.0f, lungeSpeed = 4f, hitstop = 0.05f, shake = 0.3f },
+        new() { damage = 70, windup = 0.14f, active = 0.08f, recovery = 0.30f, chainDelay = 0.00f, range = 2.6f, radius = 1.3f, lungeSpeed = 6f, hitstop = 0.10f, shake = 0.9f },
+    };
+    [Tooltip("Route B: hold attack this long for the charged strike.")]
+    public float chargeTime = 0.6f;
+    public AttackStep chargedStrike = new() { damage = 160, windup = 0.12f, active = 0.1f, recovery = 0.45f, range = 3f, radius = 1.6f, lungeSpeed = 8f, hitstop = 0.16f, shake = 1.3f };
+    [Tooltip("Route B part-break bonus: charged strike damage multiplier on breakable parts.")]
+    public float chargedPartBonus = 1.5f;
+
     [Header("Feedback")]
     [Tooltip("How far the struck boss part jitters during hitstop.")]
     public float targetShake = 0.08f;

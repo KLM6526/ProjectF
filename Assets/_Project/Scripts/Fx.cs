@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak, MobDeath, LevelUp }
+public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak, MobDeath, LevelUp, Roar, Counter, Frenzy, Shot }
 
 /// <summary>
 /// Scene-level presentation: plays an event's sound and VFX locally. Gameplay code calls
@@ -16,6 +16,7 @@ public class Fx : MonoBehaviour
     AudioSource _sfx;
 
     public static Material TelegraphMaterial => _instance ? _instance.library.telegraph : null;
+    public static Material TracerMaterial => _instance ? _instance.library.tracer : null;
 
     void Awake()
     {

@@ -5,34 +5,50 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Camera-relative movement, stamina-based dash with i-frames.
-/// Client-authoritative: only the owner simulates; NetworkTransform replicates the result.
+/// Camera-relative movement, stamina-based dash with i-frames, and skill-driven movement
+/// (lunges, launches, hover). Client-authoritative: only the owner simulates; NetworkTransform replicates.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMotor : NetworkBehaviour
 {
     [SerializeField] PlayerTuning tuning;
+    [Tooltip("Dash goes backward when there is no move input (hawk's back leap).")]
+    [SerializeField] bool dashBackwardWhenIdle;
 
     public PlayerTuning Tuning => tuning;
     public float Stamina { get; private set; }
-    // Boss hits are judged on the victim's client (see design doc 4-B), so this stays local.
+    public float MaxStamina => tuning.maxStamina + MaxStaminaBonus;
+    // Hits are judged on the victim's client (see design doc 4-B), so this stays local.
     public bool IsInvulnerable => Time.time < _iFrameEnd;
-    public bool IsDashing => Time.time < _dashStart + tuning.dashDuration;
-    /// <summary>Set by PlayerCombat while an attack owns the character. Dash still works.</summary>
+    /// <summary>True during a dash or a skill lunge: movement is owned by it.</summary>
+    public bool IsDashing => Time.time < _moveStart + _moveDuration;
+    public bool IsHovering => Time.time < _hoverUntil;
+    /// <summary>Set by PlayerCombat/kits while an action owns the character. Dash still works.</summary>
     public bool Locked { get; set; }
+    /// <summary>Downed players crawl and cannot dash (set by PlayerHealth).</summary>
+    public bool Crawling { get; set; }
     /// <summary>Camera-relative move input, flattened. Zero when idle.</summary>
     public Vector3 WishDir { get; private set; }
     public Transform Cam { get; private set; }
     public event Action Dashed;
 
+    // Augment modifiers (owner-local; movement is client-authoritative).
+    public float MoveSpeedMult { get; set; } = 1f;
+    public float MaxStaminaBonus { get; set; }
+    public float StaminaRegenMult { get; set; } = 1f;
+
     CharacterController _cc;
+    CharacterKit _kit;
     InputAction _move, _dash;
-    Vector3 _dashDir;
-    float _dashStart = float.NegativeInfinity, _iFrameEnd, _regenAt, _verticalVel;
+    Vector3 _moveDir;
+    float _moveStart = float.NegativeInfinity, _moveDuration, _moveSpeed;
+    bool _moveCurved;
+    float _iFrameEnd, _regenAt, _verticalVel, _hoverUntil;
 
     void Awake()
     {
         _cc = GetComponent<CharacterController>();
+        _kit = GetComponent<CharacterKit>();
         Stamina = tuning.maxStamina;
     }
 
@@ -60,46 +76,78 @@ public class PlayerMotor : NetworkBehaviour
         WishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
 
         // Dash can be triggered at any time, cancelling whatever the character is doing.
-        if (_dash.WasPressedThisFrame() && Stamina >= t.dashCost)
+        if (!Crawling && _dash.WasPressedThisFrame() && Stamina >= t.dashCost)
         {
             Stamina -= t.dashCost;
             _regenAt = Time.time + t.regenDelay;
-            _dashDir = WishDir.sqrMagnitude > 0.01f ? WishDir.normalized : transform.forward;
-            _dashStart = Time.time;
+            Vector3 dir = WishDir.sqrMagnitude > 0.01f ? WishDir.normalized
+                : dashBackwardWhenIdle ? -transform.forward : transform.forward;
+            StartMove(dir, t.dashSpeed, t.dashDuration, curved: true);
             _iFrameEnd = Time.time + t.iFrameDuration;
             Dashed?.Invoke();
             // Streak lies flat behind the player, long axis along the dash.
-            Fx.Play(FxEvent.Dash, transform.position - _dashDir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, _dashDir));
+            Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
         }
 
+        float speedMult = MoveSpeedMult * (_kit ? _kit.MoveSpeed : 1f) * (Crawling ? 0.25f : 1f);
         Vector3 velocity, faceDir;
         if (IsDashing)
         {
-            float k = t.dashCurve.Evaluate((Time.time - _dashStart) / t.dashDuration);
-            velocity = _dashDir * (t.dashSpeed * k);
-            faceDir = _dashDir;
+            float k = _moveCurved ? t.dashCurve.Evaluate((Time.time - _moveStart) / _moveDuration) : 1f;
+            velocity = _moveDir * (_moveSpeed * k);
+            // A backward dash keeps facing forward (you keep your aim on the target).
+            faceDir = Vector3.Dot(_moveDir, transform.forward) < -0.5f ? Vector3.zero : _moveDir;
         }
         else
         {
-            velocity = Locked ? Vector3.zero : WishDir * t.moveSpeed;
+            velocity = Locked ? Vector3.zero : WishDir * (t.moveSpeed * speedMult);
             faceDir = Locked ? Vector3.zero : WishDir;
         }
-        if (faceDir.sqrMagnitude > 0.01f)
+        if (faceDir.sqrMagnitude > 0.01f && !(_kit && _kit.HoldsFacing))
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(faceDir), t.turnSpeed * Time.deltaTime);
 
-        _verticalVel = _cc.isGrounded ? -2f : _verticalVel + t.gravity * Time.deltaTime;
+        if (IsHovering) _verticalVel = Mathf.Max(0f, _verticalVel - 20f * Time.deltaTime);
+        else if (_cc.isGrounded && _verticalVel <= 0f) _verticalVel = -2f;
+        else _verticalVel += t.gravity * Time.deltaTime;
         velocity.y = _verticalVel;
         _cc.Move(velocity * Time.deltaTime);
 
         if (Time.time >= _regenAt)
-            Stamina = Mathf.Min(t.maxStamina, Stamina + t.staminaRegen * Time.deltaTime);
+            Stamina = Mathf.Min(MaxStamina, Stamina + t.staminaRegen * StaminaRegenMult * Time.deltaTime);
 
         var kb = Keyboard.current; // null on machines/runs without a keyboard (gamepad-only, batch tests)
         if (kb != null && kb.escapeKey.wasPressedThisFrame)
             Cursor.lockState = Cursor.lockState == CursorLockMode.Locked ? CursorLockMode.None : CursorLockMode.Locked;
     }
 
-    public void RefundStamina(float amount) => Stamina = Mathf.Min(tuning.maxStamina, Stamina + amount);
+    void StartMove(Vector3 dir, float speed, float duration, bool curved)
+    {
+        _moveDir = dir;
+        _moveSpeed = speed;
+        _moveStart = Time.time;
+        _moveDuration = duration;
+        _moveCurved = curved;
+    }
+
+    /// <summary>Skill movement: travel <paramref name="distance"/> along dir over duration, optionally invulnerable.</summary>
+    public void Lunge(Vector3 dir, float distance, float duration, bool invulnerable)
+    {
+        StartMove(dir.normalized, distance / duration, duration, curved: false);
+        if (invulnerable) GrantIFrames(duration);
+    }
+
+    /// <summary>Upward launch, then hold altitude for hoverTime (hawk's rise).</summary>
+    public void Launch(float upSpeed, float hoverTime)
+    {
+        _verticalVel = upSpeed;
+        _hoverUntil = Time.time + hoverTime;
+    }
+
+    public void EndHover() => _hoverUntil = 0f;
+
+    public void GrantIFrames(float seconds) => _iFrameEnd = Mathf.Max(_iFrameEnd, Time.time + seconds);
+
+    public void RefundStamina(float amount) => Stamina = Mathf.Min(MaxStamina, Stamina + amount);
 
     public void Teleport(Vector3 position)
     {

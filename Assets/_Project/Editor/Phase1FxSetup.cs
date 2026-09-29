@@ -14,7 +14,7 @@ static class Phase1FxSetup
     const string FxPrefabDir = "Assets/_Project/Prefabs/Fx";
     const string LibraryPath = "Assets/_Project/Tuning/FxLibrary.asset";
     const string BossPath = "Assets/_Project/Prefabs/Boss.prefab";
-    const int HudLayoutVersion = 2; // bump when BuildHud changes
+    const int HudLayoutVersion = 3; // bump when BuildHud changes
 
     public static void Run()
     {
@@ -73,7 +73,7 @@ static class Phase1FxSetup
         ti.SaveAndReimport();
     }
 
-    static T Load<T>(string path) where T : Object
+    internal static T Load<T>(string path) where T : Object
     {
         var asset = AssetDatabase.LoadAssetAtPath<T>(path);
         if (!asset) throw new System.IO.FileNotFoundException($"Missing art: {path}");
@@ -135,9 +135,14 @@ static class Phase1FxSetup
             E(FxEvent.PartBreak, "SFX_PartBreak", partBreak),
             E(FxEvent.MobDeath, "SFX_Mob_Death", partBreak, "SFX_PartBreak"),
             E(FxEvent.LevelUp, "SFX_LevelUp", dodge, "SFX_PerfectDodge"),
+            E(FxEvent.Roar, "SFX_Skill_Wolf_E", impact, "SFX_Boss_Stomp"),
+            E(FxEvent.Counter, "SFX_Skill_Wolf_C", dodge, "SFX_PerfectDodge"),
+            E(FxEvent.Frenzy, "SFX_Skill_Wolf_F", dodge, "SFX_PerfectDodge"),
+            E(FxEvent.Shot, "SFX_Rifle_Auto", null, "SFX_Hit_Light"),
         };
         lib.bgm = Load<AudioClip>($"{Art}/Audio/BGM_Boss_Loop_01.wav");
         lib.telegraph = telegraph;
+        lib.tracer = streak;
         EditorUtility.SetDirty(lib);
         return lib;
     }
@@ -273,6 +278,7 @@ static class Phase1FxSetup
         {
             if (oldHud) Object.DestroyImmediate(oldHud.gameObject);
             BuildHud();
+            Phase2UiSetup.BuildMenu(Load<Font>($"{Art}/UI/Fonts/DoHyeon-Regular.ttf"));
         }
 
         var floor = ArenaMat("ArenaFloor", "TEX_ArenaFloor_01", new Vector2(15f, 15f));
@@ -376,9 +382,10 @@ static class Phase1FxSetup
         so.FindProperty("levelText").objectReferenceValue = levelText;
         so.FindProperty("phaseText").objectReferenceValue = phaseText;
         so.ApplyModifiedPropertiesWithoutUndo();
+        Phase2UiSetup.Extend(root, hud, font);
     }
 
-    static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
+    internal static RectTransform Rect(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size)
     {
         var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rt.SetParent(parent, false);
@@ -388,7 +395,7 @@ static class Phase1FxSetup
         return rt;
     }
 
-    static Text Label(Transform parent, string name, Font font, int size, Vector2 anchor, Vector2 pos, Vector2 box)
+    internal static Text Label(Transform parent, string name, Font font, int size, Vector2 anchor, Vector2 pos, Vector2 box)
     {
         var t = Rect(parent, name, anchor, pos, box).gameObject.AddComponent<Text>();
         t.font = font;
@@ -402,7 +409,7 @@ static class Phase1FxSetup
         return t;
     }
 
-    static RectTransform Stretch(Transform parent, string name, Vector2 inset)
+    internal static RectTransform Stretch(Transform parent, string name, Vector2 inset)
     {
         var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rt.SetParent(parent, false);
@@ -414,7 +421,7 @@ static class Phase1FxSetup
     }
 
     /// <returns>The fill rect; Hud drives its anchorMax.x.</returns>
-    static RectTransform Bar(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size,
+    internal static RectTransform Bar(RectTransform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size,
         Sprite frame, Image.Type frameType, Vector2 inset, Color fillColor, bool stretch = false)
     {
         var root = stretch ? Stretch(parent, name, Vector2.zero) : Rect(parent, name, anchor, pos, size);

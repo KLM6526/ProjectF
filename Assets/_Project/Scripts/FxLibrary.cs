@@ -21,4 +21,6 @@ public class FxLibrary : ScriptableObject
     [Range(0f, 1f)] public float bgmVolume = 0.2f;
     [Tooltip("Ground decal material for boss attack telegraphs.")]
     public Material telegraph;
+    [Tooltip("Line material for rifle tracers.")]
+    public Material tracer;
 }

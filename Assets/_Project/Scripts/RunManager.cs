@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Linq;
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -6,8 +8,10 @@ using UnityEngine;
 public enum RunPhase : byte { Lobby, Waves, Prep, Boss, Victory, Defeat }
 
 /// <summary>
-/// Server-driven run: wave stages, team XP/level, phase. One per session, spawned by <see cref="ServerSpawner"/>.
-/// Clients read the synced state (HUD, skills).
+/// Server-driven run (design doc 8-1): Lobby → 3 wave stages (augment offer after each) → Prep →
+/// Boss (augment offer at phase 2) → Victory/Defeat → results → Lobby. Owns team XP/level, the
+/// defeat check, segment-end revives and the meta-currency tally. One per session, spawned by
+/// <see cref="ServerSpawner"/>; clients read the synced state (HUD, skills).
 /// </summary>
 public class RunManager : NetworkBehaviour
 {
@@ -15,12 +19,21 @@ public class RunManager : NetworkBehaviour
 
     [SerializeField] RunTuning tuning;
     [SerializeField] NetworkObject gruntPrefab, shooterPrefab, elitePrefab;
+    [Tooltip("Lobby character choices, index = selection (0 wolf, 1 hawk).")]
+    [SerializeField] NetworkObject[] characterPrefabs;
+    [SerializeField] float prepTime = 15f;
+    [SerializeField] float resultTime = 8f;
 
     readonly SyncVar<RunPhase> _phase = new();
     readonly SyncVar<int> _stage = new();
     readonly SyncVar<int> _secondsLeft = new();
     readonly SyncVar<int> _level = new(1);
     readonly SyncVar<int> _xp = new();
+
+    int _kills, _partsBroken; // server, for the currency tally
+    Coroutine _run;           // server
+
+    public const int MaxPlayers = 3;
 
     public RunTuning Tuning => tuning;
     public RunPhase Phase => _phase.Value;
@@ -30,6 +43,7 @@ public class RunManager : NetworkBehaviour
     public int Xp => _xp.Value;
     public int XpToNext => Level >= tuning.maxLevel ? 0 : tuning.XpToNext(Level);
     public int PlayerCount => Mathf.Max(1, PlayerHealth.All.Count);
+    public bool InRun => Phase is RunPhase.Waves or RunPhase.Prep or RunPhase.Boss;
 
     void Awake()
     {
@@ -51,10 +65,180 @@ public class RunManager : NetworkBehaviour
 
     public override void OnStartServer()
     {
+        ServerManager.OnRemoteConnectionState += OnRemoteConnection;
+        ServerToLobby();
+    }
+
+    public override void OnStopServer() => ServerManager.OnRemoteConnectionState -= OnRemoteConnection;
+
+    // Max 3 players, no joining mid-run (design doc 8-9).
+    void OnRemoteConnection(NetworkConnection conn, FishNet.Transporting.RemoteConnectionStateArgs args)
+    {
+        if (args.ConnectionState != FishNet.Transporting.RemoteConnectionState.Started) return;
+        if (InRun || ServerManager.Clients.Count > MaxPlayers)
+            ServerManager.Kick(conn, FishNet.Managing.Server.KickReason.Unset);
+    }
+
+    void Update()
+    {
+        if (!IsServerInitialized || !InRun) return;
+        // Defeat: everyone down or dead at once (design doc 8-1).
+        if (PlayerHealth.All.Count > 0 && PlayerHealth.All.All(p => !p.IsAlive)) ServerEnd(victory: false);
+    }
+
+    public int CharacterCount => characterPrefabs.Length;
+
+    // ---------- lobby ----------
+
+    /// <summary>Any client: swap your character while in the lobby.</summary>
+    [ServerRpc(RequireOwnership = false)]
+    public void CmdSelectCharacter(byte index, NetworkConnection conn = null)
+    {
+        if (Phase != RunPhase.Lobby || conn == null || index >= characterPrefabs.Length) return;
+        var current = conn.FirstObject;
+        if (current && current.PrefabId == characterPrefabs[index].PrefabId) return;
+        Vector3 pos = current ? current.transform.position : Vector3.up;
+        Quaternion rot = current ? current.transform.rotation : Quaternion.identity;
+        if (current) ServerManager.Despawn(current);
+        ServerManager.Spawn(Instantiate(characterPrefabs[index], pos, rot), conn);
+    }
+
+    /// <summary>Host only: start the run from the lobby.</summary>
+    [ServerRpc(RequireOwnership = false)]
+    public void CmdRequestStart(NetworkConnection conn = null)
+    {
+        if (conn != null && conn.IsHost) ServerStartRun();
+    }
+
+    // ---------- flow ----------
+
+    /// <summary>Server: start a run from the lobby (host's Start button, tests).</summary>
+    [Server]
+    public void ServerStartRun()
+    {
+        if (Phase != RunPhase.Lobby) return;
+        _run = StartCoroutine(Run());
+    }
+
+    IEnumerator Run()
+    {
+        _kills = _partsBroken = 0;
+        _phase.Value = RunPhase.Waves;
+        for (int i = 0; i < tuning.stages.Length; i++)
+        {
+            _stage.Value = i;
+            yield return StageLoop(tuning.stages[i]);
+            RpcBanner($"WAVE {i + 1} CLEAR");
+            OfferAugments();
+        }
+
+        _phase.Value = RunPhase.Prep;
+        ReviveDead();
+        for (float end = Time.time + prepTime; Time.time < end;)
+        {
+            _secondsLeft.Value = Mathf.CeilToInt(end - Time.time);
+            yield return null;
+        }
+
+        _phase.Value = RunPhase.Boss;
+        ReviveDead();
+        var boss = FindAnyObjectByType<Boss>();
+        if (boss) boss.ServerAwaken(tuning.Scale(tuning.bossHpScale, PlayerCount));
+    }
+
+    IEnumerator StageLoop(WaveStage st)
+    {
+        float start = Time.time, end = start + st.duration, nextSpawn = start;
+        int elitesLeft = st.elites;
+        while (Time.time < end)
+        {
+            _secondsLeft.Value = Mathf.CeilToInt(end - Time.time);
+            if (Time.time >= nextSpawn)
+            {
+                nextSpawn += st.spawnInterval;
+                float scale = tuning.Scale(tuning.mobCountScale, PlayerCount);
+                Spawn(gruntPrefab, Mathf.CeilToInt(st.grunts * scale), Vector3.zero, tuning.spawnRadius);
+                Spawn(shooterPrefab, Mathf.CeilToInt(st.shooters * scale), Vector3.zero, tuning.spawnRadius);
+            }
+            // Elites spread evenly across the stage.
+            if (elitesLeft > 0 && Time.time - start >= st.duration * (st.elites - elitesLeft + 0.5f) / st.elites)
+            {
+                Spawn(elitePrefab, 1, Vector3.zero, tuning.spawnRadius);
+                elitesLeft--;
+            }
+            yield return null;
+        }
+        _secondsLeft.Value = 0;
+    }
+
+    [Server]
+    public void ServerBossDefeated() => ServerEnd(victory: true);
+
+    [Server]
+    public void ServerBossPhase2(int xp)
+    {
+        AddXp(xp);
+        OfferAugments();
+    }
+
+    [Server]
+    public void ServerPartBroken(int xp)
+    {
+        _partsBroken++;
+        AddXp(xp);
+    }
+
+    [Server]
+    public void ServerMobKilled(int xp)
+    {
+        _kills++;
+        AddXp(xp);
+    }
+
+    [Server]
+    void ServerEnd(bool victory)
+    {
+        if (!InRun) return;
+        if (_run != null) StopCoroutine(_run);
+        _phase.Value = victory ? RunPhase.Victory : RunPhase.Defeat;
+        int crystals = _kills / 10 + _partsBroken * 10 + (victory ? 100 : 0);
+        if (!victory) crystals /= 2;
+        RpcResult(victory, crystals);
+        StartCoroutine(ReturnToLobby());
+    }
+
+    IEnumerator ReturnToLobby()
+    {
+        yield return new WaitForSeconds(resultTime);
+        ServerToLobby();
+    }
+
+    /// <summary>Server: clear the arena and reset every run-scoped state.</summary>
+    [Server]
+    void ServerToLobby()
+    {
+        StopAllCoroutines();
+        _run = null;
+        foreach (var mob in Mob.Alive.ToArray()) mob.Despawn(DespawnType.Pool);
+        var boss = FindAnyObjectByType<Boss>();
+        if (boss) boss.ServerReset();
         _level.Value = 1;
         _xp.Value = 0;
-        StartCoroutine(Run());
+        _stage.Value = 0;
+        _secondsLeft.Value = 0;
+        _phase.Value = RunPhase.Lobby;
+        foreach (var p in PlayerHealth.All) ResetPlayer(p);
     }
+
+    static void ResetPlayer(PlayerHealth p)
+    {
+        p.ServerRevive(1f);
+        p.ServerReturnToSpawn();
+        if (p.TryGetComponent<PlayerSkills>(out var skills)) skills.ServerResetRun();
+        if (p.TryGetComponent<PlayerAugments>(out var aug)) aug.ServerResetRun();
+    }
+
+    // ---------- helpers ----------
 
     [Server]
     public void AddXp(int amount)
@@ -70,50 +254,41 @@ public class RunManager : NetworkBehaviour
         _level.Value = level;
     }
 
-    IEnumerator Run()
+    void OfferAugments()
     {
-        _phase.Value = RunPhase.Waves;
-        for (int i = 0; i < tuning.stages.Length; i++)
-        {
-            _stage.Value = i;
-            yield return StageLoop(tuning.stages[i]);
-        }
-        _phase.Value = RunPhase.Boss;
+        foreach (var p in PlayerHealth.All)
+            if (p.TryGetComponent<PlayerAugments>(out var aug)) aug.ServerOffer();
     }
 
-    IEnumerator StageLoop(WaveStage st)
+    void ReviveDead()
     {
-        float start = Time.time, end = start + st.duration, nextSpawn = start;
-        int elitesLeft = st.elites;
-        while (Time.time < end)
-        {
-            _secondsLeft.Value = Mathf.CeilToInt(end - Time.time);
-            if (Time.time >= nextSpawn)
-            {
-                nextSpawn += st.spawnInterval;
-                float scale = tuning.Scale(tuning.mobCountScale, PlayerCount);
-                Spawn(gruntPrefab, Mathf.CeilToInt(st.grunts * scale));
-                Spawn(shooterPrefab, Mathf.CeilToInt(st.shooters * scale));
-            }
-            // Elites spread evenly across the stage.
-            if (elitesLeft > 0 && Time.time - start >= st.duration * (st.elites - elitesLeft + 0.5f) / st.elites)
-            {
-                Spawn(elitePrefab, 1);
-                elitesLeft--;
-            }
-            yield return null;
-        }
-        _secondsLeft.Value = 0;
+        foreach (var p in PlayerHealth.All)
+            if (p.State == LifeState.Dead) p.ServerRevive(0.5f);
     }
 
-    void Spawn(NetworkObject prefab, int count)
+    [Server]
+    public void ServerSpawnGruntsNear(Vector3 center, int count, float radius) =>
+        Spawn(gruntPrefab, Mathf.CeilToInt(count * tuning.Scale(tuning.mobCountScale, PlayerCount)), center, radius);
+
+    void Spawn(NetworkObject prefab, int count, Vector3 center, float radius)
     {
         for (int i = 0; i < count && Mob.Alive.Count < tuning.maxAlive; i++)
         {
             float a = Random.value * Mathf.PI * 2f;
-            var pos = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * tuning.spawnRadius;
-            var nob = NetworkManager.GetPooledInstantiated(prefab, pos, Quaternion.LookRotation(-pos), true);
+            var pos = center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+            var nob = NetworkManager.GetPooledInstantiated(prefab, pos, Quaternion.LookRotation(center - pos), true);
             ServerManager.Spawn(nob);
         }
+    }
+
+    [ObserversRpc]
+    void RpcBanner(string text) => Hud.Banner(text);
+
+    [ObserversRpc]
+    void RpcResult(bool victory, int crystals)
+    {
+        int total = ProgressSave.AddCrystals(crystals);
+        Hud.Banner(victory ? "VICTORY" : "DEFEAT");
+        Hud.Result(victory, crystals, total);
     }
 }

@@ -19,6 +19,9 @@ GameObject:
   - component: {fileID: 3765856604844093561}
   - component: {fileID: 6658055758944790904}
   - component: {fileID: 5338618173109108427}
+  - component: {fileID: 8790954297962670081}
+  - component: {fileID: 5701582054146905717}
+  - component: {fileID: 550122146961543160}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -243,6 +246,7 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
   tuning: {fileID: 11400000, guid: bd61061ed8865794a8285cd32b72e619, type: 2}
+  dashBackwardWhenIdle: 0
 --- !u!114 &8057136361813393802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -312,6 +316,11 @@ MonoBehaviour:
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
   maxHp: 100
+  bleedTime: 15
+  reviveTime: 3
+  reviveRange: 2
+  reviveHpFraction: 0.3
+  soloSelfRevives: 1
 --- !u!114 &6658055758944790904
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -345,6 +354,53 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   maxDistance: 40
   cameraTurnSpeed: 360
+--- !u!114 &8790954297962670081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd8167eb76e7b774c97abc0630a38f4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::PlayerSkills
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+  kit: {fileID: 11400000, guid: 6ad22455f500b90448422a8ebbb2b198, type: 2}
+--- !u!114 &5701582054146905717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e1eeff3690548846884378ca3e02596, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::WolfKit
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &550122146961543160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4809942a7ebfc04b97a903d0aea9f79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::PlayerAugments
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+  library: {fileID: 11400000, guid: cbc3c14b237182148a7f243774324b37, type: 2}
 --- !u!1 &6533829332162711363
 GameObject:
   m_ObjectHideFlags: 0

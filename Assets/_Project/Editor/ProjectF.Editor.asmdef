@@ -7,7 +7,9 @@
         "Unity.Cinemachine",
         "UnityEngine.UI",
         "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.RenderPipelines.Universal.Editor"
+        "Unity.RenderPipelines.Universal.Editor",
+        "Unity.InputSystem",
+        "FishNet.Demos"
     ],
     "includePlatforms": [
         "Editor"

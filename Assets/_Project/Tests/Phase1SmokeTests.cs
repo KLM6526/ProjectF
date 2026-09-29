@@ -64,6 +64,8 @@ public class Phase1SmokeTests
         var motor = player.GetComponent<PlayerMotor>();
         var lockOn = player.GetComponent<LockOn>();
         var boss = Object.FindAnyObjectByType<Boss>();
+        Assert.IsFalse(boss.IsAwake, "boss starts dormant");
+        boss.ServerAwaken(1f);
         var parts = boss.GetComponentsInChildren<BossPart>();
         BossPart Part(string n) => parts.First(p => p.name == n);
 
@@ -116,6 +118,8 @@ public class Phase1SmokeTests
         var motor = player.GetComponent<PlayerMotor>();
         var run = RunManager.Instance;
         Assert.IsNotNull(run, "RunManager spawned");
+        Assert.AreEqual(RunPhase.Lobby, run.Phase, "sessions open in the lobby");
+        run.ServerStartRun();
         Assert.AreEqual(RunPhase.Waves, run.Phase);
 
         yield return WaitUntil(() => Mob.Alive.Count > 0, "first wave spawn");
@@ -136,6 +140,59 @@ public class Phase1SmokeTests
 
         run.AddXp(100000);
         Assert.AreEqual(run.Tuning.maxLevel, run.Level, "level caps at max");
+    }
+
+    [UnityTest]
+    public IEnumerator SkillsAugmentsAndDownedRevive()
+    {
+        var player = PlayerHealth.Local;
+        var skills = player.GetComponent<PlayerSkills>();
+        var augments = player.GetComponent<PlayerAugments>();
+        var run = RunManager.Instance;
+        run.ServerStartRun();
+
+        // Level 3 = 3 points. Ctrl+Q ranks Q; the second rank asks for a route, 1 picks A.
+        run.AddXp(26);
+        Assert.AreEqual(3, run.Level);
+        yield return Press(_kb, new KeyboardState(Key.LeftCtrl, Key.Q), new KeyboardState());
+        yield return WaitUntil(() => skills.Rank(SkillSlot.Q) == 1, "rank Q to 1");
+        yield return Press(_kb, new KeyboardState(Key.LeftCtrl, Key.Q), new KeyboardState());
+        Assert.AreEqual(SkillSlot.Q, skills.PendingRoute, "rank 2 asks for a route");
+        yield return Press(_kb, new KeyboardState(Key.Digit1), new KeyboardState());
+        yield return WaitUntil(() => skills.Rank(SkillSlot.Q) == 2 && skills.Route(SkillSlot.Q) == 1, "route A locked");
+        yield return Press(_kb, new KeyboardState(Key.Q), new KeyboardState());
+        Assert.Greater(skills.CooldownLeft(SkillSlot.Q), 0f, "Q cast starts its cooldown");
+
+        // Augment offer arrives at the owner and a pick lands on the server.
+        augments.ServerOffer();
+        yield return WaitUntil(() => augments.CurrentOffer != null, "augment offer");
+        var kind = augments.CurrentOffer[0].kind;
+        yield return Press(_kb, new KeyboardState(Key.Digit1), new KeyboardState());
+        yield return WaitUntil(() => augments.Count(kind) == 1, "augment picked");
+
+        // Lethal hit downs the player; solo holds Interact (G) to self-revive.
+        yield return WaitUntil(() => !player.GetComponent<PlayerMotor>().IsDashing, "Q lunge to finish");
+        player.ReceiveHit(99999f);
+        yield return WaitUntil(() => player.State == LifeState.Downed, "downed");
+        InputSystem.QueueStateEvent(_kb, new KeyboardState(Key.G));
+        yield return WaitUntil(() => player.State == LifeState.Alive, "self revive", 8f);
+        InputSystem.QueueStateEvent(_kb, new KeyboardState());
+    }
+
+    [UnityTest]
+    public IEnumerator LobbySwapsToHawkWhoShoots()
+    {
+        var run = RunManager.Instance;
+        var wolf = PlayerHealth.Local;
+        run.CmdSelectCharacter(1);
+        yield return WaitUntil(() => PlayerHealth.Local && PlayerHealth.Local != wolf, "hawk spawned");
+        var rifle = PlayerHealth.Local.GetComponent<RifleWeapon>();
+        Assert.IsNotNull(rifle, "hawk carries the rifle");
+        run.ServerStartRun();
+        yield return null;
+        int ammo = rifle.Ammo;
+        yield return Press(_mouse, new MouseState().WithButton(MouseButton.Left), new MouseState());
+        Assert.Less(rifle.Ammo, ammo, "firing spends ammo");
     }
 
     static IEnumerator Press<TState>(InputDevice device, TState down, TState up) where TState : struct, IInputStateTypeInfo

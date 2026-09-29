@@ -33,6 +33,14 @@ public class PrefabIntegrityTests
         AssertAssigned<PlayerMotor>("Assets/_Project/Prefabs/Player.prefab");
         AssertAssigned<Boss>("Assets/_Project/Prefabs/Boss.prefab");
         AssertAssigned<RunManager>("Assets/_Project/Prefabs/RunManager.prefab");
+        AssertAssigned<PlayerMotor>("Assets/_Project/Prefabs/Player_Hawk.prefab");
+        foreach (var player in new[] { "Player", "Player_Hawk" })
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/{player}.prefab");
+            Assert.IsNotNull(go.GetComponent<PlayerSkills>().Kit, $"{player} kit");
+            Assert.IsNotNull(go.GetComponent<PlayerAugments>().Library, $"{player} augments");
+            Assert.IsNotNull(go.GetComponent<CharacterKit>(), $"{player} character kit");
+        }
         foreach (var mob in new[] { "Mob_Grunt", "Mob_Shooter", "Mob_Elite" })
             AssertAssigned<Mob>($"Assets/_Project/Prefabs/{mob}.prefab");
     }

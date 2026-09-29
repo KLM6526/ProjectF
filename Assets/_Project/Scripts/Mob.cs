@@ -20,7 +20,7 @@ public class Mob : Damageable
     int _gen;                                 // client: bump to cancel telegraphs
 
     Transform _target;                        // server
-    float _nextAttack, _nextRetarget;
+    float _nextAttack, _nextRetarget, _stunUntil;
     bool _attacking;
 
     public MobTuning Tuning => tuning;
@@ -32,6 +32,7 @@ public class Mob : Damageable
         _attacking = false;
         _target = null;
         _nextAttack = Time.time + Random.Range(0.5f, 1.5f);
+        _stunUntil = 0f;
         Alive.Add(this);
     }
 
@@ -48,20 +49,21 @@ public class Mob : Damageable
     }
 
     [Server]
-    public override void ApplyHit(int index, float damage)
+    public override void ApplyHit(int index, float damage, NetworkObject attacker = null)
     {
         if (_hp.Value <= 0f || !TryGetHurtbox(index, out var box)) return;
-        _hp.Value -= damage * box.damageMultiplier;
+        _hp.Value -= damage * box.damageMultiplier * TakenMultiplier;
         if (_hp.Value > 0f) return;
 
-        if (RunManager.Instance) RunManager.Instance.AddXp(tuning.xp);
+        if (RunManager.Instance) RunManager.Instance.ServerMobKilled(tuning.xp);
         RpcDie(transform.position);
         Despawn(DespawnType.Pool);
     }
 
-    void Update()
+    protected override void Update()
     {
-        if (!IsServerInitialized || _attacking) return;
+        base.Update();
+        if (!IsServerInitialized || _attacking || Time.time < _stunUntil) return;
 
         if (Time.time >= _nextRetarget)
         {
@@ -105,6 +107,9 @@ public class Mob : Damageable
         _nextAttack = Time.time + tuning.cooldown;
         _attacking = false;
     }
+
+    [Server]
+    public void Stun(float seconds) => _stunUntil = Mathf.Max(_stunUntil, Time.time + seconds);
 
     Transform Nearest()
     {

@@ -109,3 +109,8 @@ MonoBehaviour:
   gruntPrefab: {fileID: 1655273849284496261, guid: dc09524a4eb40ce46958d2a84f186f0f, type: 3}
   shooterPrefab: {fileID: 4314037084949155662, guid: 0aa339babf5cae34e80cc0d9a86f7c2a, type: 3}
   elitePrefab: {fileID: 1890479130072784910, guid: dc413979ba2795a4aa2fb57f86565257, type: 3}
+  characterPrefabs:
+  - {fileID: 4033422349952150592, guid: df7ab1bb3e99ee84aa7e288972dda48b, type: 3}
+  - {fileID: 5994124706246152642, guid: 8f88828fe533772418f5a01d73f9e16f, type: 3}
+  prepTime: 15
+  resultTime: 8
