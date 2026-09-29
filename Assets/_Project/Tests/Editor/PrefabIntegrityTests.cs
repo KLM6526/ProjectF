@@ -34,6 +34,21 @@ public class PrefabIntegrityTests
         AssertAssigned<Boss>("Assets/_Project/Prefabs/Boss.prefab");
     }
 
+    [Test]
+    public void FxLibraryCoversEveryEvent()
+    {
+        var lib = AssetDatabase.LoadAssetAtPath<FxLibrary>("Assets/_Project/Tuning/FxLibrary.asset");
+        Assert.IsNotNull(lib, "FxLibrary missing: run ProjectF/Setup Phase 1 Combat");
+        Assert.IsNotNull(lib.bgm, "bgm");
+        Assert.IsNotNull(lib.telegraph, "telegraph material");
+        foreach (FxEvent evt in System.Enum.GetValues(typeof(FxEvent)))
+        {
+            var e = lib.entries.FirstOrDefault(x => x.evt == evt);
+            Assert.IsNotNull(e, $"{evt} entry");
+            Assert.IsTrue(e.clips.Length > 0 && e.clips.All(c => c), $"{evt} clips");
+        }
+    }
+
     static void AssertAssigned<T>(string path) where T : Component
     {
         var c = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<T>();

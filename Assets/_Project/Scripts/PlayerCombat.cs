@@ -123,6 +123,8 @@ public class PlayerCombat : NetworkBehaviour
     void TryHit(AttackStep a)
     {
         Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f);
+        bool heavy = _step == Combo.Length - 1;
+        Fx.Play(heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight, center, transform.rotation);
         BossPart best = null;
         float bestDist = float.MaxValue;
         foreach (var col in Physics.OverlapSphere(center, a.radius))
@@ -137,6 +139,7 @@ public class PlayerCombat : NetworkBehaviour
         _hitstopUntil = Time.time + a.hitstop;
         if (_impulse) _impulse.GenerateImpulse(a.shake);
         best.Flash(a.hitstop, _motor.Tuning.targetShake);
+        Fx.Play(heavy ? FxEvent.HitHeavy : FxEvent.HitLight, best.Collider.ClosestPoint(center));
         CmdHit(best.Boss.NetworkObject, best.Index, _step);
     }
 

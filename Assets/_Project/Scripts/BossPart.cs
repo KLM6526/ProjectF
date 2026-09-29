@@ -10,6 +10,8 @@ public class BossPart : MonoBehaviour
     public float damageMultiplier = 1f;
     [Tooltip("Part HP until it breaks. 0 = unbreakable (main body).")]
     public float breakHp;
+    [Tooltip("HUD icons. Parts without an icon are not listed.")]
+    public Sprite icon, iconBroken;
 
     public Boss Boss { get; private set; }
     public int Index { get; private set; }

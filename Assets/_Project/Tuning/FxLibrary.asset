@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6b4ee43c903ab8438cc29f23fe7e03a, type: 3}
+  m_Name: FxLibrary
+  m_EditorClassIdentifier: ProjectF::FxLibrary
+  entries:
+  - evt: 0
+    clips:
+    - {fileID: 8300000, guid: 91d059ecae5e52541b1a4ced340701ea, type: 3}
+    - {fileID: 8300000, guid: 5495466e571248c43927f08c094099d8, type: 3}
+    - {fileID: 8300000, guid: 64d66157522537741a64b47ad0988c42, type: 3}
+    volume: 0.8
+    vfx: {fileID: 8301377557936308231, guid: b44e4e3d924972845b165229d1d78196, type: 3}
+  - evt: 1
+    clips:
+    - {fileID: 8300000, guid: 68f194237bb1c984183a20da774eb019, type: 3}
+    - {fileID: 8300000, guid: ba365403fc71ab54c9dc775708666f4d, type: 3}
+    - {fileID: 8300000, guid: c7afdfc5feb5ca945b2e9a7f0a4423b3, type: 3}
+    volume: 0.8
+    vfx: {fileID: 8267238593566213267, guid: 732194ea2318dba43abedc69aecdd2d5, type: 3}
+  - evt: 2
+    clips:
+    - {fileID: 8300000, guid: 98454103e10bdb3428d6162bf211310a, type: 3}
+    - {fileID: 8300000, guid: dafffad5f4249f446ae248c7d90c8b10, type: 3}
+    - {fileID: 8300000, guid: e4f86ec6788651b4d86f001649bffb98, type: 3}
+    volume: 0.8
+    vfx: {fileID: 2145265186515415668, guid: 9cc4d96c79e17ad47bc308cccfc8720b, type: 3}
+  - evt: 3
+    clips:
+    - {fileID: 8300000, guid: d7e32d4d5f0622e4bb57eec6001508b2, type: 3}
+    - {fileID: 8300000, guid: d1dfbb37562ba2b4f9c9132eb138de35, type: 3}
+    - {fileID: 8300000, guid: ca6d1dfc32d8e3544ac70c92a91199b6, type: 3}
+    volume: 0.8
+    vfx: {fileID: 5067813029485148229, guid: 67f2dba12f2431d47862a4fe3af91306, type: 3}
+  - evt: 4
+    clips:
+    - {fileID: 8300000, guid: af42ca866c3e102438e83017c575829c, type: 3}
+    - {fileID: 8300000, guid: dd4115e53da34ff42b6782bf4c6c663c, type: 3}
+    volume: 0.8
+    vfx: {fileID: 7983842109843065229, guid: eea60b49938cac547a6f15fa1f085dab, type: 3}
+  - evt: 5
+    clips:
+    - {fileID: 8300000, guid: 49cee4bb542f2764ebaa52d134d14068, type: 3}
+    volume: 0.8
+    vfx: {fileID: 1940968641334402496, guid: 26c4765ec01878e4cbcb8a942de2f809, type: 3}
+  - evt: 6
+    clips:
+    - {fileID: 8300000, guid: c174d0caf6037ab40b22b93b2b3de7aa, type: 3}
+    - {fileID: 8300000, guid: a67acc79a7929774c96648d8cef431be, type: 3}
+    volume: 0.8
+    vfx: {fileID: 0}
+  - evt: 7
+    clips:
+    - {fileID: 8300000, guid: 9b54bc8095add694bba64244b3773180, type: 3}
+    volume: 0.8
+    vfx: {fileID: 0}
+  - evt: 8
+    clips:
+    - {fileID: 8300000, guid: 6839a46a0166d3c4b863bfcaa90f6ba2, type: 3}
+    - {fileID: 8300000, guid: 41a8f4c1d93c3ee46bb8edf21ebb0af8, type: 3}
+    volume: 0.8
+    vfx: {fileID: 1526029792632787055, guid: 410b2d4db525f194fb827fcf669ac181, type: 3}
+  - evt: 9
+    clips:
+    - {fileID: 8300000, guid: abe2f307e2b3a1e419e756bd8d2a849b, type: 3}
+    - {fileID: 8300000, guid: 117002cd63f9cf74390bf706f4760387, type: 3}
+    volume: 0.8
+    vfx: {fileID: 1526029792632787055, guid: 410b2d4db525f194fb827fcf669ac181, type: 3}
+  - evt: 10
+    clips:
+    - {fileID: 8300000, guid: 262268558f892bd4b9077a8100536e35, type: 3}
+    - {fileID: 8300000, guid: 9d85c4349878ce643bc32f756456833e, type: 3}
+    volume: 0.8
+    vfx: {fileID: 611577713498404321, guid: 5d9f8986d4c85cb48aec51e33abe347b, type: 3}
+  bgm: {fileID: 8300000, guid: 510936b65ef0d3649840c1ece1e16fd9, type: 3}
+  bgmVolume: 0.2
+  telegraph: {fileID: 2100000, guid: 51cf464a08881654daa865e079d8fbf1, type: 2}

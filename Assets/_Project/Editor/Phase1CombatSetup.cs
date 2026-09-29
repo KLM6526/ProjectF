@@ -133,6 +133,7 @@ public static class Phase1CombatSetup
         so.FindProperty("bossPrefab").objectReferenceValue = bossPrefab.GetComponent<NetworkObject>();
         so.ApplyModifiedPropertiesWithoutUndo();
 
+        Phase1FxSetup.Run();
         EditorSceneManager.SaveScene(scene);
     }
 }

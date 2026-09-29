@@ -68,6 +68,8 @@ public class PlayerMotor : NetworkBehaviour
             _dashStart = Time.time;
             _iFrameEnd = Time.time + t.iFrameDuration;
             Dashed?.Invoke();
+            // Streak lies flat behind the player, long axis along the dash.
+            Fx.Play(FxEvent.Dash, transform.position - _dashDir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, _dashDir));
         }
 
         Vector3 velocity, faceDir;
@@ -106,11 +108,4 @@ public class PlayerMotor : NetworkBehaviour
         _cc.enabled = true;
     }
 
-    // ponytail: IMGUI debug readout, replace with real HUD when UI work starts.
-    void OnGUI()
-    {
-        if (!IsOwner) return;
-        GUI.Label(new Rect(10, Screen.height - 60, 300, 20), $"Stamina {Stamina:0}/{tuning.maxStamina:0}");
-        if (IsInvulnerable) GUI.Label(new Rect(10, Screen.height - 40, 300, 20), "I-FRAME");
-    }
 }

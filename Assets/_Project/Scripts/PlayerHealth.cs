@@ -19,9 +19,9 @@ public class PlayerHealth : NetworkBehaviour
     PlayerMotor _motor;
     CinemachineImpulseSource _impulse;
     Vector3 _respawnPoint;
-    float _perfectUntil;
 
     public float Hp => _hp.Value;
+    public float MaxHp => maxHp;
 
     void Awake()
     {
@@ -49,11 +49,13 @@ public class PlayerHealth : NetworkBehaviour
         if (_motor.IsInvulnerable)
         {
             // Dashed through the hit: design doc lists just-dodge reward as open, stamina refund is a placeholder.
-            _perfectUntil = Time.time + 0.5f;
             _motor.RefundStamina(_motor.Tuning.perfectDodgeRefund);
+            Fx.Play(FxEvent.PerfectDodge, transform.position + Vector3.up);
+            Hud.Banner("PERFECT DODGE");
             return;
         }
         if (_impulse) _impulse.GenerateImpulse(_motor.Tuning.hurtShake);
+        Fx.Play(FxEvent.Hurt, transform.position);
         CmdTakeDamage(damage);
     }
 
@@ -72,11 +74,4 @@ public class PlayerHealth : NetworkBehaviour
     [TargetRpc]
     void TargetRespawn(FishNet.Connection.NetworkConnection conn) => _motor.Teleport(_respawnPoint);
 
-    void OnGUI()
-    {
-        if (!IsOwner) return;
-        GUI.Label(new Rect(10, Screen.height - 80, 300, 20), $"HP {_hp.Value:0}/{maxHp:0}");
-        if (Time.time < _perfectUntil)
-            GUI.Label(new Rect(Screen.width / 2 - 60, Screen.height / 2 + 40, 200, 30), "PERFECT DODGE");
-    }
 }

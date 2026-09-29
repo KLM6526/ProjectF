@@ -20,8 +20,6 @@ public class Boss : NetworkBehaviour
     Transform _faceTarget;  // server
     int _telegraphGen;      // client: bump to cancel in-flight telegraphs
     readonly List<GameObject> _disks = new(); // client: live telegraph visuals
-    string _banner;
-    float _bannerUntil;
 
     void Awake()
     {
@@ -29,8 +27,12 @@ public class Boss : NetworkBehaviour
         for (int i = 0; i < _parts.Length; i++) _parts[i].Init(this, i);
         _partHp.OnChange += (op, index, oldHp, newHp, asServer) =>
         {
-            if (index >= 0 && index < _parts.Length && _parts[index].breakHp > 0f)
-                _parts[index].SetBroken(newHp <= 0f);
+            if (index < 0 || index >= _parts.Length || _parts[index].breakHp <= 0f) return;
+            var part = _parts[index];
+            // Client-side pass only, so a host doesn't play it twice.
+            if (!asServer && !part.IsBroken && newHp <= 0f)
+                Fx.Play(FxEvent.PartBreak, part.transform.position);
+            part.SetBroken(newHp <= 0f);
         };
     }
 
@@ -92,7 +94,7 @@ public class Boss : NetworkBehaviour
             _partHp[partIndex] -= damage;
             if (_partHp[partIndex] <= 0f)
             {
-                Interrupt("PART BROKEN - STAGGER");
+                Interrupt("STAGGER");
                 _ai = StartCoroutine(AiLoop(tuning.staggerTime));
             }
         }
@@ -124,7 +126,7 @@ public class Boss : NetworkBehaviour
 
             if (players.Length == 0 || Random.value < 0.5f)
             {
-                RpcTelegraph(transform.position, tuning.slamRadius, tuning.slamWarn, tuning.slamDamage);
+                RpcTelegraph(transform.position, tuning.slamRadius, tuning.slamWarn, tuning.slamDamage, true);
                 yield return new WaitForSeconds(tuning.slamWarn + 0.5f);
                 continue;
             }
@@ -133,7 +135,7 @@ public class Boss : NetworkBehaviour
             {
                 var target = players[Random.Range(0, players.Length)];
                 if (target == null) break; // player left mid-pattern
-                RpcTelegraph(target.transform.position, tuning.stompRadius, tuning.stompWarn, tuning.stompDamage);
+                RpcTelegraph(target.transform.position, tuning.stompRadius, tuning.stompWarn, tuning.stompDamage, false);
                 yield return new WaitForSeconds(tuning.stompInterval);
             }
             yield return new WaitForSeconds(tuning.stompWarn);
@@ -149,39 +151,42 @@ public class Boss : NetworkBehaviour
     }
 
     [ObserversRpc]
-    void RpcTelegraph(Vector3 center, float radius, float warn, float damage) =>
-        StartCoroutine(Telegraph(center, radius, warn, damage));
+    void RpcTelegraph(Vector3 center, float radius, float warn, float damage, bool slam) =>
+        StartCoroutine(Telegraph(center, radius, warn, damage, slam));
 
     [ObserversRpc]
     void RpcInterrupt(string banner)
     {
         _telegraphGen++;
-        _banner = banner;
-        _bannerUntil = Time.time + 2f;
+        Hud.Banner(banner);
     }
 
-    IEnumerator Telegraph(Vector3 center, float radius, float warn, float damage)
+    IEnumerator Telegraph(Vector3 center, float radius, float warn, float damage, bool slam)
     {
         int gen = _telegraphGen;
         center.y = 0.02f;
+        var flat = Quaternion.Euler(90f, 0f, 0f); // quad faces up
+        Fx.Play(FxEvent.Telegraph, center);
 
-        // ponytail: primitive disk + runtime material, swap for a decal/VFX prefab when art lands.
-        var disk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        var disk = GameObject.CreatePrimitive(PrimitiveType.Quad);
         Destroy(disk.GetComponent<Collider>());
-        disk.transform.position = center;
-        disk.transform.localScale = new Vector3(radius * 2f, 0.01f, radius * 2f);
-        var mat = disk.GetComponent<Renderer>().material;
+        disk.transform.SetPositionAndRotation(center, flat);
+        disk.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
+        var rend = disk.GetComponent<Renderer>();
+        if (Fx.TelegraphMaterial) rend.sharedMaterial = Fx.TelegraphMaterial;
+        var mat = rend.material;
         _disks.Add(disk);
 
         for (float t = 0f; t < warn && gen == _telegraphGen; t += Time.deltaTime)
         {
-            mat.color = Color.Lerp(new Color(0.3f, 0f, 0f), new Color(1f, 0.1f, 0f), t / warn);
+            mat.color = Color.Lerp(new Color(0.5f, 0f, 0f, 0.4f), new Color(1f, 0.15f, 0.05f, 1f), t / warn);
             yield return null;
         }
         _disks.Remove(disk);
         Destroy(disk);
         Destroy(mat);
         if (gen != _telegraphGen) yield break;
+        Fx.Play(slam ? FxEvent.Slam : FxEvent.Stomp, center, flat, radius * 2f);
 
         var me = PlayerHealth.Local;
         if (me == null) yield break;
@@ -191,20 +196,4 @@ public class Boss : NetworkBehaviour
         if (d.magnitude <= radius + 0.5f) me.ReceiveBossHit(damage);
     }
 
-    // ponytail: IMGUI debug readout, replace with real boss HUD when UI work starts.
-    void OnGUI()
-    {
-        if (!IsClientInitialized) return;
-        float w = 400f, x = (Screen.width - w) / 2f;
-        GUI.Box(new Rect(x, 10, w * Mathf.Clamp01(_hp.Value / tuning.maxHp), 20), GUIContent.none);
-        GUI.Label(new Rect(x, 10, w, 20), $"  GUARDIAN  {_hp.Value:0} / {tuning.maxHp:0}");
-        for (int i = 0; i < _parts.Length && i < _partHp.Count; i++)
-        {
-            if (_parts[i].breakHp <= 0f) continue;
-            string state = _partHp[i] <= 0f ? "BROKEN" : $"{_partHp[i]:0}";
-            GUI.Label(new Rect(x, 32 + 18 * i, w, 20), $"  {_parts[i].name} x{_parts[i].damageMultiplier}: {state}");
-        }
-        if (Time.time < _bannerUntil)
-            GUI.Label(new Rect(Screen.width / 2f - 100, Screen.height / 3f, 300, 30), _banner);
-    }
 }

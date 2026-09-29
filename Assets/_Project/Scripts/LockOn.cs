@@ -124,11 +124,4 @@ public class LockOn : NetworkBehaviour
         return list[((i + dir) % list.Count + list.Count) % list.Count];
     }
 
-    // ponytail: IMGUI marker, replace with UI_LockOn sprite when UI art lands.
-    void OnGUI()
-    {
-        if (!IsOwner || Target == null) return;
-        Vector3 p = Camera.main.WorldToScreenPoint(Target.transform.position);
-        if (p.z > 0f) GUI.Box(new Rect(p.x - 10f, Screen.height - p.y - 10f, 20f, 20f), GUIContent.none);
-    }
 }
