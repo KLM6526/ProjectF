@@ -72,7 +72,7 @@ public class RifleWeapon : NetworkBehaviour
     public int Ammo => _ammo;
     public int MagazineSize => Mathf.RoundToInt(Profile.magazine * (_augments ? _augments.MagazineMult : 1f));
     public bool Reloading => Time.time < _reloadDone;
-    public bool Aiming => _aim != null && _aim.IsPressed() && Profile.zoomFov > 0f && !Reloading;
+    public bool Aiming => _aim != null && ContextInput.Held(_aim) && Profile.zoomFov > 0f && !Reloading;
     /// <summary>Last shot time, so the kit keeps facing the aim briefly after firing.</summary>
     public float LastShotTime { get; private set; } = -10f;
     /// <summary>Hover shots hit harder with the glide route (set by HawkKit on the server).</summary>
@@ -94,6 +94,9 @@ public class RifleWeapon : NetworkBehaviour
         _aim = a.FindAction("Player/Aim");
         _reload = a.FindAction("Player/Reload");
         _rankUp = a.FindAction("Player/RankUp");
+        ContextInput.Register("Attack", () => true);
+        ContextInput.Register("Aim", () => Profile.zoomFov > 0f && (!_health || _health.IsAlive));
+        ContextInput.Register("Reload", () => UsesMagazine && _ammo < MagazineSize && !Reloading);
         _cam = FindAnyObjectByType<CinemachineCamera>();
         // Over-the-shoulder framing: player sits left of centre so the crosshair is clear.
         var composer = _cam.GetComponent<CinemachineRotationComposer>();
@@ -103,6 +106,11 @@ public class RifleWeapon : NetworkBehaviour
 
     public override void OnStopClient()
     {
+        if (IsOwner)
+        {
+            ContextInput.Unregister("Aim");
+            ContextInput.Unregister("Reload");
+        }
         if (!IsOwner || !_cam) return;
         var composer = _cam.GetComponent<CinemachineRotationComposer>();
         if (composer) composer.Composition.ScreenPosition = Vector2.zero;
@@ -121,7 +129,7 @@ public class RifleWeapon : NetworkBehaviour
         if (_health && !_health.IsAlive) return;
         if (Reloading) return;
         if (p.magazine > 0 && _ammo > MagazineSize) _ammo = MagazineSize; // route changed to smaller mag
-        if (p.magazine > 0 && (_reload.WasPressedThisFrame() && _ammo < MagazineSize || _ammo <= 0 && _fire.WasPressedThisFrame()))
+        if (p.magazine > 0 && (ContextInput.Pressed(_reload) && _ammo < MagazineSize || _ammo <= 0 && ContextInput.Pressed(_fire)))
         {
             StartReload();
             return;
@@ -135,7 +143,7 @@ public class RifleWeapon : NetworkBehaviour
             return;
         }
 
-        bool trigger = !_rankUp.IsPressed() && (p.automatic ? _fire.IsPressed() : _fire.WasPressedThisFrame());
+        bool trigger = !_rankUp.IsPressed() && (p.automatic ? ContextInput.Held(_fire) : ContextInput.Pressed(_fire));
         if (!trigger || Time.time < _nextShot || _motor.IsDashing) return;
         if (p.magazine > 0 && _ammo <= 0) return;
 

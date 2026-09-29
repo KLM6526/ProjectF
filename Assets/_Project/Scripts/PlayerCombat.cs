@@ -64,6 +64,7 @@ public class PlayerCombat : NetworkBehaviour
         _attack = InputSystem.actions.FindAction("Player/Attack");
         _rankUp = InputSystem.actions.FindAction("Player/RankUp");
         _motor.Dashed += Cancel;
+        ContextInput.Register("Attack", () => true);
         var cam = FindAnyObjectByType<CinemachineCamera>();
         if (!cam.TryGetComponent<CinemachineImpulseListener>(out _))
             cam.gameObject.AddComponent<CinemachineImpulseListener>();
@@ -80,7 +81,7 @@ public class PlayerCombat : NetworkBehaviour
 
         bool chargeRoute = _skills && _skills.Route(SkillSlot.Attack) == 2;
         // Ctrl+click invests a skill point (PlayerSkills), so it must not also swing.
-        if (!_rankUp.IsPressed() && _attack.WasPressedThisFrame() && !_motor.Crawling)
+        if (!_rankUp.IsPressed() && ContextInput.Pressed(_attack) && !_motor.Crawling)
         {
             if (_step >= 0) _queued = true;
             else if (chargeRoute) { _pressStart = Time.time; _chargeCued = false; }

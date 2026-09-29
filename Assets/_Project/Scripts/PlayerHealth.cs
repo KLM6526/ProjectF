@@ -87,11 +87,13 @@ public class PlayerHealth : NetworkBehaviour
         Local = this;
         _spawnPoint = transform.position;
         _interact = InputSystem.actions.FindAction("Player/Interact");
+        ContextInput.Register("Interact", () => ReviveTarget() != null);
     }
 
     public override void OnStopClient()
     {
         if (Local == this) Local = null;
+        if (IsOwner) ContextInput.Unregister("Interact");
     }
 
     /// <summary>Called on the owner's client when a boss or mob attack resolves over this player.</summary>
@@ -116,7 +118,7 @@ public class PlayerHealth : NetworkBehaviour
     void Update()
     {
         if (IsServerInitialized) ServerTick();
-        if (IsOwner && _interact != null && _interact.IsPressed()) OwnerRevive();
+        if (IsOwner && _interact != null && ContextInput.Held(_interact)) OwnerRevive();
     }
 
     // ---------- server ----------
@@ -212,22 +214,27 @@ public class PlayerHealth : NetworkBehaviour
 
     // ---------- owner ----------
 
+    /// <summary>Owner: who Interact would revive right now — nearest downed ally in range, or yourself when solo.</summary>
+    PlayerHealth ReviveTarget()
+    {
+        if (State == LifeState.Downed) return All.Count == 1 ? this : null;
+        if (!IsAlive) return null;
+        PlayerHealth target = null;
+        float best = reviveRange * reviveRange;
+        foreach (var p in All)
+        {
+            if (p == this || p.State != LifeState.Downed) continue;
+            float sq = (p.transform.position - transform.position).sqrMagnitude;
+            if (sq <= best) { best = sq; target = p; }
+        }
+        return target;
+    }
+
     /// <summary>Owner holding Interact: revive the nearest downed ally in range, or yourself when solo.</summary>
     void OwnerRevive()
     {
         if (Time.time < _reviveSendAt) return;
-        PlayerHealth target = null;
-        if (IsAlive)
-        {
-            float best = reviveRange * reviveRange;
-            foreach (var p in All)
-            {
-                if (p == this || p.State != LifeState.Downed) continue;
-                float sq = (p.transform.position - transform.position).sqrMagnitude;
-                if (sq <= best) { best = sq; target = p; }
-            }
-        }
-        else if (State == LifeState.Downed && All.Count == 1) target = this;
+        var target = ReviveTarget();
         if (!target) return;
 
         const float interval = 0.1f;

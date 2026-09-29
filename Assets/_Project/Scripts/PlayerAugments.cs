@@ -74,6 +74,17 @@ public class PlayerAugments : NetworkBehaviour
         _c1 = InputSystem.actions.FindAction("Player/Choice1");
         _c2 = InputSystem.actions.FindAction("Player/Choice2");
         _c3 = InputSystem.actions.FindAction("Player/Choice3");
+        // Number keys matter while a route popup or an augment offer is up.
+        System.Func<bool> popup = () => _offers.Count > 0 || (_skills && _skills.PendingRoute != null);
+        ContextInput.Register("Choice1", popup);
+        ContextInput.Register("Choice2", popup);
+        ContextInput.Register("Choice3", popup);
+    }
+
+    public override void OnStopClient()
+    {
+        if (!IsOwner) return;
+        foreach (var a in new[] { "Choice1", "Choice2", "Choice3" }) ContextInput.Unregister(a);
     }
 
     // Owner-side effects of the synced totals.
@@ -97,7 +108,7 @@ public class PlayerAugments : NetworkBehaviour
         if (!IsOwner || _c1 == null || _offers.Count == 0) return;
         // The route popup owns the number keys while it is open.
         if (_skills && _skills.PendingRoute != null) return;
-        int pick = _c1.WasPressedThisFrame() ? 0 : _c2.WasPressedThisFrame() ? 1 : _c3.WasPressedThisFrame() ? 2 : -1;
+        int pick = ContextInput.Pressed(_c1) ? 0 : ContextInput.Pressed(_c2) ? 1 : ContextInput.Pressed(_c3) ? 2 : -1;
         if (pick < 0) return;
         _offers.Dequeue();
         CmdPick((byte)pick);

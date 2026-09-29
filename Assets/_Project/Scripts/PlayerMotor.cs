@@ -61,6 +61,7 @@ public class PlayerMotor : NetworkBehaviour
         Cam = Camera.main.transform;
         _move = InputSystem.actions.FindAction("Player/Move");
         _dash = InputSystem.actions.FindAction("Player/Dash");
+        ContextInput.Register("Dash", () => !Crawling);
         FindAnyObjectByType<CinemachineCamera>().Follow = transform;
         Cursor.lockState = CursorLockMode.Locked;
     }
@@ -76,7 +77,7 @@ public class PlayerMotor : NetworkBehaviour
         WishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
 
         // Dash can be triggered at any time, cancelling whatever the character is doing.
-        if (!Crawling && _dash.WasPressedThisFrame() && Stamina >= t.dashCost)
+        if (!Crawling && ContextInput.Pressed(_dash) && Stamina >= t.dashCost)
         {
             Stamina -= t.dashCost;
             _regenAt = Time.time + t.regenDelay;
@@ -115,9 +116,6 @@ public class PlayerMotor : NetworkBehaviour
         if (Time.time >= _regenAt)
             Stamina = Mathf.Min(MaxStamina, Stamina + t.staminaRegen * StaminaRegenMult * Time.deltaTime);
 
-        var kb = Keyboard.current; // null on machines/runs without a keyboard (gamepad-only, batch tests)
-        if (kb != null && kb.escapeKey.wasPressedThisFrame)
-            Cursor.lockState = Cursor.lockState == CursorLockMode.Locked ? CursorLockMode.None : CursorLockMode.Locked;
     }
 
     void StartMove(Vector3 dir, float speed, float duration, bool curved)

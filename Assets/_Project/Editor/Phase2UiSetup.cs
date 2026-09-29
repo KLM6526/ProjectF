@@ -119,8 +119,68 @@ static class Phase2UiSetup
         chars.GetArrayElementAtIndex(1).objectReferenceValue = Button(lobby, "Hawk", "매 (소총)", font, new Vector2(230f, -60f));
         Set(so, "startButton", Button(lobby, "Start", "시작", font, new Vector2(230f, -190f)));
         Set(so, "lobbyPanel", lobby.gameObject);
+        Label(lobby, "Hint", font, 24, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(800, 36)).text = "Esc: 조작 설정";
 
         so.ApplyModifiedPropertiesWithoutUndo();
+        BuildKeyBindings(root, font);
+    }
+
+    // Esc controls menu: one row per action (label, keyboard, gamepad, shared-key note).
+    static void BuildKeyBindings(RectTransform root, Font font)
+    {
+        var panel = Rect(root, "Controls", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160, 800));
+        Fill(panel, "Bg", new Color(0f, 0f, 0f, 0.85f));
+        var menu = panel.parent.gameObject.AddComponent<KeyBindingsMenu>();
+        var so = new SerializedObject(menu);
+
+        Label(panel, "Title", font, 44, new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(800, 60)).text = "조작 설정";
+        var header = Rect(panel, "Header", new Vector2(0f, 1f), new Vector2(30f, -80f), new Vector2(1100, 36));
+        HeaderCell(header, font, "기능", 0f, 300f);
+        HeaderCell(header, font, "키보드", 310f, 250f);
+        HeaderCell(header, font, "게임패드", 570f, 250f);
+        HeaderCell(header, font, "공유 키", 830f, 260f);
+
+        var list = Rect(panel, "List", new Vector2(0f, 1f), new Vector2(30f, -120f), new Vector2(1100, 600));
+        var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 2f;
+        layout.childControlWidth = layout.childControlHeight = false;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+        var row = Rect(list, "Row", new Vector2(0f, 1f), Vector2.zero, new Vector2(1100, 38));
+        var label = Label(row, "Label", font, 26, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(300, 36));
+        label.alignment = TextAnchor.MiddleLeft;
+        RowButton(row, "Keyboard", font, 310f);
+        RowButton(row, "Gamepad", font, 570f);
+        var dupe = Label(row, "Dupe", font, 22, new Vector2(0f, 0.5f), new Vector2(830f, 0f), new Vector2(260, 36));
+        dupe.alignment = TextAnchor.MiddleLeft;
+        dupe.color = new Color(1f, 0.75f, 0.3f);
+
+        var hint = Label(panel, "Hint", font, 28, new Vector2(0.5f, 0f), new Vector2(0f, 80f), new Vector2(900, 40));
+        so.FindProperty("panel").objectReferenceValue = panel.gameObject;
+        so.FindProperty("list").objectReferenceValue = list;
+        so.FindProperty("rowTemplate").objectReferenceValue = row.gameObject;
+        so.FindProperty("resetButton").objectReferenceValue = Button(panel, "Reset", "기본값", font, new Vector2(-150f, -350f));
+        so.FindProperty("closeButton").objectReferenceValue = Button(panel, "Close", "닫기 (Esc)", font, new Vector2(150f, -350f));
+        so.FindProperty("hint").objectReferenceValue = hint;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void HeaderCell(RectTransform parent, Font font, string text, float x, float width)
+    {
+        var t = Label(parent, text, font, 24, new Vector2(0f, 0.5f), new Vector2(x, 0f), new Vector2(width, 34));
+        t.text = text;
+        t.alignment = TextAnchor.MiddleLeft;
+        t.color = new Color(0.7f, 0.85f, 1f);
+    }
+
+    static void RowButton(RectTransform row, string name, Font font, float x)
+    {
+        var rt = Rect(row, name, new Vector2(0f, 0.5f), new Vector2(x, 0f), new Vector2(250, 34));
+        var img = rt.gameObject.AddComponent<Image>();
+        img.color = new Color(0.2f, 0.28f, 0.38f, 0.95f);
+        var b = rt.gameObject.AddComponent<Button>();
+        b.targetGraphic = img;
+        Label(rt, "Text", font, 24, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240, 32));
     }
 
     // ---------- helpers ----------

@@ -195,6 +195,39 @@ public class Phase1SmokeTests
         Assert.Less(rifle.Ammo, ammo, "firing spends ammo");
     }
 
+    [UnityTest]
+    public IEnumerator ControlsMenuRebindsAndFlagsSharedKeys()
+    {
+        var menu = Object.FindAnyObjectByType<KeyBindingsMenu>();
+        Assert.IsNotNull(menu, "controls menu in scene");
+        yield return Press(_kb, new KeyboardState(Key.Escape), new KeyboardState());
+        Assert.IsTrue(KeyBindingsMenu.IsOpen, "Esc opens the controls menu");
+        Assert.IsFalse(InputSystem.actions.FindActionMap("Player").enabled, "gameplay input paused");
+
+        var dash = InputSystem.actions.FindAction("Player/Dash");
+        menu.StartRebind(dash, "Keyboard&Mouse");
+        yield return null;
+        yield return Press(_kb, new KeyboardState(Key.Q), new KeyboardState());
+        yield return WaitUntil(() => dash.bindings[KeyBindingsMenu.BindingIndex(dash, "Keyboard&Mouse")].effectivePath == "<Keyboard>/q", "dash rebound to Q");
+        var shared = KeyBindingsMenu.Usage()["<Keyboard>/q"];
+        CollectionAssert.IsSupersetOf(shared, new[] { "Dash", "SkillQ" }, "shared key is allowed and reported");
+
+        InputSystem.actions.RemoveAllBindingOverrides();
+        PlayerPrefs.DeleteKey("ProjectF.Bindings");
+        menu.SetOpen(false);
+        Assert.IsTrue(InputSystem.actions.FindActionMap("Player").enabled, "gameplay input restored");
+    }
+
+    [UnityTest]
+    public IEnumerator SharedButtonGoesToTheRelevantAction()
+    {
+        var lockOn = PlayerHealth.Local.GetComponent<LockOn>();
+        Assert.IsNull(lockOn.Target);
+        // Right mouse is bound to both Aim and LockOn; the wolf can't zoom, so it locks on.
+        yield return Press(_mouse, new MouseState().WithButton(MouseButton.Right), new MouseState());
+        Assert.IsNotNull(lockOn.Target, "right click locks on for the wolf");
+    }
+
     static IEnumerator Press<TState>(InputDevice device, TState down, TState up) where TState : struct, IInputStateTypeInfo
     {
         InputSystem.QueueStateEvent(device, down);

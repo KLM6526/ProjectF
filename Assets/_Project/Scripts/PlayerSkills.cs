@@ -95,7 +95,20 @@ public class PlayerSkills : NetworkBehaviour
         _rankUp = a.FindAction("Player/RankUp");
         _choice1 = a.FindAction("Player/Choice1");
         _choice2 = a.FindAction("Player/Choice2");
+        ContextInput.Register("SkillQ", () => Usable(SkillSlot.Q));
+        ContextInput.Register("SkillE", () => Usable(SkillSlot.E));
+        ContextInput.Register("SkillC", () => Usable(SkillSlot.C));
+        ContextInput.Register("Ultimate", () => Usable(SkillSlot.Ult));
+        ContextInput.Register("RankUp", () => PointsAvailable > 0);
     }
+
+    public override void OnStopClient()
+    {
+        if (!IsOwner) return;
+        foreach (var a in new[] { "SkillQ", "SkillE", "SkillC", "Ultimate", "RankUp" }) ContextInput.Unregister(a);
+    }
+
+    bool Usable(SkillSlot s) => Rank(s) > 0 && (!_health || _health.IsAlive);
 
     void Update()
     {
@@ -103,12 +116,12 @@ public class PlayerSkills : NetworkBehaviour
 
         if (PendingRoute is SkillSlot pending)
         {
-            if (_choice1.WasPressedThisFrame()) Invest(pending, 1);
-            else if (_choice2.WasPressedThisFrame()) Invest(pending, 2);
+            if (ContextInput.Pressed(_choice1)) Invest(pending, 1);
+            else if (ContextInput.Pressed(_choice2)) Invest(pending, 2);
             return; // number keys belong to the route popup while it is open
         }
 
-        bool rankUp = _rankUp.IsPressed();
+        bool rankUp = ContextInput.Held(_rankUp);
         TryPress(_q, SkillSlot.Q, rankUp);
         TryPress(_e, SkillSlot.E, rankUp);
         TryPress(_c, SkillSlot.C, rankUp);
@@ -118,7 +131,7 @@ public class PlayerSkills : NetworkBehaviour
 
     void TryPress(InputAction action, SkillSlot slot, bool rankUp)
     {
-        if (!action.WasPressedThisFrame()) return;
+        if (!ContextInput.Pressed(action)) return;
         if (rankUp) RequestRankUp(slot);
         else TryCast(slot);
     }

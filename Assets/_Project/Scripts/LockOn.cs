@@ -30,6 +30,7 @@ public class LockOn : NetworkBehaviour
         if (!IsOwner) return;
         _toggle = InputSystem.actions.FindAction("Player/LockOn");
         _switch = InputSystem.actions.FindAction("Player/LockSwitch");
+        ContextInput.Register("LockOn", () => true);
         _cam = FindAnyObjectByType<CinemachineCamera>();
         _orbit = _cam.GetComponent<CinemachineOrbitalFollow>();
         _look = _cam.GetComponent<CinemachineInputAxisController>();
@@ -48,7 +49,7 @@ public class LockOn : NetworkBehaviour
     {
         if (!IsOwner) return;
 
-        if (_toggle.WasPressedThisFrame())
+        if (ContextInput.Pressed(_toggle))
             SetTarget(Target ? null : PickCenter());
         if (Target == null) return;
 
