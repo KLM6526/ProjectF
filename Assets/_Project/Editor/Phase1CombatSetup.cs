@@ -17,12 +17,19 @@ public static class Phase1CombatSetup
     [MenuItem("ProjectF/Setup Phase 1 Combat")]
     public static void Run()
     {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            Debug.LogWarning("Exit Play Mode before running ProjectF setup.");
+            return;
+        }
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
         SetupPlayer();
-        var bossPrefab = BuildBoss();
+        var bossPrefab = SetupBoss();
         SetupScene(bossPrefab);
         AssetDatabase.SaveAssets();
+        // Rebuild FishNet's prefab collection so every NetworkObject prefab has its AssetPathHash set.
+        FishNet.Editing.RefreshDefaultPrefabsMenu.RebuildDefaultPrefabs();
         Debug.Log("Phase 1 combat setup done.");
     }
 
@@ -43,13 +50,25 @@ public static class Phase1CombatSetup
         PrefabUtility.UnloadPrefabContents(root);
     }
 
-    static GameObject BuildBoss()
+    // Built only once: re-saving a fresh GameObject over the prefab resets FishNet's AssetPathHash.
+    // Delete Boss.prefab to rebuild it from scratch.
+    static GameObject SetupBoss()
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(BossPath) == null) BuildBoss();
+        var root = PrefabUtility.LoadPrefabContents(BossPath);
+        Assign(root.GetComponent<Boss>(), "tuning", Tuning<BossTuning>("BossTuning"));
+        var prefab = PrefabUtility.SaveAsPrefabAsset(root, BossPath);
+        PrefabUtility.UnloadPrefabContents(root);
+        return prefab;
+    }
+
+    static void BuildBoss()
     {
         System.IO.Directory.CreateDirectory(MatDir);
         var boss = new GameObject("Boss");
         boss.AddComponent<NetworkObject>();
         boss.AddComponent<NetworkTransform>();
-        Assign(boss.AddComponent<Boss>(), "tuning", Tuning<BossTuning>("BossTuning"));
+        boss.AddComponent<Boss>();
 
         // Everything within melee reach of a ground-level player (hit sphere sits ~1m up).
         AddPart(boss, "Body", PrimitiveType.Cube, new Vector3(0f, 2f, 0f), new Vector3(4f, 4f, 4f), Mat("BossBody", new Color(0.35f, 0.35f, 0.4f)), 1f, 0f);
@@ -57,9 +76,8 @@ public static class Phase1CombatSetup
         AddPart(boss, "RightArm", PrimitiveType.Cube, new Vector3(2.8f, 1.5f, 0.5f), new Vector3(1.2f, 3f, 1.2f), Mat("BossArm", new Color(0.5f, 0.3f, 0.2f)), 1.2f, 400f);
         AddPart(boss, "Core", PrimitiveType.Sphere, new Vector3(0f, 1.2f, 2.1f), Vector3.one * 1.2f, Mat("BossCore", new Color(0.2f, 0.9f, 1f)), 2.5f, 150f);
 
-        var prefab = PrefabUtility.SaveAsPrefabAsset(boss, BossPath);
+        PrefabUtility.SaveAsPrefabAsset(boss, BossPath);
         Object.DestroyImmediate(boss);
-        return prefab;
     }
 
     static void AddPart(GameObject boss, string name, PrimitiveType shape, Vector3 pos, Vector3 scale, Material mat, float multiplier, float breakHp)

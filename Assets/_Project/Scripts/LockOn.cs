@@ -41,6 +41,7 @@ public class LockOn : NetworkBehaviour
         if (!IsOwner) return;
         SetTarget(null);
         if (_group) Destroy(_group.gameObject);
+        _group = null;
     }
 
     void Update()
@@ -79,9 +80,10 @@ public class LockOn : NetworkBehaviour
 
     void SetTarget(BossPart part)
     {
-        if (Target) _group.RemoveMember(Target.transform);
+        // Null checks: on scene teardown the camera, group or target may already be destroyed.
+        if (Target && _group) _group.RemoveMember(Target.transform);
         Target = part;
-        if (part)
+        if (part && _group && _cam)
         {
             if (_group.FindMember(transform) < 0) _group.AddMember(transform, 1f, 1f);
             _group.AddMember(part.transform, 1f, 1f);
@@ -90,8 +92,9 @@ public class LockOn : NetworkBehaviour
         }
         else
         {
-            _cam.Target.CustomLookAtTarget = false; // back to aiming at the Follow target
-            _look.enabled = true;
+            Target = null;
+            if (_cam) _cam.Target.CustomLookAtTarget = false; // back to aiming at the Follow target
+            if (_look) _look.enabled = true;
         }
     }
 
@@ -100,7 +103,7 @@ public class LockOn : NetworkBehaviour
         (p.transform.position - transform.position).sqrMagnitude <= maxDistance * maxDistance;
 
     List<BossPart> Candidates() =>
-        FindObjectsByType<BossPart>(FindObjectsSortMode.None).Where(IsValid).ToList();
+        FindObjectsByType<BossPart>().Where(IsValid).ToList();
 
     /// <summary>Part closest to the screen centre.</summary>
     BossPart PickCenter()

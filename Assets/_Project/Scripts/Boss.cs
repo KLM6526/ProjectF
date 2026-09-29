@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -18,6 +19,7 @@ public class Boss : NetworkBehaviour
     Coroutine _ai;          // server
     Transform _faceTarget;  // server
     int _telegraphGen;      // client: bump to cancel in-flight telegraphs
+    readonly List<GameObject> _disks = new(); // client: live telegraph visuals
     string _banner;
     float _bannerUntil;
 
@@ -47,7 +49,22 @@ public class Boss : NetworkBehaviour
         _ai = StartCoroutine(AiLoop(1f));
     }
 
-    public override void OnStopServer() => StopAllCoroutines();
+    // In host mode this also kills the client-side telegraph coroutines, so clear their visuals too.
+    public override void OnStopServer()
+    {
+        StopAllCoroutines();
+        ClearTelegraphs();
+    }
+
+    public override void OnStopClient() => ClearTelegraphs();
+
+    void ClearTelegraphs()
+    {
+        _telegraphGen++;
+        foreach (var d in _disks)
+            if (d) Destroy(d);
+        _disks.Clear();
+    }
 
     [Server]
     void ResetState()
@@ -101,7 +118,7 @@ public class Boss : NetworkBehaviour
         yield return new WaitForSeconds(delay);
         while (true)
         {
-            var players = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None);
+            var players = FindObjectsByType<PlayerHealth>();
             _faceTarget = players.Length > 0 ? players[Random.Range(0, players.Length)].transform : null;
             yield return new WaitForSeconds(tuning.idleTime);
 
@@ -154,12 +171,14 @@ public class Boss : NetworkBehaviour
         disk.transform.position = center;
         disk.transform.localScale = new Vector3(radius * 2f, 0.01f, radius * 2f);
         var mat = disk.GetComponent<Renderer>().material;
+        _disks.Add(disk);
 
         for (float t = 0f; t < warn && gen == _telegraphGen; t += Time.deltaTime)
         {
             mat.color = Color.Lerp(new Color(0.3f, 0f, 0f), new Color(1f, 0.1f, 0f), t / warn);
             yield return null;
         }
+        _disks.Remove(disk);
         Destroy(disk);
         Destroy(mat);
         if (gen != _telegraphGen) yield break;

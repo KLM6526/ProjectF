@@ -1,4 +1,5 @@
 using FishNet;
+using FishNet.Managing.Server;
 using FishNet.Object;
 using FishNet.Transporting;
 using UnityEngine;
@@ -9,19 +10,25 @@ public class BossSpawner : MonoBehaviour
     [SerializeField] NetworkObject bossPrefab;
     [SerializeField] Vector3 position = new(0f, 0f, 6f);
 
+    // Cached so OnDestroy never goes through InstanceFinder after the NetworkManager is gone.
+    ServerManager _server;
+
     // Start, not OnEnable: NetworkManager must have run Awake first.
-    void Start() => InstanceFinder.ServerManager.OnServerConnectionState += OnServerState;
+    void Start()
+    {
+        _server = InstanceFinder.ServerManager;
+        _server.OnServerConnectionState += OnServerState;
+    }
 
     void OnDestroy()
     {
-        if (InstanceFinder.ServerManager != null)
-            InstanceFinder.ServerManager.OnServerConnectionState -= OnServerState;
+        if (_server != null) _server.OnServerConnectionState -= OnServerState;
     }
 
     void OnServerState(ServerConnectionStateArgs args)
     {
         if (args.ConnectionState != LocalConnectionState.Started) return;
         var boss = Instantiate(bossPrefab, position, Quaternion.identity);
-        InstanceFinder.ServerManager.Spawn(boss);
+        _server.Spawn(boss);
     }
 }

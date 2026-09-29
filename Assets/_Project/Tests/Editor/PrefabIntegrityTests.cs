@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using System.Linq;
+using FishNet.Object;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>Catches prefab states that only fail at Play time (FishNet hash errors, unwired tuning, missing scripts).</summary>
+public class PrefabIntegrityTests
+{
+    static IEnumerable<GameObject> ProjectPrefabs() =>
+        AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project/Prefabs" })
+            .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)));
+
+    [Test]
+    public void NetworkPrefabsHaveAssetPathHash()
+    {
+        foreach (var nob in ProjectPrefabs().Select(p => p.GetComponent<NetworkObject>()).Where(n => n))
+            Assert.AreNotEqual(0UL, nob.AssetPathHash, $"{nob.name}: run Tools/Fish-Networking/Utility/Refresh Default Prefabs");
+    }
+
+    [Test]
+    public void PrefabsHaveNoMissingScripts()
+    {
+        foreach (var p in ProjectPrefabs())
+        foreach (var t in p.GetComponentsInChildren<Transform>(true))
+            Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject), $"{p.name}/{t.name}");
+    }
+
+    [Test]
+    public void TuningIsAssigned()
+    {
+        AssertAssigned<PlayerMotor>("Assets/_Project/Prefabs/Player.prefab");
+        AssertAssigned<Boss>("Assets/_Project/Prefabs/Boss.prefab");
+    }
+
+    static void AssertAssigned<T>(string path) where T : Component
+    {
+        var c = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<T>();
+        Assert.IsNotNull(new SerializedObject(c).FindProperty("tuning").objectReferenceValue, $"{path} {typeof(T).Name}.tuning");
+    }
+}
