@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Owner-only lock-on to boss parts. While locked, the orbit yaw is driven so the camera sits behind
+/// Owner-only lock-on to hurtboxes (boss parts, mobs). While locked, the orbit yaw is driven so the camera sits behind
 /// the player facing the target, and aim goes to a target group so both stay framed.
 /// </summary>
 [RequireComponent(typeof(PlayerMotor))]
@@ -16,7 +16,7 @@ public class LockOn : NetworkBehaviour
     [Tooltip("Degrees per second the camera swings to stay behind the player.")]
     [SerializeField] float cameraTurnSpeed = 360f;
 
-    public BossPart Target { get; private set; }
+    public Hurtbox Target { get; private set; }
 
     InputAction _toggle, _switch;
     CinemachineCamera _cam;
@@ -78,7 +78,7 @@ public class LockOn : NetworkBehaviour
         }
     }
 
-    void SetTarget(BossPart part)
+    void SetTarget(Hurtbox part)
     {
         // Null checks: on scene teardown the camera, group or target may already be destroyed.
         if (Target && _group) _group.RemoveMember(Target.transform);
@@ -98,15 +98,15 @@ public class LockOn : NetworkBehaviour
         }
     }
 
-    bool IsValid(BossPart p) =>
+    bool IsValid(Hurtbox p) =>
         p && p.isActiveAndEnabled && !p.IsBroken &&
         (p.transform.position - transform.position).sqrMagnitude <= maxDistance * maxDistance;
 
-    List<BossPart> Candidates() =>
-        FindObjectsByType<BossPart>().Where(IsValid).ToList();
+    List<Hurtbox> Candidates() =>
+        FindObjectsByType<Hurtbox>().Where(IsValid).ToList();
 
     /// <summary>Part closest to the screen centre.</summary>
-    BossPart PickCenter()
+    Hurtbox PickCenter()
     {
         var cam = Camera.main.transform;
         return Candidates()
@@ -115,7 +115,7 @@ public class LockOn : NetworkBehaviour
     }
 
     /// <summary>Next part left (-1) or right (+1) of the current one on screen, wrapping.</summary>
-    BossPart PickNext(int dir)
+    Hurtbox PickNext(int dir)
     {
         var cam = Camera.main;
         var list = Candidates().OrderBy(p => cam.WorldToViewportPoint(p.transform.position).x).ToList();

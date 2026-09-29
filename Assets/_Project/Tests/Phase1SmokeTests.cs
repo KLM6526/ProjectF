@@ -87,8 +87,8 @@ public class Phase1SmokeTests
         yield return null;
         Assert.IsTrue(core.IsBroken, "core should break");
 
-        // Lock-on (Q) picks a part that is still intact.
-        yield return Press(_kb, new KeyboardState(Key.Q), new KeyboardState());
+        // Lock-on (Tab) picks a part that is still intact.
+        yield return Press(_kb, new KeyboardState(Key.Tab), new KeyboardState());
         Assert.IsNotNull(lockOn.Target, "lock-on should find a target");
         Assert.IsFalse(lockOn.Target.IsBroken, "must not lock onto a broken part");
 

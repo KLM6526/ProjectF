@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
@@ -8,7 +9,7 @@ using UnityEngine;
 /// Phase 1 target boss. Server owns HP, part HP and pattern choice; clients only get
 /// "pattern at X in N seconds" and each client judges the hit against its own player.
 /// </summary>
-public class Boss : NetworkBehaviour
+public class Boss : Damageable
 {
     [SerializeField] BossTuning tuning;
 
@@ -21,10 +22,10 @@ public class Boss : NetworkBehaviour
     int _telegraphGen;      // client: bump to cancel in-flight telegraphs
     readonly List<GameObject> _disks = new(); // client: live telegraph visuals
 
-    void Awake()
+    protected override void Awake()
     {
-        _parts = GetComponentsInChildren<BossPart>();
-        for (int i = 0; i < _parts.Length; i++) _parts[i].Init(this, i);
+        base.Awake();
+        _parts = Hurtboxes.Cast<BossPart>().ToArray(); // every boss hurtbox is a part; indices match
         _partHp.OnChange += (op, index, oldHp, newHp, asServer) =>
         {
             if (index < 0 || index >= _parts.Length || _parts[index].breakHp <= 0f) return;
@@ -38,12 +39,6 @@ public class Boss : NetworkBehaviour
 
     public float Hp => _hp.Value;
     public float MaxHp => tuning.maxHp;
-
-    public bool TryGetPart(int index, out BossPart part)
-    {
-        part = index >= 0 && index < _parts.Length ? _parts[index] : null;
-        return part != null;
-    }
 
     public override void OnStartServer()
     {
@@ -77,9 +72,11 @@ public class Boss : NetworkBehaviour
     }
 
     [Server]
-    public void ApplyHit(int partIndex, float damage)
+    public override void ApplyHit(int partIndex, float damage)
     {
-        if (_hp.Value <= 0f || !TryGetPart(partIndex, out var part) || part.IsBroken) return;
+        if (_hp.Value <= 0f || partIndex < 0 || partIndex >= _parts.Length) return;
+        var part = _parts[partIndex];
+        if (part.IsBroken) return;
 
         _hp.Value = Mathf.Max(0f, _hp.Value - damage * part.damageMultiplier);
         if (_hp.Value <= 0f)

@@ -125,13 +125,13 @@ public class PlayerCombat : NetworkBehaviour
         Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f);
         bool heavy = _step == Combo.Length - 1;
         Fx.Play(heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight, center, transform.rotation);
-        BossPart best = null;
+        Hurtbox best = null;
         float bestDist = float.MaxValue;
         foreach (var col in Physics.OverlapSphere(center, a.radius))
         {
-            if (!col.TryGetComponent<BossPart>(out var part) || part.IsBroken) continue;
+            if (!col.TryGetComponent<Hurtbox>(out var box) || box.IsBroken) continue;
             float d = (col.ClosestPoint(center) - center).sqrMagnitude;
-            if (d < bestDist) { bestDist = d; best = part; }
+            if (d < bestDist) { bestDist = d; best = box; }
         }
         if (best == null) return;
 
@@ -140,22 +140,22 @@ public class PlayerCombat : NetworkBehaviour
         if (_impulse) _impulse.GenerateImpulse(a.shake);
         best.Flash(a.hitstop, _motor.Tuning.targetShake);
         Fx.Play(heavy ? FxEvent.HitHeavy : FxEvent.HitLight, best.Collider.ClosestPoint(center));
-        CmdHit(best.Boss.NetworkObject, best.Index, _step);
+        CmdHit(best.Owner.NetworkObject, best.Index, _step);
     }
 
     [ServerRpc]
-    void CmdHit(NetworkObject bossObject, int partIndex, int step)
+    void CmdHit(NetworkObject targetObject, int boxIndex, int step)
     {
-        if (bossObject == null || !bossObject.TryGetComponent<Boss>(out var boss)) return;
+        if (targetObject == null || !targetObject.TryGetComponent<Damageable>(out var target)) return;
         if (step < 0 || step >= Combo.Length) return;
-        if (!boss.TryGetPart(partIndex, out var part) || part.IsBroken) return;
+        if (!target.TryGetHurtbox(boxIndex, out var box) || box.IsBroken) return;
         if (Time.time - _lastServerHit < MinHitInterval) return;
 
         var a = Combo[step];
-        Vector3 closest = part.Collider.ClosestPoint(transform.position);
+        Vector3 closest = box.Collider.ClosestPoint(transform.position);
         if (Vector3.Distance(closest, transform.position) > a.range + a.radius + RangeTolerance) return;
 
         _lastServerHit = Time.time;
-        boss.ApplyHit(partIndex, a.damage);
+        target.ApplyHit(boxIndex, a.damage);
     }
 }
