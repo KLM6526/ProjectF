@@ -69,7 +69,7 @@ public class Phase1SmokeTests
 
         // Victim-side hit report reaches server HP. Boss's first attack lands >2s after spawn, so no interference.
         float hp0 = player.Hp;
-        player.ReceiveBossHit(30f);
+        player.ReceiveHit(30f);
         yield return WaitUntil(() => Mathf.Approximately(player.Hp, hp0 - 30f), "player damage via ServerRpc");
 
         // Dash on the new Dash action (Space) spends stamina and grants i-frames.
@@ -107,6 +107,35 @@ public class Phase1SmokeTests
         float bossHp1 = boss.Hp;
         yield return Press(_mouse, new MouseState().WithButton(MouseButton.Left), new MouseState());
         yield return WaitUntil(() => boss.Hp < bossHp1, "melee hit reaches boss HP");
+    }
+
+    [UnityTest]
+    public IEnumerator WavesSpawnMobsThatFightAndGrantXp()
+    {
+        var player = PlayerHealth.Local;
+        var motor = player.GetComponent<PlayerMotor>();
+        var run = RunManager.Instance;
+        Assert.IsNotNull(run, "RunManager spawned");
+        Assert.AreEqual(RunPhase.Waves, run.Phase);
+
+        yield return WaitUntil(() => Mob.Alive.Count > 0, "first wave spawn");
+        var mob = Mob.Alive[0];
+
+        // Stand in the mob's reach: its victim-judged melee must land on the player.
+        Vector3 toMob = Vector3.ProjectOnPlane(mob.transform.position, Vector3.up).normalized;
+        motor.Teleport(mob.transform.position - toMob * 1.4f + Vector3.up);
+        float hp0 = player.Hp;
+        yield return WaitUntil(() => player.Hp < hp0, "mob attack damages player", 8f);
+
+        // Killing it grants team XP and returns it to the pool.
+        int level0 = run.Level, xp0 = run.Xp;
+        mob.ApplyHit(0, 99999f);
+        yield return null;
+        Assert.IsTrue(run.Level > level0 || run.Xp > xp0, "kill grants XP");
+        Assert.IsFalse(Mob.Alive.Contains(mob), "dead mob leaves the alive list");
+
+        run.AddXp(100000);
+        Assert.AreEqual(run.Tuning.maxLevel, run.Level, "level caps at max");
     }
 
     static IEnumerator Press<TState>(InputDevice device, TState down, TState up) where TState : struct, IInputStateTypeInfo

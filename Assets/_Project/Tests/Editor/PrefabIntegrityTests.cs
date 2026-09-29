@@ -32,6 +32,9 @@ public class PrefabIntegrityTests
     {
         AssertAssigned<PlayerMotor>("Assets/_Project/Prefabs/Player.prefab");
         AssertAssigned<Boss>("Assets/_Project/Prefabs/Boss.prefab");
+        AssertAssigned<RunManager>("Assets/_Project/Prefabs/RunManager.prefab");
+        foreach (var mob in new[] { "Mob_Grunt", "Mob_Shooter", "Mob_Elite" })
+            AssertAssigned<Mob>($"Assets/_Project/Prefabs/{mob}.prefab");
     }
 
     [Test]

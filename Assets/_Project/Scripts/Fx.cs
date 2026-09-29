@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak }
+public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak, MobDeath, LevelUp }
 
 /// <summary>
 /// Scene-level presentation: plays an event's sound and VFX locally. Gameplay code calls

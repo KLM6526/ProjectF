@@ -107,5 +107,4 @@ public class PlayerMotor : NetworkBehaviour
         transform.position = position;
         _cc.enabled = true;
     }
-
 }

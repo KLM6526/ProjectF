@@ -58,9 +58,7 @@ public class Boss : Damageable
     void ClearTelegraphs()
     {
         _telegraphGen++;
-        foreach (var d in _disks)
-            if (d) Destroy(d);
-        _disks.Clear();
+        Telegraph.Clear(_disks);
     }
 
     [Server]
@@ -117,7 +115,7 @@ public class Boss : Damageable
         yield return new WaitForSeconds(delay);
         while (true)
         {
-            var players = FindObjectsByType<PlayerHealth>();
+            var players = PlayerHealth.All.ToArray();
             _faceTarget = players.Length > 0 ? players[Random.Range(0, players.Length)].transform : null;
             yield return new WaitForSeconds(tuning.idleTime);
 
@@ -149,7 +147,7 @@ public class Boss : Damageable
 
     [ObserversRpc]
     void RpcTelegraph(Vector3 center, float radius, float warn, float damage, bool slam) =>
-        StartCoroutine(Telegraph(center, radius, warn, damage, slam));
+        StartCoroutine(RunTelegraph(center, radius, warn, damage, slam));
 
     [ObserversRpc]
     void RpcInterrupt(string banner)
@@ -158,39 +156,10 @@ public class Boss : Damageable
         Hud.Banner(banner);
     }
 
-    IEnumerator Telegraph(Vector3 center, float radius, float warn, float damage, bool slam)
+    IEnumerator RunTelegraph(Vector3 center, float radius, float warn, float damage, bool slam)
     {
         int gen = _telegraphGen;
-        center.y = 0.02f;
-        var flat = Quaternion.Euler(90f, 0f, 0f); // quad faces up
-        Fx.Play(FxEvent.Telegraph, center);
-
-        var disk = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Destroy(disk.GetComponent<Collider>());
-        disk.transform.SetPositionAndRotation(center, flat);
-        disk.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
-        var rend = disk.GetComponent<Renderer>();
-        if (Fx.TelegraphMaterial) rend.sharedMaterial = Fx.TelegraphMaterial;
-        var mat = rend.material;
-        _disks.Add(disk);
-
-        for (float t = 0f; t < warn && gen == _telegraphGen; t += Time.deltaTime)
-        {
-            mat.color = Color.Lerp(new Color(0.5f, 0f, 0f, 0.4f), new Color(1f, 0.15f, 0.05f, 1f), t / warn);
-            yield return null;
-        }
-        _disks.Remove(disk);
-        Destroy(disk);
-        Destroy(mat);
-        if (gen != _telegraphGen) yield break;
-        Fx.Play(slam ? FxEvent.Slam : FxEvent.Stomp, center, flat, radius * 2f);
-
-        var me = PlayerHealth.Local;
-        if (me == null) yield break;
-        Vector3 d = me.transform.position - center;
-        d.y = 0f;
-        // 0.5 = CharacterController radius, so grazing the edge counts.
-        if (d.magnitude <= radius + 0.5f) me.ReceiveBossHit(damage);
+        return Telegraph.Run(center, radius, warn, damage, () => gen != _telegraphGen, _disks,
+            FxEvent.Telegraph, slam ? FxEvent.Slam : FxEvent.Stomp);
     }
-
 }

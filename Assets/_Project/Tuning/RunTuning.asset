@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4a6b4fc4c49f4e45b734928c49f44ad, type: 3}
+  m_Name: RunTuning
+  m_EditorClassIdentifier: ProjectF::RunTuning
+  stages:
+  - duration: 90
+    spawnInterval: 4
+    grunts: 4
+    shooters: 0
+    elites: 0
+  - duration: 90
+    spawnInterval: 3.5
+    grunts: 4
+    shooters: 2
+    elites: 1
+  - duration: 120
+    spawnInterval: 3
+    grunts: 5
+    shooters: 2
+    elites: 2
+  spawnRadius: 26
+  maxAlive: 60
+  maxLevel: 15
+  xpBase: 10
+  xpStep: 6
+  mobCountScale:
+  - 0.5
+  - 0.75
+  - 1
+  bossHpScale:
+  - 0.6
+  - 0.8
+  - 1

@@ -14,6 +14,7 @@ static class Phase1FxSetup
     const string FxPrefabDir = "Assets/_Project/Prefabs/Fx";
     const string LibraryPath = "Assets/_Project/Tuning/FxLibrary.asset";
     const string BossPath = "Assets/_Project/Prefabs/Boss.prefab";
+    const int HudLayoutVersion = 2; // bump when BuildHud changes
 
     public static void Run()
     {
@@ -110,10 +111,11 @@ static class Phase1FxSetup
             AssetDatabase.CreateAsset(lib, LibraryPath);
         }
         var old = lib.entries ?? new FxEntry[0];
-        FxEntry E(FxEvent evt, string sfxPrefix, GameObject vfx) => new()
+        // Several prefixes = fallbacks: the first delivered set wins (placeholders until Phase 2 audio lands).
+        FxEntry E(FxEvent evt, string sfxPrefix, GameObject vfx, params string[] fallbacks) => new()
         {
             evt = evt,
-            clips = Clips(sfxPrefix),
+            clips = Clips(new[] { sfxPrefix }.Concat(fallbacks).ToArray()),
             vfx = vfx,
             // Keep volumes tuned in the inspector across re-runs.
             volume = old.FirstOrDefault(o => o.evt == evt)?.volume ?? 0.8f,
@@ -131,6 +133,8 @@ static class Phase1FxSetup
             E(FxEvent.Slam, "SFX_Boss_Slam", impact),
             E(FxEvent.Stomp, "SFX_Boss_Stomp", impact),
             E(FxEvent.PartBreak, "SFX_PartBreak", partBreak),
+            E(FxEvent.MobDeath, "SFX_Mob_Death", partBreak, "SFX_PartBreak"),
+            E(FxEvent.LevelUp, "SFX_LevelUp", dodge, "SFX_PerfectDodge"),
         };
         lib.bgm = Load<AudioClip>($"{Art}/Audio/BGM_Boss_Loop_01.wav");
         lib.telegraph = telegraph;
@@ -138,16 +142,19 @@ static class Phase1FxSetup
         return lib;
     }
 
-    static AudioClip[] Clips(string prefix)
+    static AudioClip[] Clips(string[] prefixes)
     {
-        var clips = AssetDatabase.FindAssets($"{prefix} t:AudioClip", new[] { $"{Art}/Audio" })
-            .Select(AssetDatabase.GUIDToAssetPath)
-            .Where(p => System.IO.Path.GetFileName(p).StartsWith(prefix + "_"))
-            .OrderBy(p => p)
-            .Select(AssetDatabase.LoadAssetAtPath<AudioClip>)
-            .ToArray();
-        if (clips.Length == 0) throw new System.IO.FileNotFoundException($"No clips for {prefix}");
-        return clips;
+        foreach (var prefix in prefixes)
+        {
+            var clips = AssetDatabase.FindAssets($"{prefix} t:AudioClip", new[] { $"{Art}/Audio" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => System.IO.Path.GetFileName(p).StartsWith(prefix + "_"))
+                .OrderBy(p => p)
+                .Select(AssetDatabase.LoadAssetAtPath<AudioClip>)
+                .ToArray();
+            if (clips.Length > 0) return clips;
+        }
+        throw new System.IO.FileNotFoundException($"No clips for {string.Join("/", prefixes)}");
     }
 
     static Material FxMat(string name, bool additive)
@@ -260,9 +267,13 @@ static class Phase1FxSetup
         if (!fx) fx = new GameObject("Fx").AddComponent<Fx>();
         Assign(fx, "library", library);
 
+        // Rebuild only when the layout changed; an unconditional rebuild churns the scene file every run.
         var oldHud = Object.FindAnyObjectByType<Hud>();
-        if (oldHud) Object.DestroyImmediate(oldHud.gameObject);
-        BuildHud();
+        if (!oldHud || oldHud.layoutVersion != HudLayoutVersion)
+        {
+            if (oldHud) Object.DestroyImmediate(oldHud.gameObject);
+            BuildHud();
+        }
 
         var floor = ArenaMat("ArenaFloor", "TEX_ArenaFloor_01", new Vector2(15f, 15f));
         var pillar = ArenaMat("ArenaPillar", "TEX_ArenaPillar_01", new Vector2(1f, 2f));
@@ -305,6 +316,7 @@ static class Phase1FxSetup
         scaler.matchWidthOrHeight = 0.5f;
         var root = (RectTransform)canvasGo.transform;
         var hud = canvasGo.AddComponent<Hud>();
+        hud.layoutVersion = HudLayoutVersion;
 
         // Insets measured from the frame art: the fill sits inside the frame's inner channel.
         var hpFill = Bar(root, "PlayerHP", new Vector2(0, 0), new Vector2(40, 100), new Vector2(520, 64),
@@ -325,6 +337,14 @@ static class Phase1FxSetup
         var iconTemplate = Rect(partRow, "PartIcon", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56, 56))
             .gameObject.AddComponent<Image>();
         iconTemplate.raycastTarget = false;
+
+        // Team XP bar along the bottom edge, level and phase text.
+        var xpBar = Rect(root, "XP", new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(900, 14));
+        var xpFill = Bar(xpBar, "Bar", Vector2.zero, Vector2.zero, Vector2.zero,
+            null, Image.Type.Simple, Vector2.zero, new Color(0.45f, 0.8f, 1f), stretch: true);
+        var levelText = Label(root, "Level", font, 40, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(300, 50));
+        var phaseText = Label(root, "Phase", font, 36, new Vector2(1f, 1f), new Vector2(-40, -40), new Vector2(560, 50));
+        phaseText.alignment = TextAnchor.MiddleRight;
 
         var marker = Rect(root, "LockOn", new Vector2(0, 0), Vector2.zero, new Vector2(72, 72));
         var markerImg = marker.gameObject.AddComponent<Image>();
@@ -352,6 +372,9 @@ static class Phase1FxSetup
         so.FindProperty("partIconTemplate").objectReferenceValue = iconTemplate;
         so.FindProperty("lockMarker").objectReferenceValue = marker;
         so.FindProperty("banner").objectReferenceValue = banner;
+        so.FindProperty("xpFill").objectReferenceValue = xpFill;
+        so.FindProperty("levelText").objectReferenceValue = levelText;
+        so.FindProperty("phaseText").objectReferenceValue = phaseText;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -363,6 +386,20 @@ static class Phase1FxSetup
         rt.anchoredPosition = pos;
         rt.sizeDelta = size;
         return rt;
+    }
+
+    static Text Label(Transform parent, string name, Font font, int size, Vector2 anchor, Vector2 pos, Vector2 box)
+    {
+        var t = Rect(parent, name, anchor, pos, box).gameObject.AddComponent<Text>();
+        t.font = font;
+        t.fontSize = size;
+        t.alignment = TextAnchor.MiddleCenter;
+        t.color = Color.white;
+        t.raycastTarget = false;
+        var outline = t.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        outline.effectDistance = new Vector2(2, -2);
+        return t;
     }
 
     static RectTransform Stretch(Transform parent, string name, Vector2 inset)
@@ -392,6 +429,7 @@ static class Phase1FxSetup
         fillImg.color = fillColor;
         fillImg.raycastTarget = false;
 
+        if (!frame) return fill;
         var frameImg = Stretch(root, "Frame", Vector2.zero).gameObject.AddComponent<Image>();
         frameImg.sprite = frame;
         frameImg.type = frameType;

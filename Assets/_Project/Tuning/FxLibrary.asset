@@ -81,6 +81,17 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 9d85c4349878ce643bc32f756456833e, type: 3}
     volume: 0.8
     vfx: {fileID: 611577713498404321, guid: 5d9f8986d4c85cb48aec51e33abe347b, type: 3}
+  - evt: 11
+    clips:
+    - {fileID: 8300000, guid: 262268558f892bd4b9077a8100536e35, type: 3}
+    - {fileID: 8300000, guid: 9d85c4349878ce643bc32f756456833e, type: 3}
+    volume: 0.8
+    vfx: {fileID: 611577713498404321, guid: 5d9f8986d4c85cb48aec51e33abe347b, type: 3}
+  - evt: 12
+    clips:
+    - {fileID: 8300000, guid: 49cee4bb542f2764ebaa52d134d14068, type: 3}
+    volume: 0.8
+    vfx: {fileID: 1940968641334402496, guid: 26c4765ec01878e4cbcb8a942de2f809, type: 3}
   bgm: {fileID: 8300000, guid: 510936b65ef0d3649840c1ece1e16fd9, type: 3}
   bgmVolume: 0.2
   telegraph: {fileID: 2100000, guid: 51cf464a08881654daa865e079d8fbf1, type: 2}

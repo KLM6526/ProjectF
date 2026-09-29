@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using Unity.Cinemachine;
@@ -11,6 +12,8 @@ using UnityEngine;
 public class PlayerHealth : NetworkBehaviour
 {
     public static PlayerHealth Local { get; private set; }
+    /// <summary>Every spawned player on this peer (server and clients).</summary>
+    public static readonly List<PlayerHealth> All = new();
 
     [SerializeField] float maxHp = 100f;
 
@@ -22,12 +25,16 @@ public class PlayerHealth : NetworkBehaviour
 
     public float Hp => _hp.Value;
     public float MaxHp => maxHp;
+    public bool IsAlive => _hp.Value > 0f;
 
     void Awake()
     {
         _motor = GetComponent<PlayerMotor>();
         _impulse = GetComponent<CinemachineImpulseSource>();
     }
+
+    public override void OnStartNetwork() => All.Add(this);
+    public override void OnStopNetwork() => All.Remove(this);
 
     public override void OnStartServer() => _hp.Value = maxHp;
 
@@ -43,8 +50,8 @@ public class PlayerHealth : NetworkBehaviour
         if (Local == this) Local = null;
     }
 
-    /// <summary>Called on the owner's client when a boss attack resolves over this player.</summary>
-    public void ReceiveBossHit(float damage)
+    /// <summary>Called on the owner's client when a boss or mob attack resolves over this player.</summary>
+    public void ReceiveHit(float damage)
     {
         if (_motor.IsInvulnerable)
         {
@@ -73,5 +80,4 @@ public class PlayerHealth : NetworkBehaviour
 
     [TargetRpc]
     void TargetRespawn(FishNet.Connection.NetworkConnection conn) => _motor.Teleport(_respawnPoint);
-
 }

@@ -93,7 +93,7 @@ public static class Phase1CombatSetup
         part.breakHp = breakHp;
     }
 
-    static Material Mat(string name, Color color)
+    internal static Material Mat(string name, Color color)
     {
         string path = $"{MatDir}/{name}.mat";
         var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -105,7 +105,7 @@ public static class Phase1CombatSetup
         return mat;
     }
 
-    static T Tuning<T>(string name) where T : ScriptableObject
+    internal static T Tuning<T>(string name) where T : ScriptableObject
     {
         System.IO.Directory.CreateDirectory(TuningDir);
         string path = $"{TuningDir}/{name}.asset";
@@ -116,7 +116,7 @@ public static class Phase1CombatSetup
         return asset;
     }
 
-    static void Assign(Object target, string field, Object value)
+    internal static void Assign(Object target, string field, Object value)
     {
         var so = new SerializedObject(target);
         so.FindProperty(field).objectReferenceValue = value;
@@ -126,14 +126,8 @@ public static class Phase1CombatSetup
     static void SetupScene(GameObject bossPrefab)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath);
-        var spawner = Object.FindAnyObjectByType<BossSpawner>();
-        if (spawner == null) spawner = new GameObject("BossSpawner").AddComponent<BossSpawner>();
-
-        var so = new SerializedObject(spawner);
-        so.FindProperty("bossPrefab").objectReferenceValue = bossPrefab.GetComponent<NetworkObject>();
-        so.ApplyModifiedPropertiesWithoutUndo();
-
         Phase1FxSetup.Run();
+        Phase2Setup.Run(bossPrefab.GetComponent<NetworkObject>());
         EditorSceneManager.SaveScene(scene);
     }
 }

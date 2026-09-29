@@ -123,5 +123,4 @@ public class LockOn : NetworkBehaviour
         int i = Target ? list.IndexOf(Target) : -1;
         return list[((i + dir) % list.Count + list.Count) % list.Count];
     }
-
 }

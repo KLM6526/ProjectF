@@ -8,7 +8,11 @@ using UnityEngine.UI;
 /// </summary>
 public class Hud : MonoBehaviour
 {
-    [SerializeField] RectTransform playerHpFill, staminaFill, bossHpFill;
+    /// <summary>Bumped by the setup menu when the layout changes, so the HUD is rebuilt only then.</summary>
+    public int layoutVersion;
+
+    [SerializeField] RectTransform playerHpFill, staminaFill, bossHpFill, xpFill;
+    [SerializeField] Text levelText, phaseText;
     [SerializeField] GameObject bossBar;
     [SerializeField] RectTransform partRow;
     [SerializeField] Image partIconTemplate;
@@ -72,6 +76,22 @@ public class Hud : MonoBehaviour
                 icon.sprite = part.IsBroken ? part.iconBroken : part.icon;
                 icon.color = part.IsBroken ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
             }
+        }
+
+        var run = RunManager.Instance;
+        if (run)
+        {
+            SetFill(xpFill, run.XpToNext > 0 ? (float)run.Xp / run.XpToNext : 1f);
+            levelText.text = $"Lv {run.Level}";
+            phaseText.text = run.Phase switch
+            {
+                RunPhase.Waves => $"WAVE {run.Stage + 1}/{run.Tuning.stages.Length}   {run.SecondsLeft / 60}:{run.SecondsLeft % 60:00}",
+                RunPhase.Prep => $"PREPARE   {run.SecondsLeft}",
+                RunPhase.Boss => "GUARDIAN",
+                RunPhase.Victory => "VICTORY",
+                RunPhase.Defeat => "DEFEAT",
+                _ => "",
+            };
         }
 
         var target = _lockOn ? _lockOn.Target : null;
