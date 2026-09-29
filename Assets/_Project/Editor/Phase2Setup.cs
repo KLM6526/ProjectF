@@ -36,6 +36,9 @@ static class Phase2Setup
         var hawk = SetupHawk(augments);
         var run = RunManagerPrefab(grunt, shooter, elite, wolf, hawk);
 
+        ApplyToon();
+        if (!Object.FindAnyObjectByType<CommandLineBoot>()) new GameObject("CommandLineBoot").AddComponent<CommandLineBoot>();
+
         var spawner = Object.FindAnyObjectByType<ServerSpawner>();
         if (!spawner) spawner = new GameObject("ServerSpawner").AddComponent<ServerSpawner>();
         var so = new SerializedObject(spawner);
@@ -272,5 +275,34 @@ static class Phase2Setup
         };
         EditorUtility.SetDirty(lib);
         return lib;
+    }
+
+    // ---------- toon look ----------
+
+    /// <summary>
+    /// Every project material (not the particle ones under Materials/Fx) uses the cel shader.
+    /// Base color and map carry over: the toon shader uses the same _BaseColor/_BaseMap names.
+    /// </summary>
+    static void ApplyToon()
+    {
+        var toon = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Shaders/Toon.shader");
+        Mat("WolfBody", new Color(0.45f, 0.52f, 0.62f));
+        foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets/_Project/Materials" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (path.Contains("/Fx/")) continue;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat.shader == toon) continue;
+            mat.shader = toon;
+            EditorUtility.SetDirty(mat);
+        }
+
+        // The wolf placeholder still used Unity's default material.
+        const string player = "Assets/_Project/Prefabs/Player.prefab";
+        var root = PrefabUtility.LoadPrefabContents(player);
+        var wolfMat = Mat("WolfBody", Color.white);
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = wolfMat;
+        PrefabUtility.SaveAsPrefabAsset(root, player);
+        PrefabUtility.UnloadPrefabContents(root);
     }
 }
