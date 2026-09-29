@@ -288,6 +288,90 @@ static class Phase1FxSetup
             if (r.name == "Ground") r.sharedMaterial = floor;
             else if (r.name == "Pillar") r.sharedMaterial = pillar;
         }
+        BuildWalls(ArenaMat("ArenaWall", "TEX_ArenaWall_01", new Vector2(30f, 0.5f)));
+        BuildDecals();
+    }
+
+    const float ArenaHalf = 30f; // Ground plane is 60 x 60 m
+
+    /// <summary>Low stone wall on the ground edge (keeps players and hovering hawks inside).</summary>
+    static void BuildWalls(Material mat)
+    {
+        var old = GameObject.Find("ArenaWalls");
+        if (old) Object.DestroyImmediate(old);
+        var root = new GameObject("ArenaWalls");
+        const float height = 1f, thick = 1f;
+        float c = ArenaHalf - thick / 2f;
+        for (int i = 0; i < 4; i++)
+        {
+            bool alongX = i < 2;
+            float side = i % 2 == 0 ? 1f : -1f;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "Wall";
+            wall.transform.SetParent(root.transform);
+            wall.transform.position = alongX ? new Vector3(0f, height / 2f, c * side) : new Vector3(c * side, height / 2f, 0f);
+            wall.transform.localScale = alongX ? new Vector3(ArenaHalf * 2f, height, thick) : new Vector3(thick, height, ArenaHalf * 2f);
+            wall.GetComponent<Renderer>().sharedMaterial = mat;
+
+            // Tall invisible barrier; Ignore Raycast so shots and aim rays pass over the wall.
+            var barrier = new GameObject("Barrier", typeof(BoxCollider)) { layer = 2 };
+            barrier.transform.SetParent(wall.transform, false);
+            barrier.GetComponent<BoxCollider>().center = new Vector3(0f, 10f, 0f);
+            barrier.GetComponent<BoxCollider>().size = new Vector3(1f, 20f, 1f);
+        }
+    }
+
+    /// <summary>Moss and crack decals scattered on the floor (fixed seed so the layout is stable).</summary>
+    static void BuildDecals()
+    {
+        var old = GameObject.Find("ArenaDecals");
+        if (old) Object.DestroyImmediate(old);
+        var root = new GameObject("ArenaDecals");
+        var moss = Decal("DecalMoss", "DEC_Moss_01", 2990, new Color(0.7f, 0.75f, 0.65f)); // tone down to sit in the grey stone
+        var crack = Decal("DecalCrack", "DEC_Crack_01", 2991, Color.white);
+        var rng = new System.Random(7);
+        float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+        for (int i = 0; i < 26; i++)
+        {
+            bool isMoss = i % 2 == 0;
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(quad.GetComponent<Collider>()); // never block shots or feet
+            quad.name = isMoss ? "Moss" : "Crack";
+            quad.transform.SetParent(root.transform);
+            // Moss hugs the edge and pillars; cracks spread across the fight area.
+            float dist = isMoss ? R(14f, ArenaHalf - 2f) : R(3f, 24f);
+            float angle = R(0f, Mathf.PI * 2f);
+            quad.transform.position = new Vector3(Mathf.Cos(angle) * dist, 0.015f + i * 0.0005f, Mathf.Sin(angle) * dist);
+            quad.transform.rotation = Quaternion.Euler(90f, R(0f, 360f), 0f);
+            quad.transform.localScale = Vector3.one * (isMoss ? R(4f, 8f) : R(3f, 6f));
+            var r = quad.GetComponent<MeshRenderer>();
+            r.sharedMaterial = isMoss ? moss : crack;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+    }
+
+    /// <summary>Toon material in alpha-blend mode, queued before other transparents so telegraphs draw on top.</summary>
+    static Material Decal(string name, string texture, int queue, Color tint)
+    {
+        string path = $"Assets/_Project/Materials/{name}.mat";
+        var toon = AssetDatabase.LoadAssetAtPath<Shader>("Assets/_Project/Shaders/Toon.shader");
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!mat)
+        {
+            mat = new Material(toon);
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.shader = toon;
+        mat.mainTexture = Load<Texture2D>($"{Art}/Maps/Arena/{texture}.png");
+        mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.SetFloat("_RimStrength", 0f);
+        mat.SetColor("_BaseColor", tint);
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = queue;
+        EditorUtility.SetDirty(mat);
+        return mat;
     }
 
     static Material ArenaMat(string name, string texture, Vector2 tiling)

@@ -12,6 +12,10 @@ Shader "ProjectF/Toon"
         _RimColor("Rim Color", Color) = (1, 1, 1, 1)
         _RimPower("Rim Power", Range(0.5, 8)) = 3
         _RimStrength("Rim Strength", Range(0, 1)) = 0.35
+        // Opaque by default; ground decals switch to alpha blending (Phase1FxSetup.Decal).
+        [HideInInspector] _SrcBlend("Src Blend", Float) = 1
+        [HideInInspector] _DstBlend("Dst Blend", Float) = 0
+        [HideInInspector] _ZWrite("ZWrite", Float) = 1
     }
 
     SubShader
@@ -39,6 +43,8 @@ Shader "ProjectF/Toon"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_ZWrite]
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -78,7 +84,8 @@ Shader "ProjectF/Toon"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half3 albedo = tex.rgb * _BaseColor.rgb;
                 float3 n = normalize(i.normalWS);
                 float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
 
@@ -92,7 +99,7 @@ Shader "ProjectF/Toon"
                 half rim = pow(1.0h - saturate(dot(n, v)), _RimPower) * _RimStrength * (0.3h + 0.7h * lit);
                 color += _RimColor.rgb * rim;
                 color = MixFog(color, i.fog);
-                return half4(color, 1);
+                return half4(color, tex.a * _BaseColor.a);
             }
             ENDHLSL
         }
