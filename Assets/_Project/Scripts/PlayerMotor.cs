@@ -1,3 +1,4 @@
+using System;
 using FishNet.Object;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -31,9 +32,14 @@ public class PlayerMotor : NetworkBehaviour
     // Boss hits are judged on the victim's client (see design doc 4-B), so this stays local.
     public bool IsInvulnerable => Time.time < _iFrameEnd;
     public bool IsDashing => Time.time < _dashEnd;
+    /// <summary>Set by PlayerCombat while an attack owns the character. Dash still works.</summary>
+    public bool Locked { get; set; }
+    /// <summary>Camera-relative move input, flattened. Zero when idle.</summary>
+    public Vector3 WishDir { get; private set; }
+    public Transform Cam { get; private set; }
+    public event Action Dashed;
 
     CharacterController _cc;
-    Transform _cam;
     InputAction _move, _dash;
     Vector3 _dashDir;
     float _dashEnd, _iFrameEnd, _regenAt, _verticalVel;
@@ -50,7 +56,7 @@ public class PlayerMotor : NetworkBehaviour
         _cc.enabled = IsOwner;
         if (!IsOwner) return;
 
-        _cam = Camera.main.transform;
+        Cam = Camera.main.transform;
         _move = InputSystem.actions.FindAction("Player/Move");
         _dash = InputSystem.actions.FindAction("Player/Sprint");
         FindAnyObjectByType<CinemachineCamera>().Follow = transform;
@@ -62,22 +68,23 @@ public class PlayerMotor : NetworkBehaviour
         if (!IsOwner) return;
 
         Vector2 input = _move.ReadValue<Vector2>();
-        Vector3 fwd = Vector3.ProjectOnPlane(_cam.forward, Vector3.up).normalized;
-        Vector3 wishDir = fwd * input.y + _cam.right * input.x;
-        wishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
+        Vector3 fwd = Vector3.ProjectOnPlane(Cam.forward, Vector3.up).normalized;
+        Vector3 wishDir = fwd * input.y + Cam.right * input.x;
+        WishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
 
         // Dash can be triggered at any time, cancelling whatever the character is doing.
         if (_dash.WasPressedThisFrame() && Stamina >= dashCost)
         {
             Stamina -= dashCost;
             _regenAt = Time.time + regenDelay;
-            _dashDir = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : transform.forward;
+            _dashDir = WishDir.sqrMagnitude > 0.01f ? WishDir.normalized : transform.forward;
             _dashEnd = Time.time + dashDuration;
             _iFrameEnd = Time.time + iFrameDuration;
+            Dashed?.Invoke();
         }
 
-        Vector3 velocity = IsDashing ? _dashDir * dashSpeed : wishDir * moveSpeed;
-        Vector3 faceDir = IsDashing ? _dashDir : wishDir;
+        Vector3 velocity = IsDashing ? _dashDir * dashSpeed : Locked ? Vector3.zero : WishDir * moveSpeed;
+        Vector3 faceDir = IsDashing ? _dashDir : Locked ? Vector3.zero : WishDir;
         if (faceDir.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(faceDir), turnSpeed * Time.deltaTime);
 
@@ -90,6 +97,15 @@ public class PlayerMotor : NetworkBehaviour
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
             Cursor.lockState = Cursor.lockState == CursorLockMode.Locked ? CursorLockMode.None : CursorLockMode.Locked;
+    }
+
+    public void RefundStamina(float amount) => Stamina = Mathf.Min(maxStamina, Stamina + amount);
+
+    public void Teleport(Vector3 position)
+    {
+        _cc.enabled = false;
+        transform.position = position;
+        _cc.enabled = true;
     }
 
     // ponytail: IMGUI debug readout, replace with real HUD when UI work starts.

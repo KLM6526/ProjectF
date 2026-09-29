@@ -15,6 +15,9 @@ GameObject:
   - component: {fileID: 4033422349952150592}
   - component: {fileID: 6063664168479846903}
   - component: {fileID: 4954484979454074850}
+  - component: {fileID: 8057136361813393802}
+  - component: {fileID: 3765856604844093561}
+  - component: {fileID: 6658055758944790904}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -248,6 +251,121 @@ MonoBehaviour:
   maxStamina: 100
   staminaRegen: 30
   regenDelay: 0.5
+--- !u!114 &8057136361813393802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 2
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &3765856604844093561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ebbec0b1e938a94e8047b328f86d1f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+  maxHp: 100
+  perfectDodgeRefund: 25
+  hitShake: 0.8
+--- !u!114 &6658055758944790904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2774236619342472332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04129066830ba544aadc0c4238115fd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4033422349952150592}
+  _networkObjectCache: {fileID: 0}
+  combo:
+  - damage: 40
+    windup: 0.1
+    active: 0.08
+    recovery: 0.2
+    range: 2.2
+    radius: 1
+    lungeSpeed: 4
+    hitstop: 0.05
+    shake: 0.3
+  - damage: 50
+    windup: 0.1
+    active: 0.08
+    recovery: 0.22
+    range: 2.2
+    radius: 1
+    lungeSpeed: 4
+    hitstop: 0.06
+    shake: 0.4
+  - damage: 90
+    windup: 0.18
+    active: 0.1
+    recovery: 0.35
+    range: 2.8
+    radius: 1.3
+    lungeSpeed: 7
+    hitstop: 0.12
+    shake: 1
+  weapon: {fileID: 2662559949969533465}
 --- !u!1 &6533829332162711363
 GameObject:
   m_ObjectHideFlags: 0
