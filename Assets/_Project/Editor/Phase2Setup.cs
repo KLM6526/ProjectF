@@ -16,19 +16,19 @@ static class Phase2Setup
     {
         var grunt = MobPrefab("Mob_Grunt", "MobGrunt", BuildGrunt, t =>
         {
-            t.maxHp = 60f; t.moveSpeed = 3.8f; t.xp = 2;
+            t.maxHp = 60f; t.moveSpeed = 3.8f; t.xp = 1;
             t.attackRange = 1.8f; t.windup = 0.45f; t.cooldown = 1.6f; t.damage = 8f; t.attackRadius = 1.2f;
         });
         var shooter = MobPrefab("Mob_Shooter", "MobShooter", BuildShooter, t =>
         {
-            t.maxHp = 45f; t.moveSpeed = 2.8f; t.xp = 3;
-            t.attackRange = 14f; t.windup = 0.6f; t.cooldown = 2.4f; t.damage = 10f;
-            t.ranged = true; t.projectileSpeed = 11f;
+            t.maxHp = 45f; t.moveSpeed = 2.8f; t.xp = 2;
+            t.attackRange = 14f; t.windup = 0.6f; t.cooldown = 2.4f; t.damage = 8f;
+            t.ranged = true; t.projectileSpeed = 9f;
         });
         var elite = MobPrefab("Mob_Elite", "MobElite", BuildElite, t =>
         {
-            t.maxHp = 350f; t.moveSpeed = 3.2f; t.xp = 20;
-            t.attackRange = 2.4f; t.windup = 0.6f; t.cooldown = 1.8f; t.damage = 18f; t.attackRadius = 1.8f;
+            t.maxHp = 350f; t.moveSpeed = 3.2f; t.xp = 12;
+            t.attackRange = 2.4f; t.windup = 0.6f; t.cooldown = 1.8f; t.damage = 15f; t.attackRadius = 1.8f;
         });
 
         var augments = Augments();

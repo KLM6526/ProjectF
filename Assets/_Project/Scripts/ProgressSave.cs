@@ -15,7 +15,9 @@ public static class ProgressSave
     }
 
     static Data _data;
-    static string FilePath => Path.Combine(Application.persistentDataPath, "progress.json");
+    /// <summary>Automated runs (QA bots, command-line sessions) use their own file, never the player's.</summary>
+    public static bool Sandbox { get; set; }
+    static string FilePath => Path.Combine(Application.persistentDataPath, Sandbox ? "progress_qa.json" : "progress.json");
 
     static Data Current
     {

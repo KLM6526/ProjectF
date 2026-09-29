@@ -177,7 +177,7 @@ public class Hud : MonoBehaviour
         if (pending is SkillSlot p)
         {
             var def = _skills.Kit[p];
-            routeTitle.text = $"{def.name} — 루트 선택";
+            routeTitle.text = $"{def.name} — 루트 선택   (같은 강화 키: 취소)";
             routeA.text = $"[1] {def.routeA.name}\n\n{def.routeA.description}";
             routeB.text = $"[2] {def.routeB.name}\n\n{def.routeB.description}";
         }

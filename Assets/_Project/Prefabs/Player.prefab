@@ -315,7 +315,7 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 4033422349952150592}
   _networkObjectCache: {fileID: 0}
-  maxHp: 100
+  maxHp: 150
   bleedTime: 15
   reviveTime: 3
   reviveRange: 2

@@ -21,7 +21,7 @@ public class PlayerHealth : NetworkBehaviour
     /// <summary>Every spawned player on this peer (server and clients).</summary>
     public static readonly List<PlayerHealth> All = new();
 
-    [SerializeField] float maxHp = 100f;
+    [SerializeField] float maxHp = 150f;
     [SerializeField] float bleedTime = 15f;
     [SerializeField] float reviveTime = 3f;
     [SerializeField] float reviveRange = 2f;
@@ -50,6 +50,8 @@ public class PlayerHealth : NetworkBehaviour
     public bool IsAlive => _state.Value == LifeState.Alive;
     public float ReviveProgress => _reviveProgress.Value;
     public float BleedLeft => _bleedLeft.Value;
+    /// <summary>Server: a downed solo player who still has a self-revive can get up on their own.</summary>
+    public bool CanSelfRevive => State == LifeState.Downed && All.Count == 1 && _selfRevivesLeft > 0;
     /// <summary>Server-side augment multiplier on max HP.</summary>
     public float MaxHpMult { get; set; } = 1f;
 

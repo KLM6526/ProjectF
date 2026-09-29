@@ -19,17 +19,17 @@ public class RunTuning : ScriptableObject
 {
     public WaveStage[] stages =
     {
-        new() { duration = 90f, spawnInterval = 4f, grunts = 4, shooters = 0, elites = 0 },
-        new() { duration = 90f, spawnInterval = 3.5f, grunts = 4, shooters = 2, elites = 1 },
-        new() { duration = 120f, spawnInterval = 3f, grunts = 5, shooters = 2, elites = 2 },
+        new() { duration = 90f, spawnInterval = 4f, grunts = 3, shooters = 0, elites = 0 },
+        new() { duration = 90f, spawnInterval = 4f, grunts = 3, shooters = 1, elites = 1 },
+        new() { duration = 120f, spawnInterval = 3.5f, grunts = 3, shooters = 1, elites = 2 },
     };
     public float spawnRadius = 26f;
-    public int maxAlive = 60;
+    public int maxAlive = 40;
 
     [Header("XP (team shared)")]
     public int maxLevel = 15;
     public int xpBase = 10;
-    public int xpStep = 6;
+    public int xpStep = 8;
 
     [Header("Player-count scaling, index = players - 1")]
     public float[] mobCountScale = { 0.5f, 0.75f, 1f };

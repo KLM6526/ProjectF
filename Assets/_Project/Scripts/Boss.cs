@@ -32,6 +32,7 @@ public class Boss : Damageable
     public float Hp => _hp.Value;
     public float MaxHp => _maxHp.Value > 0f ? _maxHp.Value : tuning.maxHp;
     public bool IsAwake => _awake.Value;
+    public override bool CanBeHit => _awake.Value;
     public bool InPhase2 => _phase2.Value;
 
     protected override void Awake()

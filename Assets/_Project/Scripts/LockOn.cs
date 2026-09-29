@@ -100,7 +100,7 @@ public class LockOn : NetworkBehaviour
     }
 
     bool IsValid(Hurtbox p) =>
-        p && p.isActiveAndEnabled && !p.IsBroken &&
+        p && p.isActiveAndEnabled && p.Hittable &&
         (p.transform.position - transform.position).sqrMagnitude <= maxDistance * maxDistance;
 
     List<Hurtbox> Candidates() =>

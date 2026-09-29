@@ -84,7 +84,7 @@ public class HawkKit : CharacterKit
         foreach (var h in hits)
         {
             if (h.collider.transform.IsChildOf(transform)) continue;
-            if (!h.collider.TryGetComponent<Hurtbox>(out var box) || box.IsBroken)
+            if (!h.collider.TryGetComponent<Hurtbox>(out var box) || !box.Hittable)
             {
                 if (!h.collider.isTrigger) { end = h.point; break; } // walls stop it
                 continue;

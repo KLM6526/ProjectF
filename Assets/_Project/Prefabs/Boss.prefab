@@ -283,7 +283,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 2.5
-  breakHp: 150
+  breakHp: 3000
   icon: {fileID: 21300000, guid: d79ee55a6a7b72d4a805f35d3b87b625, type: 3}
   iconBroken: {fileID: 21300000, guid: ce4a47d0149d51f46879cbf5f267f154, type: 3}
 --- !u!1 &4567561953751352496
@@ -412,7 +412,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 1.2
-  breakHp: 400
+  breakHp: 6000
   icon: {fileID: 21300000, guid: 0555ed9dfba9e134d9047675550ac251, type: 3}
   iconBroken: {fileID: 21300000, guid: a90cbe2b115463b45aa73acd36e99cea, type: 3}
 --- !u!1 &5580097654930614425
@@ -541,7 +541,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ProjectF::BossPart
   damageMultiplier: 1.2
-  breakHp: 400
+  breakHp: 6000
   icon: {fileID: 21300000, guid: 0555ed9dfba9e134d9047675550ac251, type: 3}
   iconBroken: {fileID: 21300000, guid: a90cbe2b115463b45aa73acd36e99cea, type: 3}
 --- !u!1 &7551775838882788781

@@ -29,9 +29,12 @@ public static class ContextInput
     /// <summary>Call after bindings change (rebinding menu).</summary>
     public static void Invalidate() => _pathsByAction = null;
 
-    public static bool Pressed(InputAction action) => action != null && action.WasPressedThisFrame() && Owns(action);
+    /// <summary>Set while a menu (connect/lobby) is up: gameplay buttons are ignored, movement still works.</summary>
+    public static bool Suspended { get; set; }
 
-    public static bool Held(InputAction action) => action != null && action.IsPressed() && Owns(action);
+    public static bool Pressed(InputAction action) => !Suspended && action != null && action.WasPressedThisFrame() && Owns(action);
+
+    public static bool Held(InputAction action) => !Suspended && action != null && action.IsPressed() && Owns(action);
 
     /// <summary>
     /// True unless a higher-priority action that is relevant right now shares the control that is

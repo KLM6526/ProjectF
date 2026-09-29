@@ -83,7 +83,7 @@ public abstract class CharacterKit : NetworkBehaviour
         var best = new Dictionary<Damageable, (Hurtbox box, float d)>();
         foreach (var col in Physics.OverlapSphere(center, radius))
         {
-            if (!col.TryGetComponent<Hurtbox>(out var box) || box.IsBroken) continue;
+            if (!col.TryGetComponent<Hurtbox>(out var box) || !box.Hittable) continue;
             float d = (col.ClosestPoint(center) - center).sqrMagnitude;
             if (!best.TryGetValue(box.Owner, out var cur) || d < cur.d) best[box.Owner] = (box, d);
         }

@@ -9,6 +9,10 @@ public class Projectile : MonoBehaviour
     const float HitRadius = 0.7f; // CharacterController radius + projectile size
     const float Lifetime = 4f;
 
+    /// <summary>Live projectiles on this client (QA bot dodging).</summary>
+    public static readonly System.Collections.Generic.List<Projectile> Live = new();
+    public Vector3 Velocity => _velocity;
+
     Vector3 _velocity;
     float _damage, _dieAt;
 
@@ -24,6 +28,7 @@ public class Projectile : MonoBehaviour
         p._velocity = direction.normalized * speed;
         p._damage = damage;
         p._dieAt = Time.time + Lifetime;
+        Live.Add(p);
     }
 
     void Update()
@@ -32,11 +37,16 @@ public class Projectile : MonoBehaviour
         var me = PlayerHealth.Local;
         if (me && (me.transform.position - transform.position).sqrMagnitude < HitRadius * HitRadius)
         {
+            if (QaBot.Active) Debug.Log($"[HIT] projectile dmg={_damage:0}");
             me.ReceiveHit(_damage);
             Destroy(gameObject);
         }
         else if (Time.time > _dieAt) Destroy(gameObject);
     }
 
-    void OnDestroy() => Destroy(GetComponent<Renderer>().material);
+    void OnDestroy()
+    {
+        Live.Remove(this);
+        Destroy(GetComponent<Renderer>().material);
+    }
 }

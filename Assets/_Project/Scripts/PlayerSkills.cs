@@ -116,6 +116,8 @@ public class PlayerSkills : NetworkBehaviour
 
         if (PendingRoute is SkillSlot pending)
         {
+            if (KeyBindingsMenu.IsOpen) { PendingRoute = null; return; }
+            if (_rankUp.IsPressed() && PressedSlot(pending)) { PendingRoute = null; return; } // same Ctrl+key: cancel
             if (ContextInput.Pressed(_choice1)) Invest(pending, 1);
             else if (ContextInput.Pressed(_choice2)) Invest(pending, 2);
             return; // number keys belong to the route popup while it is open
@@ -128,6 +130,15 @@ public class PlayerSkills : NetworkBehaviour
         TryPress(_ult, SkillSlot.Ult, rankUp);
         if (rankUp && _attack.WasPressedThisFrame()) RequestRankUp(SkillSlot.Attack);
     }
+
+    bool PressedSlot(SkillSlot s) => s switch
+    {
+        SkillSlot.Q => _q.WasPressedThisFrame(),
+        SkillSlot.E => _e.WasPressedThisFrame(),
+        SkillSlot.C => _c.WasPressedThisFrame(),
+        SkillSlot.Ult => _ult.WasPressedThisFrame(),
+        _ => _attack.WasPressedThisFrame(),
+    };
 
     void TryPress(InputAction action, SkillSlot slot, bool rankUp)
     {

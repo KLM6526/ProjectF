@@ -29,6 +29,8 @@ public class Phase1SmokeTests
         _editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        ProgressSave.Sandbox = true; // never touch the developer's own save
+        MenuUI.SkipCharacterRestore = true;
         _kb = InputSystem.AddDevice<Keyboard>();
         _mouse = InputSystem.AddDevice<Mouse>();
         yield return SceneManager.LoadSceneAsync("Arena");
@@ -63,6 +65,8 @@ public class Phase1SmokeTests
         var player = PlayerHealth.Local;
         var motor = player.GetComponent<PlayerMotor>();
         var lockOn = player.GetComponent<LockOn>();
+        RunManager.Instance.ServerStartRun(); // gameplay buttons are suspended while the lobby menu is up
+        yield return null;
         var boss = Object.FindAnyObjectByType<Boss>();
         Assert.IsFalse(boss.IsAwake, "boss starts dormant");
         boss.ServerAwaken(1f);
@@ -152,7 +156,7 @@ public class Phase1SmokeTests
         run.ServerStartRun();
 
         // Level 3 = 3 points. Ctrl+Q ranks Q; the second rank asks for a route, 1 picks A.
-        run.AddXp(26);
+        run.AddXp(run.Tuning.XpToNext(1) + run.Tuning.XpToNext(2));
         Assert.AreEqual(3, run.Level);
         yield return Press(_kb, new KeyboardState(Key.LeftCtrl, Key.Q), new KeyboardState());
         yield return WaitUntil(() => skills.Rank(SkillSlot.Q) == 1, "rank Q to 1");
@@ -223,6 +227,9 @@ public class Phase1SmokeTests
     {
         var lockOn = PlayerHealth.Local.GetComponent<LockOn>();
         Assert.IsNull(lockOn.Target);
+        RunManager.Instance.ServerStartRun();
+        Object.FindAnyObjectByType<Boss>().ServerAwaken(1f); // a dormant boss can't be locked on
+        yield return null;
         // Right mouse is bound to both Aim and LockOn; the wolf can't zoom, so it locks on.
         yield return Press(_mouse, new MouseState().WithButton(MouseButton.Right), new MouseState());
         Assert.IsNotNull(lockOn.Target, "right click locks on for the wolf");

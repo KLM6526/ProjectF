@@ -13,6 +13,9 @@ using UnityEngine;
 ///   -qalog &lt;seconds&gt;            periodic "[QA]" state lines in the player log
 ///   -shot &lt;path&gt; &lt;seconds&gt;      render the main camera to a PNG (works in -batchmode with graphics)
 ///   -quit &lt;seconds&gt;             exit after this long
+///   -bot                          play the local character with the QA bot (virtual gamepad)
+///   -timescale &lt;x&gt;              speed up simulation for long QA runs
+///   -bossrush &lt;level&gt;           with -autostart: skip the waves, fight the boss at that team level
 /// </summary>
 public class CommandLineBoot : MonoBehaviour
 {
@@ -21,6 +24,9 @@ public class CommandLineBoot : MonoBehaviour
     IEnumerator Start()
     {
         _args = Environment.GetCommandLineArgs();
+        bool automated = Has("-host") || Has("-connect") || Has("-bot");
+        if (automated) ProgressSave.Sandbox = true;
+        if (Value("-character") != null) MenuUI.SkipCharacterRestore = true;
         if (Has("-host"))
         {
             InstanceFinder.ServerManager.StartConnection();
@@ -29,6 +35,8 @@ public class CommandLineBoot : MonoBehaviour
         else if (Value("-connect") is string address)
             InstanceFinder.ClientManager.StartConnection(address);
 
+        if (Has("-bot")) gameObject.AddComponent<QaBot>();
+        if (Value("-timescale") is string ts && float.TryParse(ts, out float scale)) Time.timeScale = scale;
         if (Value("-quit") is string q && float.TryParse(q, out float quitAfter)) StartCoroutine(QuitAfter(quitAfter));
         if (Value("-qalog") is string l && float.TryParse(l, out float every)) StartCoroutine(QaLog(every));
         if (Value("-shot") is string shot && float.TryParse(Value("-shot", 2) ?? "5", out float shotAt))
@@ -36,14 +44,16 @@ public class CommandLineBoot : MonoBehaviour
 
         // Character pick and autostart need the session up first.
         while (!RunManager.Instance || !PlayerHealth.Local) yield return null;
-        if (Value("-character") is string c && c.Equals("hawk", StringComparison.OrdinalIgnoreCase))
-            RunManager.Instance.CmdSelectCharacter(1);
+        if (Value("-character") is string c)
+            RunManager.Instance.CmdSelectCharacter((byte)(c.Equals("hawk", StringComparison.OrdinalIgnoreCase) ? 1 : 0));
 
         if (Value("-autostart") is string a && int.TryParse(a, out int players) && InstanceFinder.IsServerStarted)
         {
             while (PlayerHealth.All.Count < players) yield return null;
             yield return new WaitForSeconds(1f); // let late character swaps settle
             RunManager.Instance.ServerStartRun();
+            if (Value("-bossrush") is string lv && int.TryParse(lv, out int level))
+                RunManager.Instance.ServerDebugBossRush(level);
         }
     }
 

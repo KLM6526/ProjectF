@@ -20,6 +20,9 @@ public abstract class Damageable : NetworkBehaviour
         for (int i = 0; i < Hurtboxes.Length; i++) Hurtboxes[i].Init(this, i);
     }
 
+    /// <summary>False while the target ignores hits (dormant boss); attackers skip it entirely.</summary>
+    public virtual bool CanBeHit => true;
+
     public bool TryGetHurtbox(int index, out Hurtbox box)
     {
         box = index >= 0 && index < Hurtboxes.Length ? Hurtboxes[index] : null;

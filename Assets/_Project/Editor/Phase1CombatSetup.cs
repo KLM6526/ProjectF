@@ -72,9 +72,9 @@ public static class Phase1CombatSetup
 
         // Everything within melee reach of a ground-level player (hit sphere sits ~1m up).
         AddPart(boss, "Body", PrimitiveType.Cube, new Vector3(0f, 2f, 0f), new Vector3(4f, 4f, 4f), Mat("BossBody", new Color(0.35f, 0.35f, 0.4f)), 1f, 0f);
-        AddPart(boss, "LeftArm", PrimitiveType.Cube, new Vector3(-2.8f, 1.5f, 0.5f), new Vector3(1.2f, 3f, 1.2f), Mat("BossArm", new Color(0.5f, 0.3f, 0.2f)), 1.2f, 400f);
-        AddPart(boss, "RightArm", PrimitiveType.Cube, new Vector3(2.8f, 1.5f, 0.5f), new Vector3(1.2f, 3f, 1.2f), Mat("BossArm", new Color(0.5f, 0.3f, 0.2f)), 1.2f, 400f);
-        AddPart(boss, "Core", PrimitiveType.Sphere, new Vector3(0f, 1.2f, 2.1f), Vector3.one * 1.2f, Mat("BossCore", new Color(0.2f, 0.9f, 1f)), 2.5f, 150f);
+        AddPart(boss, "LeftArm", PrimitiveType.Cube, new Vector3(-2.8f, 1.5f, 0.5f), new Vector3(1.2f, 3f, 1.2f), Mat("BossArm", new Color(0.5f, 0.3f, 0.2f)), 1.2f, 6000f);
+        AddPart(boss, "RightArm", PrimitiveType.Cube, new Vector3(2.8f, 1.5f, 0.5f), new Vector3(1.2f, 3f, 1.2f), Mat("BossArm", new Color(0.5f, 0.3f, 0.2f)), 1.2f, 6000f);
+        AddPart(boss, "Core", PrimitiveType.Sphere, new Vector3(0f, 1.2f, 2.1f), Vector3.one * 1.2f, Mat("BossCore", new Color(0.2f, 0.9f, 1f)), 2.5f, 3000f);
 
         PrefabUtility.SaveAsPrefabAsset(boss, BossPath);
         Object.DestroyImmediate(boss);

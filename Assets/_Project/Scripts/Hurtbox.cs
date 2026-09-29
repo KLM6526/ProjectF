@@ -14,6 +14,8 @@ public class Hurtbox : MonoBehaviour
     public int Index { get; private set; }
     public Collider Collider { get; private set; }
     public virtual bool IsBroken => false;
+    /// <summary>Broken parts and dormant owners are skipped by every attack and by lock-on.</summary>
+    public bool Hittable => !IsBroken && Owner && Owner.CanBeHit;
 
     static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     Renderer _renderer;

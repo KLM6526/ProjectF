@@ -197,7 +197,7 @@ public class RifleWeapon : NetworkBehaviour
         foreach (var h in hits)
         {
             if (h.collider.transform.IsChildOf(transform)) continue;
-            if (h.collider.TryGetComponent<Hurtbox>(out var box) && !box.IsBroken) return (box, h.point);
+            if (h.collider.TryGetComponent<Hurtbox>(out var box) && box.Hittable) return (box, h.point);
             if (!h.collider.isTrigger) return (null, h.point); // wall, floor, pillar
         }
         return (null, origin + dir * range);

@@ -82,8 +82,8 @@ public class RunManager : NetworkBehaviour
     void Update()
     {
         if (!IsServerInitialized || !InRun) return;
-        // Defeat: everyone down or dead at once (design doc 8-1).
-        if (PlayerHealth.All.Count > 0 && PlayerHealth.All.All(p => !p.IsAlive)) ServerEnd(victory: false);
+        // Defeat: everyone down or dead at once (design doc 8-1), unless a solo self-revive can still save it.
+        if (PlayerHealth.All.Count > 0 && PlayerHealth.All.All(p => !p.IsAlive && !p.CanSelfRevive)) ServerEnd(victory: false);
     }
 
     public int CharacterCount => characterPrefabs.Length;
@@ -120,6 +120,25 @@ public class RunManager : NetworkBehaviour
         _run = StartCoroutine(Run());
     }
 
+    /// <summary>Server, QA only: skip the waves and open the boss fight at the given team level.</summary>
+    [Server]
+    public void ServerDebugBossRush(int level)
+    {
+        if (_run != null) StopCoroutine(_run);
+        foreach (var mob in Mob.Alive.ToArray()) mob.Despawn(DespawnType.Pool);
+        while (Level < level && Level < tuning.maxLevel) AddXp(XpToNext);
+        _run = StartCoroutine(BossOnly());
+    }
+
+    IEnumerator BossOnly()
+    {
+        _phase.Value = RunPhase.Prep;
+        yield return new WaitForSeconds(3f);
+        _phase.Value = RunPhase.Boss;
+        var boss = FindAnyObjectByType<Boss>();
+        if (boss) boss.ServerAwaken(tuning.Scale(tuning.bossHpScale, PlayerCount));
+    }
+
     IEnumerator Run()
     {
         _kills = _partsBroken = 0;
@@ -129,11 +148,13 @@ public class RunManager : NetworkBehaviour
             _stage.Value = i;
             yield return StageLoop(tuning.stages[i]);
             RpcBanner($"WAVE {i + 1} CLEAR");
+            HealAlive(0.25f);
             OfferAugments();
         }
 
         _phase.Value = RunPhase.Prep;
         ReviveDead();
+        HealAlive(1f);
         for (float end = Time.time + prepTime; Time.time < end;)
         {
             _secondsLeft.Value = Mathf.CeilToInt(end - Time.time);
@@ -258,6 +279,12 @@ public class RunManager : NetworkBehaviour
     {
         foreach (var p in PlayerHealth.All)
             if (p.TryGetComponent<PlayerAugments>(out var aug)) aug.ServerOffer();
+    }
+
+    /// <summary>Stage clears heal a quarter, the prep before the boss tops everyone up (QA: no other sustain).</summary>
+    void HealAlive(float fraction)
+    {
+        foreach (var p in PlayerHealth.All) p.ServerHeal(p.MaxHp * fraction);
     }
 
     void ReviveDead()

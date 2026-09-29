@@ -4,7 +4,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "ProjectF/Boss Tuning")]
 public class BossTuning : ScriptableObject
 {
-    public float maxHp = 3000f;
+    public float maxHp = 120000f;
     public float turnSpeed = 90f;
     public float idleTime = 1.5f;
     public float staggerTime = 3f;
@@ -35,8 +35,8 @@ public class BossTuning : ScriptableObject
     public int summonCount = 3;
 
     [Header("Rewards (team XP)")]
-    public int partBreakXp = 60;
-    public int phase2Xp = 120;
+    public int partBreakXp = 80;
+    public int phase2Xp = 150;
 
     [Header("Aggro: pick targets by damage dealt in this window")]
     public float aggroWindow = 5f;

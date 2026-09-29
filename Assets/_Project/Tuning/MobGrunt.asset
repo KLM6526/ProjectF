@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectF::MobTuning
   maxHp: 60
   moveSpeed: 3.8
-  xp: 2
+  xp: 1
   attackRange: 1.8
   windup: 0.45
   cooldown: 1.6

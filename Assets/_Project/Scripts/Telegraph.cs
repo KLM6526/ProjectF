@@ -12,6 +12,9 @@ public static class Telegraph
 {
     static readonly Quaternion Flat = Quaternion.Euler(90f, 0f, 0f); // quad faces up
 
+    /// <summary>Warnings currently on the ground (this client): centre, radius, safe inner radius, impact time.</summary>
+    public static readonly List<(Vector3 center, float radius, float inner, float impactAt)> Active = new();
+
     /// <param name="cancelled">Checked every frame; the owner aborts on death or stagger.</param>
     /// <param name="live">Owner's list of live decals so it can clear them when it stops.</param>
     /// <param name="innerRadius">&gt; 0 makes a ring: standing inside the inner circle is safe (boss sweep).</param>
@@ -22,6 +25,8 @@ public static class Telegraph
         center.y = 0.02f;
         if (startFx is FxEvent s) Fx.Play(s, center);
 
+        var entry = (center, radius, innerRadius, Time.time + warn);
+        Active.Add(entry);
         var disk = Decal(center, radius, live, out var mat);
         Material safeMat = null;
         var safe = innerRadius > 0f ? Decal(center + Vector3.up * 0.01f, innerRadius, live, out safeMat) : null;
@@ -32,6 +37,7 @@ public static class Telegraph
             mat.color = Color.Lerp(new Color(0.5f, 0f, 0f, 0.4f), new Color(1f, 0.15f, 0.05f, 1f), t / warn);
             yield return null;
         }
+        Active.Remove(entry);
         Remove(disk, mat, live);
         if (safe) Remove(safe, safeMat, live);
         if (cancelled()) yield break;
@@ -43,7 +49,11 @@ public static class Telegraph
         d.y = 0f;
         // 0.5 = CharacterController radius, so grazing the edge counts.
         float dist = d.magnitude;
-        if (dist <= radius + 0.5f && dist > innerRadius - 0.5f) me.ReceiveHit(damage);
+        if (dist <= radius + 0.5f && dist > innerRadius - 0.5f)
+        {
+            if (QaBot.Active) Debug.Log($"[HIT] telegraph r={radius:0.0} dmg={damage:0}");
+            me.ReceiveHit(damage);
+        }
     }
 
     static GameObject Decal(Vector3 center, float radius, List<GameObject> live, out Material mat)

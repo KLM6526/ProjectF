@@ -182,7 +182,7 @@ public class PlayerCombat : NetworkBehaviour
         float bestDist = float.MaxValue;
         foreach (var col in Physics.OverlapSphere(center, a.radius))
         {
-            if (!col.TryGetComponent<Hurtbox>(out var box) || box.IsBroken) continue;
+            if (!col.TryGetComponent<Hurtbox>(out var box) || !box.Hittable) continue;
             float d = (col.ClosestPoint(center) - center).sqrMagnitude;
             if (d < bestDist) { bestDist = d; best = box; }
         }

@@ -17,6 +17,9 @@ public class MenuUI : MonoBehaviour
 
     static readonly string[] CharacterKeys = { "Wolf", "Hawk" };
 
+    /// <summary>Set by command-line sessions that pick their own character.</summary>
+    public static bool SkipCharacterRestore { get; set; }
+
     CinemachineInputAxisController _look;
     bool _menuWasUp;
     bool _requestedSaved;
@@ -59,7 +62,7 @@ public class MenuUI : MonoBehaviour
         lobbyPanel.SetActive(lobby);
 
         // Once per session, put the player back on the character they last picked.
-        if (lobby && !_requestedSaved && PlayerHealth.Local)
+        if (lobby && !_requestedSaved && PlayerHealth.Local && !SkipCharacterRestore)
         {
             _requestedSaved = true;
             int saved = System.Array.IndexOf(CharacterKeys, ProgressSave.Character);
@@ -68,6 +71,7 @@ public class MenuUI : MonoBehaviour
         if (!connected) _requestedSaved = false;
 
         bool menuUp = !connected || lobby;
+        ContextInput.Suspended = menuUp;
         if (menuUp) Cursor.lockState = CursorLockMode.None;
         else if (_menuWasUp) Cursor.lockState = CursorLockMode.Locked;
         if (_look && menuUp != _menuWasUp) _look.enabled = !menuUp;

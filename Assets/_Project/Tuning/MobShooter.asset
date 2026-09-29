@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectF::MobTuning
   maxHp: 45
   moveSpeed: 2.8
-  xp: 3
+  xp: 2
   attackRange: 14
   windup: 0.6
   cooldown: 2.4
-  damage: 10
+  damage: 8
   attackRadius: 1.2
   ranged: 1
-  projectileSpeed: 11
+  projectileSpeed: 9

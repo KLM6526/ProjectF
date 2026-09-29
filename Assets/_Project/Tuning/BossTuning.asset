@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10bea2d3f6f208f4db4fa288b468100b, type: 3}
   m_Name: BossTuning
   m_EditorClassIdentifier: ProjectF::BossTuning
-  maxHp: 3000
+  maxHp: 120000
   turnSpeed: 90
   idleTime: 1.5
   staggerTime: 3
