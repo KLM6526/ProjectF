@@ -8,7 +8,7 @@ using UnityEngine;
 /// <summary>
 /// Command-line control for headless QA and LAN sessions without touching the menu:
 ///   -host | -connect &lt;ip&gt;      start as host or join
-///   -character wolf|hawk          pick a character in the lobby
+///   -character wolf|hawk|bear|...  pick a character in the lobby (Roster.Keys)
 ///   -autostart &lt;n&gt;              host starts the run once n players are in
 ///   -qalog &lt;seconds&gt;            periodic "[QA]" state lines in the player log
 ///   -shot &lt;path&gt; &lt;seconds&gt;      render the main camera to a PNG (works in -batchmode with graphics)
@@ -45,7 +45,7 @@ public class CommandLineBoot : MonoBehaviour
         // Character pick and autostart need the session up first.
         while (!RunManager.Instance || !PlayerHealth.Local) yield return null;
         if (Value("-character") is string c)
-            RunManager.Instance.CmdSelectCharacter((byte)(c.Equals("hawk", StringComparison.OrdinalIgnoreCase) ? 1 : 0));
+            RunManager.Instance.CmdSelectCharacter((byte)Mathf.Max(0, Roster.IndexOf(c)));
 
         if (Value("-autostart") is string a && int.TryParse(a, out int players) && InstanceFinder.IsServerStarted)
         {

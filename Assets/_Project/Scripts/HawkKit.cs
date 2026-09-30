@@ -286,6 +286,7 @@ public class HawkKit : CharacterKit
 
     public override void OnStopClient()
     {
+        base.OnStopClient();
         foreach (var m in _trapMarkers.Values)
             if (m) Destroy(m);
         _trapMarkers.Clear();

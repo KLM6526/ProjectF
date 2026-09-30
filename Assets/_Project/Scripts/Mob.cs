@@ -22,6 +22,9 @@ public class Mob : Damageable
     Transform _target;                        // server
     float _nextAttack, _nextRetarget, _stunUntil;
     bool _attacking;
+    Transform _taunter;                       // server: skill taunts and decoys
+    float _tauntUntil, _slowUntil, _slowMult = 1f;
+    bool _sleeping;
 
     public MobTuning Tuning => tuning;
     public float Hp => _hp.Value;
@@ -32,7 +35,9 @@ public class Mob : Damageable
         _attacking = false;
         _target = null;
         _nextAttack = Time.time + Random.Range(0.5f, 1.5f);
-        _stunUntil = 0f;
+        _stunUntil = _tauntUntil = _slowUntil = 0f;
+        _taunter = null;
+        _sleeping = false;
         Alive.Add(this);
     }
 
@@ -52,6 +57,11 @@ public class Mob : Damageable
     public override void ApplyHit(int index, float damage, NetworkObject attacker = null)
     {
         if (_hp.Value <= 0f || !TryGetHurtbox(index, out var box)) return;
+        if (_sleeping)
+        {
+            _sleeping = false; // sleep breaks on damage (owl dart)
+            _stunUntil = Time.time;
+        }
         _hp.Value -= damage * box.damageMultiplier * TakenMultiplier;
         if (_hp.Value > 0f) return;
 
@@ -68,7 +78,7 @@ public class Mob : Damageable
         if (Time.time >= _nextRetarget)
         {
             _nextRetarget = Time.time + 0.5f;
-            _target = Nearest();
+            _target = Taunted ? _taunter : Nearest();
         }
         if (!_target) return;
 
@@ -80,7 +90,8 @@ public class Mob : Damageable
 
         if (dist > tuning.attackRange)
         {
-            Vector3 step = to / dist * tuning.moveSpeed + Separation() * 2f;
+            float speed = tuning.moveSpeed * (Time.time < _slowUntil ? _slowMult : 1f);
+            Vector3 step = to / dist * speed + Separation() * 2f;
             transform.position += step * Time.deltaTime;
         }
         else if (Time.time >= _nextAttack) StartCoroutine(Attack());
@@ -110,6 +121,41 @@ public class Mob : Damageable
 
     [Server]
     public void Stun(float seconds) => _stunUntil = Mathf.Max(_stunUntil, Time.time + seconds);
+
+    /// <summary>Server: can't act until hit or the time runs out.</summary>
+    [Server]
+    public void Sleep(float seconds)
+    {
+        Stun(seconds);
+        _sleeping = true;
+    }
+
+    /// <summary>Server: move slower for a while. The strongest slow wins.</summary>
+    [Server]
+    public void Slow(float mult, float seconds)
+    {
+        _slowMult = Time.time < _slowUntil ? Mathf.Min(_slowMult, mult) : mult;
+        _slowUntil = Mathf.Max(_slowUntil, Time.time + seconds);
+    }
+
+    /// <summary>Server: chase this transform (a taunting player or a decoy) for a while.</summary>
+    [Server]
+    public void Taunt(Transform by, float seconds)
+    {
+        _taunter = by;
+        _tauntUntil = Time.time + seconds;
+        _target = by;
+    }
+
+    /// <summary>Server: shove along the ground (knockback, pulls).</summary>
+    [Server]
+    public void Push(Vector3 offset)
+    {
+        offset.y = 0f;
+        transform.position += offset;
+    }
+
+    bool Taunted => Time.time < _tauntUntil && _taunter && !(_taunter.TryGetComponent<PlayerHealth>(out var p) && !p.IsAlive);
 
     Transform Nearest()
     {

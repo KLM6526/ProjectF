@@ -52,7 +52,7 @@ public static class Telegraph
         if (dist <= radius + 0.5f && dist > innerRadius - 0.5f)
         {
             if (QaBot.Active) Debug.Log($"[HIT] telegraph r={radius:0.0} dmg={damage:0}");
-            me.ReceiveHit(damage);
+            me.ReceiveHit(damage, center);
         }
     }
 

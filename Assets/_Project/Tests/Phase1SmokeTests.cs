@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using FishNet;
 using NUnit.Framework;
@@ -233,6 +234,62 @@ public class Phase1SmokeTests
         // Right mouse is bound to both Aim and LockOn; the wolf can't zoom, so it locks on.
         yield return Press(_mouse, new MouseState().WithButton(MouseButton.Right), new MouseState());
         Assert.IsNotNull(lockOn.Target, "right click locks on for the wolf");
+    }
+
+    static IEnumerable<int> RosterIndices() => Enumerable.Range(0, Roster.Keys.Length);
+
+    /// <summary>
+    /// Every built character, both routes at max rank: basic attack, right click, dash, then every skill
+    /// next to the boss with mobs around. Any logged error fails; something must take damage.
+    /// </summary>
+    [UnityTest, Timeout(180000)]
+    public IEnumerator EveryCharacterPlaysBothRoutes([ValueSource(nameof(RosterIndices))] int index)
+    {
+        var run = RunManager.Instance;
+        if (!run.HasCharacter(index))
+        {
+            Debug.Log($"{Roster.Keys[index]} not built yet");
+            yield break;
+        }
+        var first = PlayerHealth.Local;
+        if (index != 0)
+        {
+            run.CmdSelectCharacter((byte)index);
+            yield return WaitUntil(() => PlayerHealth.Local && PlayerHealth.Local != first, "character spawned");
+        }
+        var me = PlayerHealth.Local;
+        var motor = me.GetComponent<PlayerMotor>();
+        var skills = me.GetComponent<PlayerSkills>();
+        var boss = Object.FindAnyObjectByType<Boss>();
+        run.ServerStartRun();
+        boss.ServerAwaken(1f);
+        float bossHp = boss.Hp;
+
+        foreach (byte route in new byte[] { 1, 2 })
+        {
+            skills.ServerDebugMaxOut(route);
+            yield return WaitUntil(() => skills.Route(SkillSlot.Q) == route, $"route {route} synced");
+            motor.GrantIFrames(1000f);
+            yield return WaitUntil(() => !motor.IsDashing, "movement settled");
+            motor.Teleport(boss.transform.position + new Vector3(0f, 1f, -6f));
+            run.ServerSpawnGruntsNear(me.transform.position, 4, 3f);
+            yield return Press(_kb, new KeyboardState(Key.Tab), new KeyboardState()); // lock on so aim points at the boss
+
+            InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Left));
+            yield return new WaitForSeconds(1f);
+            InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+            yield return Press(_kb, new KeyboardState(Key.Space), new KeyboardState());
+            yield return new WaitForSeconds(0.5f);
+            InputSystem.QueueStateEvent(_mouse, new MouseState());
+
+            foreach (var slot in new[] { SkillSlot.Q, SkillSlot.E, SkillSlot.C, SkillSlot.Ult })
+            {
+                skills.TryCast(slot);
+                yield return new WaitForSeconds(1.5f);
+            }
+            yield return new WaitForSeconds(2f);
+        }
+        Assert.IsTrue(boss.Hp < bossHp || run.Xp > 0 || run.Level > 1, $"{Roster.Keys[index]} dealt no damage");
     }
 
     static IEnumerator Press<TState>(InputDevice device, TState down, TState up) where TState : struct, IInputStateTypeInfo

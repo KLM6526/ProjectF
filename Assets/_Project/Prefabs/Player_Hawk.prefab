@@ -112,6 +112,7 @@ GameObject:
   - component: {fileID: 4096407476642356483}
   - component: {fileID: 3278039490185317602}
   - component: {fileID: 2197347553765974204}
+  - component: {fileID: 7880865774026483656}
   m_Layer: 0
   m_Name: Player_Hawk
   m_TagString: Untagged
@@ -531,3 +532,18 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   maxDistance: 40
   cameraTurnSpeed: 360
+--- !u!114 &7880865774026483656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8456307288716514174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c169092c28f0eea4e89d80ba804403d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::PlayerBuffs
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 5994124706246152642}
+  _networkObjectCache: {fileID: 0}

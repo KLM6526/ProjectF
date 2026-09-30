@@ -193,7 +193,8 @@ public class PlayerAugments : NetworkBehaviour
     {
         damage *= 1f + Total(AugmentKind.AttackDamage) + TeamAura();
         if (box.damageMultiplier > 1f) damage *= 1f + Total(AugmentKind.WeakPointDamage);
-        if (Random.value < Total(AugmentKind.CritChance)) damage *= CritMultiplier;
+        float crit = Total(AugmentKind.CritChance) + (TryGetComponent<PlayerBuffs>(out var buffs) ? buffs.CritBonus : 0f);
+        if (Random.value < crit) damage *= CritMultiplier;
         return damage;
     }
 

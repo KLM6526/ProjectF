@@ -32,9 +32,10 @@ static class Phase2Setup
         });
 
         var augments = Augments();
-        var wolf = SetupWolf(augments);
-        var hawk = SetupHawk(augments);
-        var run = RunManagerPrefab(grunt, shooter, elite, wolf, hawk);
+        var roster = RosterSetup.Run(augments);
+        roster["Wolf"] = SetupWolf(augments);
+        roster["Hawk"] = SetupHawk(augments);
+        var run = RunManagerPrefab(grunt, shooter, elite, roster);
 
         ApplyToon();
         if (!Object.FindAnyObjectByType<CommandLineBoot>()) new GameObject("CommandLineBoot").AddComponent<CommandLineBoot>();
@@ -119,7 +120,8 @@ static class Phase2Setup
         go.AddComponent<Hurtbox>().damageMultiplier = multiplier;
     }
 
-    static NetworkObject RunManagerPrefab(NetworkObject grunt, NetworkObject shooter, NetworkObject elite, NetworkObject wolf, NetworkObject hawk)
+    static NetworkObject RunManagerPrefab(NetworkObject grunt, NetworkObject shooter, NetworkObject elite,
+        System.Collections.Generic.Dictionary<string, NetworkObject> roster)
     {
         string path = $"{PrefabDir}/RunManager.prefab";
         if (!AssetDatabase.LoadAssetAtPath<GameObject>(path))
@@ -138,9 +140,10 @@ static class Phase2Setup
         Assign(rm, "elitePrefab", elite);
         var so = new SerializedObject(rm);
         var chars = so.FindProperty("characterPrefabs");
-        chars.arraySize = 2;
-        chars.GetArrayElementAtIndex(0).objectReferenceValue = wolf;
-        chars.GetArrayElementAtIndex(1).objectReferenceValue = hawk;
+        // Lobby order is Roster.Keys; characters not built yet stay empty (their buttons are disabled).
+        chars.arraySize = Roster.Keys.Length;
+        for (int i = 0; i < Roster.Keys.Length; i++)
+            chars.GetArrayElementAtIndex(i).objectReferenceValue = roster.TryGetValue(Roster.Keys[i], out var nob) ? nob : null;
         so.ApplyModifiedPropertiesWithoutUndo();
         PrefabUtility.SaveAsPrefabAsset(root, path);
         PrefabUtility.UnloadPrefabContents(root);
@@ -187,6 +190,7 @@ static class Phase2Setup
         var skills = root.GetComponent<PlayerSkills>() ? root.GetComponent<PlayerSkills>() : root.AddComponent<PlayerSkills>();
         Assign(skills, "kit", kit);
         if (!root.GetComponent<WolfKit>()) root.AddComponent<WolfKit>();
+        if (!root.GetComponent<PlayerBuffs>()) root.AddComponent<PlayerBuffs>();
         var aug = root.GetComponent<PlayerAugments>() ? root.GetComponent<PlayerAugments>() : root.AddComponent<PlayerAugments>();
         Assign(aug, "library", augments);
         PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -239,6 +243,7 @@ static class Phase2Setup
         mso.ApplyModifiedPropertiesWithoutUndo();
         Assign(root.GetComponent<PlayerSkills>(), "kit", kit);
         Assign(root.GetComponent<PlayerAugments>(), "library", augments);
+        if (!root.GetComponent<PlayerBuffs>()) root.AddComponent<PlayerBuffs>();
         PrefabUtility.SaveAsPrefabAsset(root, path);
         PrefabUtility.UnloadPrefabContents(root);
         return AssetDatabase.LoadAssetAtPath<NetworkObject>(path);

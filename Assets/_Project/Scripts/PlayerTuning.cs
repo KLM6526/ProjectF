@@ -12,6 +12,8 @@ public struct AttackStep
     public float lungeSpeed;
     public float hitstop;
     public float shake;
+    [Tooltip("Extra boss stagger on hit (on top of damage-based stagger).")]
+    public float stagger;
 }
 
 /// <summary>
@@ -61,6 +63,9 @@ public class PlayerTuning : ScriptableObject
     public AttackStep chargedStrike = new() { damage = 160, windup = 0.12f, active = 0.1f, recovery = 0.45f, range = 3f, radius = 1.6f, lungeSpeed = 8f, hitstop = 0.16f, shake = 1.3f };
     [Tooltip("Route B part-break bonus: charged strike damage multiplier on breakable parts.")]
     public float chargedPartBonus = 1.5f;
+    [Tooltip("Route B is hold-to-charge (chargedStrike). Off: route B swings the comboB table instead.")]
+    public bool routeBCharge = true;
+    public AttackStep[] comboB = new AttackStep[0];
 
     [Header("Feedback")]
     [Tooltip("How far the struck boss part jitters during hitstop.")]

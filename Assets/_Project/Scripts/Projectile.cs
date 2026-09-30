@@ -38,10 +38,17 @@ public class Projectile : MonoBehaviour
         if (me && (me.transform.position - transform.position).sqrMagnitude < HitRadius * HitRadius)
         {
             if (QaBot.Active) Debug.Log($"[HIT] projectile dmg={_damage:0}");
-            me.ReceiveHit(_damage);
+            me.ReceiveHit(_damage, transform.position - _velocity.normalized);
             Destroy(gameObject);
         }
-        else if (Time.time > _dieAt) Destroy(gameObject);
+        else if (Time.time > _dieAt || Blocked()) Destroy(gameObject);
+    }
+
+    bool Blocked()
+    {
+        foreach (var col in Physics.OverlapSphere(transform.position, 0.2f, Physics.AllLayers, QueryTriggerInteraction.Collide))
+            if (col.TryGetComponent<ProjectileBlocker>(out _)) return true;
+        return false;
     }
 
     void OnDestroy()

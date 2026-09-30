@@ -40,4 +40,12 @@ public class BossTuning : ScriptableObject
 
     [Header("Aggro: pick targets by damage dealt in this window")]
     public float aggroWindow = 5f;
+
+    [Header("Stagger gauge: full = groggy")]
+    [Tooltip("Gauge size. Every player hit adds damage x staggerPerDamage plus the skill's own stagger.")]
+    public float staggerMax = 4000f;
+    public float staggerPerDamage = 0.05f;
+    public float groggyTime = 5f;
+    [Tooltip("Extra damage taken while groggy.")]
+    public float groggyBonus = 0.3f;
 }

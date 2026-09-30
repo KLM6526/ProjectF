@@ -34,12 +34,21 @@ public class PrefabIntegrityTests
         AssertAssigned<Boss>("Assets/_Project/Prefabs/Boss.prefab");
         AssertAssigned<RunManager>("Assets/_Project/Prefabs/RunManager.prefab");
         AssertAssigned<PlayerMotor>("Assets/_Project/Prefabs/Player_Hawk.prefab");
-        foreach (var player in new[] { "Player", "Player_Hawk" })
+        var run = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/RunManager.prefab").GetComponent<RunManager>();
+        var chars = new SerializedObject(run).FindProperty("characterPrefabs");
+        Assert.AreEqual(Roster.Keys.Length, chars.arraySize, "one lobby slot per roster key");
+        for (int i = 0; i < chars.arraySize; i++)
         {
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/{player}.prefab");
+            var nob = chars.GetArrayElementAtIndex(i).objectReferenceValue as NetworkObject;
+            if (!nob) continue; // not built yet
+            var go = nob.gameObject;
+            string player = $"{Roster.Keys[i]} ({go.name})";
             Assert.IsNotNull(go.GetComponent<PlayerSkills>().Kit, $"{player} kit");
+            Assert.AreEqual(5, go.GetComponent<PlayerSkills>().Kit.skills.Length, $"{player} kit slots");
             Assert.IsNotNull(go.GetComponent<PlayerAugments>().Library, $"{player} augments");
             Assert.IsNotNull(go.GetComponent<CharacterKit>(), $"{player} character kit");
+            Assert.IsNotNull(go.GetComponent<PlayerBuffs>(), $"{player} buffs");
+            AssertAssigned<PlayerMotor>(AssetDatabase.GetAssetPath(go));
         }
         foreach (var mob in new[] { "Mob_Grunt", "Mob_Shooter", "Mob_Elite" })
             AssertAssigned<Mob>($"Assets/_Project/Prefabs/{mob}.prefab");

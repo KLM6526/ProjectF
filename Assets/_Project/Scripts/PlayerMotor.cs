@@ -39,7 +39,8 @@ public class PlayerMotor : NetworkBehaviour
 
     CharacterController _cc;
     CharacterKit _kit;
-    InputAction _move, _dash;
+    PlayerBuffs _buffs;
+    InputAction _move, _dash, _rankUp;
     Vector3 _moveDir;
     float _moveStart = float.NegativeInfinity, _moveDuration, _moveSpeed;
     bool _moveCurved;
@@ -49,6 +50,7 @@ public class PlayerMotor : NetworkBehaviour
     {
         _cc = GetComponent<CharacterController>();
         _kit = GetComponent<CharacterKit>();
+        _buffs = GetComponent<PlayerBuffs>();
         Stamina = tuning.maxStamina;
     }
 
@@ -61,6 +63,7 @@ public class PlayerMotor : NetworkBehaviour
         Cam = Camera.main.transform;
         _move = InputSystem.actions.FindAction("Player/Move");
         _dash = InputSystem.actions.FindAction("Player/Dash");
+        _rankUp = InputSystem.actions.FindAction("Player/RankUp");
         ContextInput.Register("Dash", () => !Crawling);
         FindAnyObjectByType<CinemachineCamera>().Follow = transform;
         Cursor.lockState = CursorLockMode.Locked;
@@ -77,20 +80,24 @@ public class PlayerMotor : NetworkBehaviour
         WishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
 
         // Dash can be triggered at any time, cancelling whatever the character is doing.
-        if (!Crawling && ContextInput.Pressed(_dash) && Stamina >= t.dashCost)
+        // Ctrl + Space ranks a dash upgrade tree instead (PlayerSkills).
+        if (!Crawling && !_rankUp.IsPressed() && ContextInput.Pressed(_dash) && Stamina >= t.dashCost)
         {
             Stamina -= t.dashCost;
             _regenAt = Time.time + t.regenDelay;
             Vector3 dir = WishDir.sqrMagnitude > 0.01f ? WishDir.normalized
                 : dashBackwardWhenIdle ? -transform.forward : transform.forward;
-            StartMove(dir, t.dashSpeed, t.dashDuration, curved: true);
-            _iFrameEnd = Time.time + t.iFrameDuration;
-            Dashed?.Invoke();
-            // Streak lies flat behind the player, long axis along the dash.
-            Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
+            if (!(_kit && _kit.OverrideDash(dir)))
+            {
+                StartMove(dir, t.dashSpeed, t.dashDuration, curved: true);
+                _iFrameEnd = Time.time + t.iFrameDuration;
+                Dashed?.Invoke();
+                // Streak lies flat behind the player, long axis along the dash.
+                Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
+            }
         }
 
-        float speedMult = MoveSpeedMult * (_kit ? _kit.MoveSpeed : 1f) * (Crawling ? 0.25f : 1f);
+        float speedMult = MoveSpeedMult * (_kit ? _kit.MoveSpeed : 1f) * (_buffs ? _buffs.MoveMult : 1f) * (Crawling ? 0.25f : 1f);
         Vector3 velocity, faceDir;
         if (IsDashing)
         {
@@ -146,6 +153,15 @@ public class PlayerMotor : NetworkBehaviour
     public void GrantIFrames(float seconds) => _iFrameEnd = Mathf.Max(_iFrameEnd, Time.time + seconds);
 
     public void RefundStamina(float amount) => Stamina = Mathf.Min(MaxStamina, Stamina + amount);
+
+    /// <summary>Owner: pay stamina for a skill action (guard blocks). False if there isn't enough.</summary>
+    public bool SpendStamina(float amount)
+    {
+        if (Stamina < amount) return false;
+        Stamina -= amount;
+        _regenAt = Time.time + tuning.regenDelay;
+        return true;
+    }
 
     public void Teleport(Vector3 position)
     {

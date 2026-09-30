@@ -3,6 +3,9 @@ using UnityEngine;
 
 public enum SkillSlot : byte { Attack, Q, E, C, Ult }
 
+/// <summary>Role passives (캐릭터 기획 2장) key off this.</summary>
+public enum Role : byte { Dealer, Tank, Healer }
+
 [Serializable]
 public struct SkillRoute
 {
@@ -33,6 +36,11 @@ public class SkillDef
 public class KitDef : ScriptableObject
 {
     public string characterName;
+    public Role role;
+    [Tooltip("The E slot is a dash upgrade tree instead of a skill: Space uses it, Ctrl + Space ranks it (bear).")]
+    public bool eSlotIsDash;
+    [Tooltip("Extra revive speed on top of the healer passive (rabbit).")]
+    public float reviveSpeed = 1f;
     public SkillDef[] skills = new SkillDef[5];
 
     public SkillDef this[SkillSlot slot] => skills[(int)slot];

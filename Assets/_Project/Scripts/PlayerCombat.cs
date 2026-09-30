@@ -25,6 +25,7 @@ public class PlayerCombat : NetworkBehaviour
     LockOn _lockOn;
     CharacterController _cc;
     CinemachineImpulseSource _impulse;
+    PlayerBuffs _buffs;
     InputAction _attack, _rankUp;
     Vector3 _weaponRest;
 
@@ -42,9 +43,11 @@ public class PlayerCombat : NetworkBehaviour
     AttackStep[] Table(byte table) => table switch
     {
         1 => _motor.Tuning.comboFlurry,
-        2 => new[] { _motor.Tuning.chargedStrike },
+        2 => _motor.Tuning.routeBCharge ? new[] { _motor.Tuning.chargedStrike } : _motor.Tuning.comboB,
         _ => _motor.Tuning.combo,
     };
+
+    bool RouteB => _skills && _skills.Route(SkillSlot.Attack) == 2;
 
     void Awake()
     {
@@ -55,6 +58,7 @@ public class PlayerCombat : NetworkBehaviour
         _lockOn = GetComponent<LockOn>();
         _cc = GetComponent<CharacterController>();
         _impulse = GetComponent<CinemachineImpulseSource>();
+        _buffs = GetComponent<PlayerBuffs>();
         if (weapon) _weaponRest = weapon.localPosition;
     }
 
@@ -79,9 +83,9 @@ public class PlayerCombat : NetworkBehaviour
     {
         if (!IsOwner) return;
 
-        bool chargeRoute = _skills && _skills.Route(SkillSlot.Attack) == 2;
+        bool chargeRoute = RouteB && _motor.Tuning.routeBCharge;
         // Ctrl+click invests a skill point (PlayerSkills), so it must not also swing.
-        if (!_rankUp.IsPressed() && ContextInput.Pressed(_attack) && !_motor.Crawling)
+        if (!_rankUp.IsPressed() && ContextInput.Pressed(_attack) && !_motor.Crawling && !(_kit && _kit.BlocksBasicAttack))
         {
             if (_step >= 0) _queued = true;
             else if (chargeRoute) { _pressStart = Time.time; _chargeCued = false; }
@@ -107,12 +111,15 @@ public class PlayerCombat : NetworkBehaviour
         {
             // Pressed mid-dash: the dash still owns movement and facing, so start the swing when it ends.
             if (_motor.IsDashing || !(_pendingStart || _pendingCharged)) return;
-            StartStep(_pendingCharged ? (byte)2 : _kit && _kit.UseAlternateCombo ? (byte)1 : (byte)0, 0);
+            byte table = _pendingCharged || (RouteB && !_motor.Tuning.routeBCharge) ? (byte)2
+                : _kit && _kit.UseAlternateCombo ? (byte)1 : (byte)0;
+            StartStep(table, 0);
             _pendingStart = _pendingCharged = false;
         }
 
         if (Time.time < _hitstopUntil) return;
-        _t += Time.deltaTime * (_kit ? _kit.AttackSpeed : 1f) * (_augments ? _augments.AttackSpeedMult : 1f);
+        _t += Time.deltaTime * (_kit ? _kit.AttackSpeed : 1f) * (_augments ? _augments.AttackSpeedMult : 1f) *
+              (_buffs ? _buffs.AttackSpeedMult : 1f);
         var combo = Table(_table);
         var a = combo[_step];
 
@@ -121,7 +128,7 @@ public class PlayerCombat : NetworkBehaviour
         else if (!_hitDone)
         {
             _hitDone = true;
-            TryHit(a, _step == combo.Length - 1 || _table == 2);
+            TryHit(a, _step == combo.Length - 1 || (_table == 2 && _motor.Tuning.routeBCharge));
         }
 
         if (weapon)
@@ -131,7 +138,8 @@ public class PlayerCombat : NetworkBehaviour
         // The last step only loops back to the opener once fully recovered.
         bool last = _step + 1 >= combo.Length;
         float end = a.windup + a.active + a.recovery;
-        if (_queued && _table != 2 && _t >= (last ? end : a.windup + a.active + a.chainDelay))
+        bool chargedStep = _table == 2 && _motor.Tuning.routeBCharge;
+        if (_queued && !chargedStep && _t >= (last ? end : a.windup + a.active + a.chainDelay))
             StartStep(_table, last ? 0 : _step + 1);
         else if (_t >= end)
         {
@@ -214,8 +222,8 @@ public class PlayerCombat : NetworkBehaviour
         _lastServerHit = Time.time;
         float damage = a.damage;
         if (_skills) damage *= _skills.DamageScale(SkillSlot.Attack);
-        if (table == 2 && box is BossPart part && part.breakHp > 0f) damage *= _motor.Tuning.chargedPartBonus;
-        DamageRules.PlayerHit(gameObject, target, boxIndex, damage);
+        if (table == 2 && _motor.Tuning.routeBCharge && box is BossPart part && part.breakHp > 0f) damage *= _motor.Tuning.chargedPartBonus;
+        DamageRules.PlayerHit(gameObject, target, boxIndex, damage, a.stagger);
         if (_kit) _kit.ServerOnBasicHit(target);
     }
 }

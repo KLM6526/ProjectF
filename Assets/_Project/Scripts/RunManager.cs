@@ -19,7 +19,7 @@ public class RunManager : NetworkBehaviour
 
     [SerializeField] RunTuning tuning;
     [SerializeField] NetworkObject gruntPrefab, shooterPrefab, elitePrefab;
-    [Tooltip("Lobby character choices, index = selection (0 wolf, 1 hawk).")]
+    [Tooltip("Lobby character choices in Roster.Keys order; empty = not built yet.")]
     [SerializeField] NetworkObject[] characterPrefabs;
     [SerializeField] float prepTime = 15f;
     [SerializeField] float resultTime = 8f;
@@ -87,6 +87,7 @@ public class RunManager : NetworkBehaviour
     }
 
     public int CharacterCount => characterPrefabs.Length;
+    public bool HasCharacter(int index) => index >= 0 && index < characterPrefabs.Length && characterPrefabs[index];
 
     // ---------- lobby ----------
 
@@ -94,7 +95,7 @@ public class RunManager : NetworkBehaviour
     [ServerRpc(RequireOwnership = false)]
     public void CmdSelectCharacter(byte index, NetworkConnection conn = null)
     {
-        if (Phase != RunPhase.Lobby || conn == null || index >= characterPrefabs.Length) return;
+        if (Phase != RunPhase.Lobby || conn == null || !HasCharacter(index)) return;
         var current = conn.FirstObject;
         if (current && current.PrefabId == characterPrefabs[index].PrefabId) return;
         Vector3 pos = current ? current.transform.position : Vector3.up;
@@ -119,6 +120,10 @@ public class RunManager : NetworkBehaviour
         if (Phase != RunPhase.Lobby) return;
         _run = StartCoroutine(Run());
     }
+
+    /// <summary>Server, QA only: end the run now and go back to the lobby.</summary>
+    [Server]
+    public void ServerDebugToLobby() => ServerToLobby();
 
     /// <summary>Server, QA only: skip the waves and open the boss fight at the given team level.</summary>
     [Server]
@@ -257,6 +262,7 @@ public class RunManager : NetworkBehaviour
         p.ServerReturnToSpawn();
         if (p.TryGetComponent<PlayerSkills>(out var skills)) skills.ServerResetRun();
         if (p.TryGetComponent<PlayerAugments>(out var aug)) aug.ServerResetRun();
+        if (p.TryGetComponent<PlayerBuffs>(out var buffs)) buffs.ServerClear();
     }
 
     // ---------- helpers ----------

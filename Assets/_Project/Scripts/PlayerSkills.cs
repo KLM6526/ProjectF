@@ -19,12 +19,14 @@ public class PlayerSkills : NetworkBehaviour
     readonly SyncList<byte> _routes = new();
 
     readonly float[] _readyAt = new float[SlotCount];
-    InputAction _q, _e, _c, _ult, _attack, _rankUp, _choice1, _choice2;
+    InputAction _q, _e, _c, _ult, _attack, _rankUp, _choice1, _choice2, _dash;
     CharacterKit _kit;
     PlayerAugments _augments;
     PlayerHealth _health;
 
     public KitDef Kit => kit;
+    /// <summary>The E slot is the dash upgrade tree for this character (bear).</summary>
+    bool EIsDash => kit && kit.eSlotIsDash;
     /// <summary>Slot waiting for a route choice (owner UI), or null.</summary>
     public SkillSlot? PendingRoute { get; private set; }
     /// <summary>Server-side outgoing damage multiplier from timed buffs (e.g. a teammate's howl).</summary>
@@ -95,8 +97,9 @@ public class PlayerSkills : NetworkBehaviour
         _rankUp = a.FindAction("Player/RankUp");
         _choice1 = a.FindAction("Player/Choice1");
         _choice2 = a.FindAction("Player/Choice2");
+        _dash = a.FindAction("Player/Dash");
         ContextInput.Register("SkillQ", () => Usable(SkillSlot.Q));
-        ContextInput.Register("SkillE", () => Usable(SkillSlot.E));
+        ContextInput.Register("SkillE", () => !EIsDash && Usable(SkillSlot.E));
         ContextInput.Register("SkillC", () => Usable(SkillSlot.C));
         ContextInput.Register("Ultimate", () => Usable(SkillSlot.Ult));
         ContextInput.Register("RankUp", () => PointsAvailable > 0);
@@ -125,7 +128,8 @@ public class PlayerSkills : NetworkBehaviour
 
         bool rankUp = ContextInput.Held(_rankUp);
         TryPress(_q, SkillSlot.Q, rankUp);
-        TryPress(_e, SkillSlot.E, rankUp);
+        if (!EIsDash) TryPress(_e, SkillSlot.E, rankUp);
+        else if (rankUp && ContextInput.Pressed(_dash)) RequestRankUp(SkillSlot.E); // Ctrl + Space
         TryPress(_c, SkillSlot.C, rankUp);
         TryPress(_ult, SkillSlot.Ult, rankUp);
         if (rankUp && _attack.WasPressedThisFrame()) RequestRankUp(SkillSlot.Attack);
@@ -134,7 +138,7 @@ public class PlayerSkills : NetworkBehaviour
     bool PressedSlot(SkillSlot s) => s switch
     {
         SkillSlot.Q => _q.WasPressedThisFrame(),
-        SkillSlot.E => _e.WasPressedThisFrame(),
+        SkillSlot.E => EIsDash ? _dash.WasPressedThisFrame() : _e.WasPressedThisFrame(),
         SkillSlot.C => _c.WasPressedThisFrame(),
         SkillSlot.Ult => _ult.WasPressedThisFrame(),
         _ => _attack.WasPressedThisFrame(),
@@ -174,6 +178,12 @@ public class PlayerSkills : NetworkBehaviour
         return true;
     }
 
+    /// <summary>Owner: start a slot's cooldown for a skill the kit fired on its own (bear shield charge).</summary>
+    public void StartCooldown(SkillSlot slot) => _readyAt[(int)slot] = Time.time + Cooldown(slot);
+
+    /// <summary>Owner: ranked and off cooldown.</summary>
+    public bool Ready(SkillSlot slot) => Rank(slot) > 0 && CooldownLeft(slot) <= 0f;
+
     /// <summary>Owner: shave a fraction off the remaining cooldown (e.g. wolf Q hunt route).</summary>
     public void ReduceCooldown(SkillSlot slot, float fraction) =>
         _readyAt[(int)slot] = Time.time + CooldownLeft(slot) * (1f - fraction);
@@ -189,6 +199,17 @@ public class PlayerSkills : NetworkBehaviour
             _routes[(int)slot] = route;
         }
         _ranks[(int)slot] = (byte)next;
+    }
+
+    /// <summary>Server, QA only: every slot at max rank on the given route (1 = A, 2 = B).</summary>
+    [Server]
+    public void ServerDebugMaxOut(byte route)
+    {
+        for (int i = 0; i < SlotCount && i < _ranks.Count; i++)
+        {
+            _ranks[i] = MaxRank;
+            _routes[i] = route;
+        }
     }
 
     /// <summary>Server: back to rank 0 everywhere (new run).</summary>

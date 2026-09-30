@@ -106,7 +106,7 @@ static class Phase2UiSetup
         Set(so, "joinButton", Button(connect, "Join", "IP로 참가", font, new Vector2(150f, -110f)));
         Set(so, "connectPanel", connect.gameObject);
 
-        var lobby = Rect(root, "Lobby", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 520));
+        var lobby = Rect(root, "Lobby", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 760));
         Fill(lobby, "Bg", Panel);
         Label(lobby, "Title", font, 52, new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(800, 70)).text = "로비";
         var info = Label(lobby, "Info", font, 30, new Vector2(0f, 1f), new Vector2(40f, -110f), new Vector2(460, 300));
@@ -114,10 +114,12 @@ static class Phase2UiSetup
         Set(so, "lobbyInfo", info);
         Set(so, "crystalsText", Label(lobby, "Crystals", font, 30, new Vector2(1f, 1f), new Vector2(-40f, -110f), new Vector2(320, 44)));
         var chars = so.FindProperty("characterButtons");
-        chars.arraySize = 2;
-        chars.GetArrayElementAtIndex(0).objectReferenceValue = Button(lobby, "Wolf", "늑대 (근접)", font, new Vector2(230f, 40f));
-        chars.GetArrayElementAtIndex(1).objectReferenceValue = Button(lobby, "Hawk", "매 (소총)", font, new Vector2(230f, -60f));
-        Set(so, "startButton", Button(lobby, "Start", "시작", font, new Vector2(230f, -190f)));
+        // Roster grid, three columns in Roster.Keys order.
+        chars.arraySize = Roster.Keys.Length;
+        for (int i = 0; i < Roster.Keys.Length; i++)
+            chars.GetArrayElementAtIndex(i).objectReferenceValue =
+                Button(lobby, Roster.Keys[i], Roster.Labels[i], font, new Vector2(20f + i % 3 * 280f, 230f - i / 3 * 85f));
+        Set(so, "startButton", Button(lobby, "Start", "시작", font, new Vector2(300f, -250f)));
         Set(so, "lobbyPanel", lobby.gameObject);
         Label(lobby, "Hint", font, 24, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(800, 36)).text = "Esc: 조작 설정";
 

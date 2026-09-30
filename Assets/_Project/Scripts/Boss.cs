@@ -20,11 +20,15 @@ public class Boss : Damageable
     readonly SyncVar<bool> _awake = new();
     readonly SyncVar<bool> _phase2 = new();
     readonly SyncList<float> _partHp = new();
+    readonly SyncVar<float> _stagger = new(); // 0..1 of the gauge
 
     BossPart[] _parts;
     Coroutine _ai, _summons;   // server
     Transform _faceTarget;     // server
     readonly List<(float time, NetworkObject attacker, float damage)> _recent = new(); // server, aggro
+    NetworkObject _tauntBy;    // server: tank taunt
+    float _tauntUntil, _slowUntil, _slowMult = 1f, _warnUntil, _warnExtra;
+    readonly Dictionary<NetworkObject, float> _ignoreUntil = new(); // server: decoys
     int _telegraphGen;         // client: bump to cancel in-flight telegraphs
     readonly List<GameObject> _disks = new(); // client: live telegraph visuals
     GameObject _barrier;       // client
@@ -34,6 +38,9 @@ public class Boss : Damageable
     public bool IsAwake => _awake.Value;
     public override bool CanBeHit => _awake.Value;
     public bool InPhase2 => _phase2.Value;
+    public BossTuning Tuning => tuning;
+    /// <summary>Stagger gauge, 0..1 (HUD).</summary>
+    public float StaggerFraction => _stagger.Value;
 
     protected override void Awake()
     {
@@ -95,6 +102,10 @@ public class Boss : Damageable
         _partHp.Clear();
         foreach (var p in _parts) _partHp.Add(p.breakHp);
         _recent.Clear();
+        _stagger.Value = 0f;
+        _tauntBy = null;
+        _tauntUntil = _slowUntil = _warnUntil = 0f;
+        _ignoreUntil.Clear();
         transform.rotation = Quaternion.identity;
     }
 
@@ -158,9 +169,57 @@ public class Boss : Damageable
         RpcInterrupt(banner);
     }
 
-    /// <summary>Weighted by damage dealt in the aggro window, plus a floor so nobody is ignored.</summary>
+    /// <summary>Server: fill the stagger gauge; full = groggy (patterns stop, takes extra damage).</summary>
+    [Server]
+    public void ServerAddStagger(float amount)
+    {
+        if (!_awake.Value || _hp.Value <= 0f || amount <= 0f) return;
+        _stagger.Value = Mathf.Min(1f, _stagger.Value + amount / tuning.staggerMax);
+        if (_stagger.Value < 1f) return;
+        _stagger.Value = 0f;
+        Interrupt("GROGGY");
+        MarkVulnerable(1f + tuning.groggyBonus, tuning.groggyTime);
+        _ai = StartCoroutine(AiLoop(tuning.groggyTime));
+    }
+
+    /// <summary>Server: target this player for the next patterns (tank taunt).</summary>
+    [Server]
+    public void ServerTaunt(NetworkObject by, float seconds)
+    {
+        _tauntBy = by;
+        _tauntUntil = Time.time + seconds;
+        if (by) _faceTarget = by.transform;
+    }
+
+    /// <summary>Server: don't pick this player while others are available (decoys).</summary>
+    [Server]
+    public void ServerIgnore(NetworkObject who, float seconds) => _ignoreUntil[who] = Time.time + seconds;
+
+    /// <summary>Server: longer pauses between patterns (mult above 1) for a while.</summary>
+    [Server]
+    public void ServerSlow(float mult, float seconds)
+    {
+        _slowMult = Time.time < _slowUntil ? Mathf.Max(_slowMult, mult) : mult;
+        _slowUntil = Mathf.Max(_slowUntil, Time.time + seconds);
+    }
+
+    /// <summary>Server: telegraphs warn this much longer for a while (owl foresight).</summary>
+    [Server]
+    public void ServerExtendWarnings(float extra, float seconds)
+    {
+        _warnExtra = extra;
+        _warnUntil = Time.time + seconds;
+    }
+
+    float Warn(float warn) => warn + (Time.time < _warnUntil ? _warnExtra : 0f);
+
+    /// <summary>Taunt first; else weighted by damage dealt in the aggro window, plus a floor so nobody is ignored.</summary>
     PlayerHealth PickTarget(List<PlayerHealth> alive)
     {
+        if (Time.time < _tauntUntil && _tauntBy && _tauntBy.TryGetComponent<PlayerHealth>(out var taunter) && taunter.IsAlive)
+            return taunter;
+        var picks = alive.Where(p => !(_ignoreUntil.TryGetValue(p.NetworkObject, out float until) && Time.time < until)).ToList();
+        if (picks.Count > 0) alive = picks;
         _recent.RemoveAll(r => Time.time - r.time > tuning.aggroWindow || r.attacker == null);
         float Weight(PlayerHealth p) => 20f + _recent.Where(r => r.attacker == p.NetworkObject).Sum(r => r.damage);
         float total = alive.Sum(Weight), roll = Random.value * total;
@@ -180,28 +239,29 @@ public class Boss : Damageable
             var alive = PlayerHealth.All.Where(p => p.IsAlive).ToList();
             var target = alive.Count > 0 ? PickTarget(alive) : null;
             _faceTarget = target ? target.transform : null;
-            yield return new WaitForSeconds(tuning.idleTime * (_phase2.Value ? tuning.phase2IdleMult : 1f));
+            yield return new WaitForSeconds(tuning.idleTime * (_phase2.Value ? tuning.phase2IdleMult : 1f) *
+                                            (Time.time < _slowUntil ? _slowMult : 1f));
 
             float roll = Random.value;
             if (_phase2.Value && roll < 0.3f)
             {
-                RpcTelegraph(transform.position, tuning.sweepRadius, tuning.sweepWarn, tuning.sweepDamage, 2);
-                yield return new WaitForSeconds(tuning.sweepWarn + 0.5f);
+                RpcTelegraph(transform.position, tuning.sweepRadius, Warn(tuning.sweepWarn), tuning.sweepDamage, 2);
+                yield return new WaitForSeconds(Warn(tuning.sweepWarn) + 0.5f);
             }
             else if (!target || roll < 0.6f)
             {
-                RpcTelegraph(transform.position, tuning.slamRadius, tuning.slamWarn, tuning.slamDamage, 0);
-                yield return new WaitForSeconds(tuning.slamWarn + 0.5f);
+                RpcTelegraph(transform.position, tuning.slamRadius, Warn(tuning.slamWarn), tuning.slamDamage, 0);
+                yield return new WaitForSeconds(Warn(tuning.slamWarn) + 0.5f);
             }
             else
             {
                 for (int i = 0; i < tuning.stompCount; i++)
                 {
                     if (!target || !target.IsAlive) break; // target went down or left mid-pattern
-                    RpcTelegraph(target.transform.position, tuning.stompRadius, tuning.stompWarn, tuning.stompDamage, 1);
+                    RpcTelegraph(target.transform.position, tuning.stompRadius, Warn(tuning.stompWarn), tuning.stompDamage, 1);
                     yield return new WaitForSeconds(tuning.stompInterval);
                 }
-                yield return new WaitForSeconds(tuning.stompWarn);
+                yield return new WaitForSeconds(Warn(tuning.stompWarn));
             }
         }
     }

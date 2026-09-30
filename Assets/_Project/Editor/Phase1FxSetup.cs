@@ -15,7 +15,7 @@ static class Phase1FxSetup
     const string FxPrefabDir = "Assets/_Project/Prefabs/Fx";
     const string LibraryPath = "Assets/_Project/Tuning/FxLibrary.asset";
     const string BossPath = "Assets/_Project/Prefabs/Boss.prefab";
-    const int HudLayoutVersion = 4; // bump when BuildHud changes
+    const int HudLayoutVersion = 5; // bump when BuildHud or the menu layout changes
 
     public static void Run()
     {

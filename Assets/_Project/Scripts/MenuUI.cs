@@ -15,7 +15,6 @@ public class MenuUI : MonoBehaviour
     [SerializeField] Button[] characterButtons;
     [SerializeField] Text lobbyInfo, crystalsText;
 
-    static readonly string[] CharacterKeys = { "Wolf", "Hawk" };
 
     /// <summary>Set by command-line sessions that pick their own character.</summary>
     public static bool SkipCharacterRestore { get; set; }
@@ -47,7 +46,7 @@ public class MenuUI : MonoBehaviour
 
     void Select(byte index)
     {
-        ProgressSave.Character = CharacterKeys[index];
+        ProgressSave.Character = Roster.Keys[index];
         if (RunManager.Instance) RunManager.Instance.CmdSelectCharacter(index);
     }
 
@@ -65,7 +64,7 @@ public class MenuUI : MonoBehaviour
         if (lobby && !_requestedSaved && PlayerHealth.Local && !SkipCharacterRestore)
         {
             _requestedSaved = true;
-            int saved = System.Array.IndexOf(CharacterKeys, ProgressSave.Character);
+            int saved = Roster.IndexOf(ProgressSave.Character);
             if (saved > 0) Select((byte)saved);
         }
         if (!connected) _requestedSaved = false;
@@ -79,6 +78,7 @@ public class MenuUI : MonoBehaviour
 
         if (!lobby) return;
         startButton.interactable = InstanceFinder.IsServerStarted;
+        for (int i = 0; i < characterButtons.Length; i++) characterButtons[i].interactable = run.HasCharacter(i);
         crystalsText.text = $"보유 결정 {ProgressSave.Crystals}";
         var sb = new System.Text.StringBuilder($"접속 인원 {PlayerHealth.All.Count}/3\n");
         foreach (var p in PlayerHealth.All)

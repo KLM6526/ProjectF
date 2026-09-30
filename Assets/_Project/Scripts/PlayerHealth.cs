@@ -28,6 +28,9 @@ public class PlayerHealth : NetworkBehaviour
     [SerializeField] float reviveHpFraction = 0.3f;
     [SerializeField] int soloSelfRevives = 1;
 
+    // Healer passive (character design doc, section 2): revive twice as fast, up at half HP.
+    const float HealerReviveSpeed = 2f, HealerReviveHp = 0.5f;
+
     readonly SyncVar<float> _hp = new();
     readonly SyncVar<float> _shield = new();
     readonly SyncVar<LifeState> _state = new();
@@ -36,6 +39,7 @@ public class PlayerHealth : NetworkBehaviour
 
     PlayerMotor _motor;
     CharacterKit _kit;
+    PlayerBuffs _buffs;
     CinemachineImpulseSource _impulse;
     InputAction _interact;
     float _shieldUntil, _bleedEnd, _lastReviveTick; // server
@@ -59,6 +63,7 @@ public class PlayerHealth : NetworkBehaviour
     {
         _motor = GetComponent<PlayerMotor>();
         _kit = GetComponent<CharacterKit>();
+        _buffs = GetComponent<PlayerBuffs>();
         _impulse = GetComponent<CinemachineImpulseSource>();
         _state.OnChange += OnStateChanged;
     }
@@ -99,7 +104,8 @@ public class PlayerHealth : NetworkBehaviour
     }
 
     /// <summary>Called on the owner's client when a boss or mob attack resolves over this player.</summary>
-    public void ReceiveHit(float damage)
+    /// <param name="from">Where the attack came from, when known (guard stances block by direction).</param>
+    public void ReceiveHit(float damage, Vector3? from = null)
     {
         if (!IsAlive) return;
         if (_motor.IsInvulnerable)
@@ -110,7 +116,7 @@ public class PlayerHealth : NetworkBehaviour
             Hud.Banner("PERFECT DODGE");
             return;
         }
-        if (_kit) damage = _kit.InterceptHit(damage);
+        if (_kit) damage = _kit.InterceptHit(damage, from);
         if (damage <= 0f) return;
         if (_impulse) _impulse.GenerateImpulse(_motor.Tuning.hurtShake);
         Fx.Play(FxEvent.Hurt, transform.position);
@@ -131,22 +137,37 @@ public class PlayerHealth : NetworkBehaviour
         if (!IsAlive) return;
         // Co-op: trust the client, only clamp obvious garbage.
         damage = Mathf.Clamp(damage, 0f, MaxHp);
+        if (_buffs) damage *= _buffs.TakenMult;
         if (Time.time < _shieldUntil && _shield.Value > 0f)
         {
             float absorbed = Mathf.Min(_shield.Value, damage);
             _shield.Value -= absorbed;
             damage -= absorbed;
         }
-        _hp.Value = Mathf.Max(0f, _hp.Value - damage);
+        _hp.Value = Mathf.Max(_buffs && _buffs.Unkillable ? 1f : 0f, _hp.Value - damage);
         if (_hp.Value <= 0f) ServerDown();
     }
 
     [ServerRpc]
-    public void CmdGainShield(float amount, float duration)
+    public void CmdGainShield(float amount, float duration) => ServerGainShield(amount, duration);
+
+    /// <summary>Server: add to the shield (stacks while active, capped at max HP) and refresh its timer.</summary>
+    [Server]
+    public void ServerGainShield(float amount, float duration)
     {
         if (!IsAlive) return;
         _shield.Value = Mathf.Min(MaxHp, (Time.time < _shieldUntil ? _shield.Value : 0f) + Mathf.Max(0f, amount));
-        _shieldUntil = Time.time + duration;
+        _shieldUntil = Mathf.Max(_shieldUntil, Time.time + duration);
+    }
+
+    /// <summary>Server: push a downed player's revive along (skills); full = back up at hpFraction.</summary>
+    [Server]
+    public void ServerAddReviveProgress(float fraction, float hpFraction)
+    {
+        if (_state.Value != LifeState.Downed) return;
+        _lastReviveTick = Time.time;
+        _reviveProgress.Value += fraction;
+        if (_reviveProgress.Value >= 1f) ServerRevive(hpFraction);
     }
 
     [Server]
@@ -208,10 +229,13 @@ public class PlayerHealth : NetworkBehaviour
         }
         _lastReviveTick = Time.time;
         float speed = reviver.TryGetComponent<PlayerAugments>(out var aug) ? aug.ReviveSpeedMult : 1f;
+        var kit = reviver.TryGetComponent<PlayerSkills>(out var skills) ? skills.Kit : null;
+        bool healer = kit && kit.role == Role.Healer;
+        if (kit) speed *= (healer ? HealerReviveSpeed : 1f) * kit.reviveSpeed;
         _reviveProgress.Value += Mathf.Clamp(dt, 0f, 0.5f) * speed / reviveTime;
         if (_reviveProgress.Value < 1f) return;
         if (self) _selfRevivesLeft--;
-        ServerRevive(reviveHpFraction);
+        ServerRevive(healer ? HealerReviveHp : reviveHpFraction);
     }
 
     // ---------- owner ----------

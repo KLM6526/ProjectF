@@ -52,6 +52,7 @@ public class Hud : MonoBehaviour
     PlayerSkills _skills;
     PlayerAugments _augments;
     RifleWeapon _rifle;
+    CharacterKit _kit;
     LockOn _lockOn;
     Boss _boss;
     readonly List<(BossPart part, Image icon)> _icons = new();
@@ -94,6 +95,7 @@ public class Hud : MonoBehaviour
             _skills = _me ? _me.GetComponent<PlayerSkills>() : null;
             _augments = _me ? _me.GetComponent<PlayerAugments>() : null;
             _rifle = _me ? _me.GetComponent<RifleWeapon>() : null;
+            _kit = _me ? _me.GetComponent<CharacterKit>() : null;
             _lockOn = _me ? _me.GetComponent<LockOn>() : null;
         }
         if (_me)
@@ -125,7 +127,7 @@ public class Hud : MonoBehaviour
             RunPhase.Lobby => "LOBBY",
             RunPhase.Waves => $"WAVE {run.Stage + 1}/{run.Tuning.stages.Length}   {run.SecondsLeft / 60}:{run.SecondsLeft % 60:00}",
             RunPhase.Prep => $"PREPARE   {run.SecondsLeft}",
-            RunPhase.Boss => "GUARDIAN",
+            RunPhase.Boss => _boss && _boss.IsAwake ? $"GUARDIAN   경직 {_boss.StaggerFraction * 100f:0}%" : "GUARDIAN",
             RunPhase.Victory => "VICTORY",
             RunPhase.Defeat => "DEFEAT",
             _ => "",
@@ -161,7 +163,8 @@ public class Hud : MonoBehaviour
             var def = _skills.Kit[slot];
             int rank = _skills.Rank(slot), route = _skills.Route(slot);
             string routeName = route == 1 ? def.routeA.name : route == 2 ? def.routeB.name : null;
-            slotNames[i].text = $"{SlotKeys[i]}  {def.name}" + (routeName != null ? $"\n<color=#8fd3ff>{routeName}</color>" : "");
+            string key = slot == SkillSlot.E && _skills.Kit.eSlotIsDash ? "Space" : SlotKeys[i];
+            slotNames[i].text = $"{key}  {def.name}" + (routeName != null ? $"\n<color=#8fd3ff>{routeName}</color>" : "");
             slotRanks[i].text = new string('●', rank) + new string('○', PlayerSkills.MaxRank - rank);
             float cd = _skills.Cooldown(slot);
             SetFillY(slotCooldowns[i], slot == SkillSlot.Attack || cd <= 0f ? 0f : _skills.CooldownLeft(slot) / cd);
@@ -244,10 +247,10 @@ public class Hud : MonoBehaviour
 
     void Weapon()
     {
-        crosshair.SetActive(_rifle);
+        crosshair.SetActive(_rifle || (_kit && _kit.ShowsCrosshair));
         if (!_rifle)
         {
-            ammoText.text = "";
+            ammoText.text = _kit ? _kit.GaugeText ?? "" : "";
             return;
         }
         var p = _rifle.Profile;

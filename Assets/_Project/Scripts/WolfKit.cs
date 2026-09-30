@@ -106,7 +106,7 @@ public class WolfKit : CharacterKit
     // C: first hit inside the stance is negated and answered with a counter.
     // Route A (riposte): counter grants i-frames and hits twice as hard.
     // Route B (bulwark): every hit in the stance is reduced and the rest becomes a shield.
-    public override float InterceptHit(float damage)
+    public override float InterceptHit(float damage, Vector3? from)
     {
         if (Time.time >= _stanceUntil) return damage;
         int route = Skills.Route(SkillSlot.C);
