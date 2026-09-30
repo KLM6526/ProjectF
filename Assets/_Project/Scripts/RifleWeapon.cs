@@ -60,6 +60,9 @@ public class RifleWeapon : NetworkBehaviour
     InputAction _fire, _aim, _reload, _rankUp;
     CinemachineCamera _cam;
     float _nextShot, _reloadDone, _lastServerShot;
+    float _tailAt, _reloadInAt, _reloadChargeAt; // pending sounds, 0 = none
+    bool _wasAiming;
+    byte _lastProfile;
     int _ammo, _burstLeft;
     float _burstNext;
 
@@ -102,6 +105,7 @@ public class RifleWeapon : NetworkBehaviour
         var composer = _cam.GetComponent<CinemachineRotationComposer>();
         if (composer) composer.Composition.ScreenPosition = new Vector2(-0.18f, 0.08f);
         _ammo = MagazineSize;
+        _lastProfile = ProfileIndex;
     }
 
     public override void OnStopClient()
@@ -126,6 +130,7 @@ public class RifleWeapon : NetworkBehaviour
         float fov = Aiming ? p.zoomFov : baseFov;
         _cam.Lens.FieldOfView = Mathf.Lerp(_cam.Lens.FieldOfView, fov, 1f - Mathf.Exp(-15f * Time.deltaTime));
 
+        Sounds();
         if (_health && !_health.IsAlive) return;
         if (Reloading) return;
         if (p.magazine > 0 && _ammo > MagazineSize) _ammo = MagazineSize; // route changed to smaller mag
@@ -158,10 +163,32 @@ public class RifleWeapon : NetworkBehaviour
 
     void StartReload()
     {
-        _reloadDone = Time.time + Profile.reloadTime;
+        float t = Profile.reloadTime;
+        _reloadDone = Time.time + t;
         _ammo = MagazineSize;
         Hud.Banner("RELOAD");
+        Fx.Play(FxEvent.ReloadOut, transform.position);
+        _reloadInAt = Time.time + t * 0.45f;
+        _reloadChargeAt = Time.time + t - 0.45f;
     }
+
+    /// <summary>Owner-side weapon foley: shot tail when firing stops, reload steps, zoom and weapon swap.</summary>
+    void Sounds()
+    {
+        if (_tailAt > 0f && Time.time >= _tailAt) { _tailAt = 0f; Fx.Play(FxEvent.ShotTail, transform.position); }
+        if (_reloadInAt > 0f && Time.time >= _reloadInAt) { _reloadInAt = 0f; Fx.Play(FxEvent.ReloadIn, transform.position); }
+        if (_reloadChargeAt > 0f && Time.time >= _reloadChargeAt) { _reloadChargeAt = 0f; Fx.Play(FxEvent.ReloadCharge, transform.position); }
+        if (Aiming && !_wasAiming) Fx.Play(FxEvent.Aim, transform.position);
+        _wasAiming = Aiming;
+        if (ProfileIndex != _lastProfile)
+        {
+            _lastProfile = ProfileIndex;
+            Fx.Play(FxEvent.Equip, transform.position);
+        }
+    }
+
+    /// <summary>Marksman rounds crack louder than the auto/burst rifle.</summary>
+    static FxEvent ShotSound(byte profile) => profile == 1 ? FxEvent.ShotHeavy : FxEvent.Shot;
 
     void FireOne(FireProfile p)
     {
@@ -175,7 +202,9 @@ public class RifleWeapon : NetworkBehaviour
         var (box, point) = Raycast(_motor.Cam.position, dir, maxRange);
         Vector3 muzzle = transform.position + Vector3.up * 1.4f + transform.forward * 0.6f;
         Tracer.Draw(muzzle, point);
-        Fx.Play(FxEvent.Shot, muzzle);
+        Fx.Play(ShotSound(ProfileIndex), muzzle);
+        // Tail rings out once the trigger stops (semi-auto: right away).
+        _tailAt = Time.time + (p.automatic ? p.interval + 0.05f : 0f);
         if (box)
         {
             box.Flash(0.04f, 0.03f);
@@ -206,7 +235,7 @@ public class RifleWeapon : NetworkBehaviour
     [ServerRpc]
     void CmdShot(Vector3 from, Vector3 to, NetworkObject targetObject, int boxIndex, byte profile)
     {
-        RpcTracer(from, to);
+        RpcTracer(from, to, profile);
         if (targetObject == null || !targetObject.TryGetComponent<Damageable>(out var target)) return;
         if (profile != ProfileIndex) return; // route not unlocked
         var p = Get(profile);
@@ -223,5 +252,9 @@ public class RifleWeapon : NetworkBehaviour
     }
 
     [ObserversRpc(ExcludeOwner = true)]
-    void RpcTracer(Vector3 from, Vector3 to) => Tracer.Draw(from, to);
+    void RpcTracer(Vector3 from, Vector3 to, byte profile)
+    {
+        Tracer.Draw(from, to);
+        Fx.Play(ShotSound(profile), from, volume: 0.4f); // teammates' fire, quieter than your own
+    }
 }

@@ -64,7 +64,8 @@ public class HawkKit : CharacterKit
     {
         var d = Def[SkillSlot.Q];
         Vector3 origin = Motor.Cam.position, forward = Motor.Cam.forward;
-        Fx.Play(FxEvent.Shot, transform.position + Vector3.up * 1.4f);
+        Fx.Play(Skills.Route(SkillSlot.Q) == 2 ? FxEvent.ShotBuck : FxEvent.ShotHeavy, transform.position + Vector3.up * 1.4f);
+        Fx.Play(FxEvent.ShotTail, transform.position);
         if (Skills.Route(SkillSlot.Q) == 2)
         {
             for (int i = -2; i <= 2; i++)
@@ -142,7 +143,7 @@ public class HawkKit : CharacterKit
     {
         var (box, point) = _rifle.Raycast(Motor.Cam.position, Motor.Cam.forward, MarkRange);
         Tracer.Draw(transform.position + Vector3.up * 1.4f, point);
-        Fx.Play(FxEvent.Shot, transform.position + Vector3.up * 1.4f);
+        Fx.Play(FxEvent.ShotMark, transform.position + Vector3.up * 1.4f);
         if (!box) return;
         Fx.Play(FxEvent.Counter, point);
         CmdMark(box.Owner.NetworkObject);
@@ -203,6 +204,8 @@ public class HawkKit : CharacterKit
     {
         Hud.Banner("AIM");
         yield return new WaitForSeconds(1f);
+        Fx.Play(FxEvent.ShotHuge, transform.position + Vector3.up * 1.4f);
+        Fx.Play(FxEvent.ShotTail, transform.position);
         Pierce(Motor.Cam.position, Motor.Cam.forward, 200f, 2);
         Shake(1.5f);
     }
@@ -264,7 +267,7 @@ public class HawkKit : CharacterKit
 
     [ObserversRpc]
     void RpcBlast(Vector3 at, float radius) =>
-        Fx.Play(FxEvent.Slam, at, Quaternion.Euler(90f, 0f, 0f), radius * 2f);
+        Fx.Play(FxEvent.Explosion, at, Quaternion.Euler(90f, 0f, 0f), radius * 2f);
 
     [ObserversRpc]
     void RpcStorm(Vector3 at, float radius, float duration) => StartCoroutine(StormVisual(at, radius, duration));
@@ -275,7 +278,7 @@ public class HawkKit : CharacterKit
         for (float end = Time.time + duration; Time.time < end;)
         {
             Vector2 r = Random.insideUnitCircle * radius;
-            Fx.Play(FxEvent.HitHeavy, at + new Vector3(r.x, 0.5f, r.y));
+            Fx.Play(FxEvent.StormHit, at + new Vector3(r.x, 0.5f, r.y));
             yield return new WaitForSeconds(0.1f);
         }
         if (marker) Destroy(marker);

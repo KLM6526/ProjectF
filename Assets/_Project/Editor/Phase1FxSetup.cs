@@ -10,6 +10,7 @@ using UnityEngine.UI;
 static class Phase1FxSetup
 {
     const string Art = "Assets/_Project/Art";
+    const string WeaponSfx = "Assets/FreeWeaponSFX_v1.1"; // Asset Store pack (user-imported)
     const string FxMatDir = "Assets/_Project/Materials/Fx";
     const string FxPrefabDir = "Assets/_Project/Prefabs/Fx";
     const string LibraryPath = "Assets/_Project/Tuning/FxLibrary.asset";
@@ -111,15 +112,20 @@ static class Phase1FxSetup
             AssetDatabase.CreateAsset(lib, LibraryPath);
         }
         var old = lib.entries ?? new FxEntry[0];
-        // Several prefixes = fallbacks: the first delivered set wins (placeholders until Phase 2 audio lands).
-        FxEntry E(FxEvent evt, string sfxPrefix, GameObject vfx, params string[] fallbacks) => new()
+        FxEntry Entry(FxEvent evt, AudioClip[] clips, GameObject vfx, float volume) => new()
         {
             evt = evt,
-            clips = Clips(new[] { sfxPrefix }.Concat(fallbacks).ToArray()),
+            clips = clips,
             vfx = vfx,
-            // Keep volumes tuned in the inspector across re-runs.
-            volume = old.FirstOrDefault(o => o.evt == evt)?.volume ?? 0.8f,
+            // Keep volumes tuned in the inspector across re-runs, unless the sound itself was replaced.
+            volume = old.FirstOrDefault(o => o.evt == evt && o.clips?.FirstOrDefault() == clips[0])?.volume ?? volume,
         };
+        // Several prefixes = fallbacks: the first delivered set wins (placeholders until Phase 2 audio lands).
+        FxEntry E(FxEvent evt, string sfxPrefix, GameObject vfx, params string[] fallbacks) =>
+            Entry(evt, Clips($"{Art}/Audio", new[] { sfxPrefix }.Concat(fallbacks).ToArray()), vfx, 0.8f);
+        // Weapon pack sounds; default volumes balance its louder masters against the art SFX.
+        FxEntry W(FxEvent evt, string prefix, float volume, GameObject vfx = null) =>
+            Entry(evt, Clips(WeaponSfx, new[] { prefix }), vfx, volume);
         lib.entries = new[]
         {
             E(FxEvent.SwingLight, "SFX_Swing_Light", slashLight),
@@ -138,7 +144,19 @@ static class Phase1FxSetup
             E(FxEvent.Roar, "SFX_Skill_Wolf_E", impact, "SFX_Boss_Stomp"),
             E(FxEvent.Counter, "SFX_Skill_Wolf_C", dodge, "SFX_PerfectDodge"),
             E(FxEvent.Frenzy, "SFX_Skill_Wolf_F", dodge, "SFX_PerfectDodge"),
-            E(FxEvent.Shot, "SFX_Rifle_Auto", null, "SFX_Hit_Light"),
+            W(FxEvent.Shot, "sfx_wpn_ar_gunshot", 0.5f),
+            W(FxEvent.ShotHeavy, "sfx_wpn_ar_gunshot", 0.8f),
+            W(FxEvent.ShotTail, "sfx_wpn_ar_tail", 1f),
+            W(FxEvent.ShotBuck, "sfx_wpn_sgn_gunshot", 0.7f),
+            W(FxEvent.ShotMark, "sfx_wpn_hgn_gunshot", 0.6f),
+            W(FxEvent.ShotHuge, "sfx_wpn_gl_fire", 1f),
+            W(FxEvent.Aim, "sfx_wpn_ar_foley_aim", 1f),
+            W(FxEvent.Equip, "sfx_wpn_ar_foley_equip", 1f),
+            W(FxEvent.ReloadOut, "sfx_wpn_ar_reload_01", 0.7f),
+            W(FxEvent.ReloadIn, "sfx_wpn_ar_reload_03", 0.7f),
+            W(FxEvent.ReloadCharge, "sfx_wpn_ar_reload_04", 0.7f),
+            W(FxEvent.Explosion, "sfx_wpn_gl_explosion", 0.7f, impact),
+            W(FxEvent.StormHit, "sfx_wpn_ar_gunshot", 0.3f, hitHeavy),
         };
         lib.bgm = Load<AudioClip>($"{Art}/Audio/BGM_Boss_Loop_01.wav");
         lib.telegraph = telegraph;
@@ -147,13 +165,14 @@ static class Phase1FxSetup
         return lib;
     }
 
-    static AudioClip[] Clips(string[] prefixes)
+    static AudioClip[] Clips(string folder, string[] prefixes)
     {
         foreach (var prefix in prefixes)
         {
-            var clips = AssetDatabase.FindAssets($"{prefix} t:AudioClip", new[] { $"{Art}/Audio" })
+            var clips = AssetDatabase.FindAssets($"{prefix} t:AudioClip", new[] { folder })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(p => System.IO.Path.GetFileName(p).StartsWith(prefix + "_"))
+                .Where(p => System.IO.Path.GetFileNameWithoutExtension(p) == prefix
+                            || System.IO.Path.GetFileName(p).StartsWith(prefix + "_"))
                 .OrderBy(p => p)
                 .Select(AssetDatabase.LoadAssetAtPath<AudioClip>)
                 .ToArray();
@@ -297,8 +316,7 @@ static class Phase1FxSetup
     /// <summary>Low stone wall on the ground edge (keeps players and hovering hawks inside).</summary>
     static void BuildWalls(Material mat)
     {
-        var old = GameObject.Find("ArenaWalls");
-        if (old) Object.DestroyImmediate(old);
+        if (GameObject.Find("ArenaWalls")) return; // built once; delete it in the scene to rebuild (keeps scene diffs quiet)
         var root = new GameObject("ArenaWalls");
         const float height = 1f, thick = 1f;
         float c = ArenaHalf - thick / 2f;
@@ -324,8 +342,7 @@ static class Phase1FxSetup
     /// <summary>Moss and crack decals scattered on the floor (fixed seed so the layout is stable).</summary>
     static void BuildDecals()
     {
-        var old = GameObject.Find("ArenaDecals");
-        if (old) Object.DestroyImmediate(old);
+        if (GameObject.Find("ArenaDecals")) return; // built once, like the walls
         var root = new GameObject("ArenaDecals");
         var moss = Decal("DecalMoss", "DEC_Moss_01", 2990, new Color(0.7f, 0.75f, 0.65f)); // tone down to sit in the grey stone
         var crack = Decal("DecalCrack", "DEC_Crack_01", 2991, Color.white);

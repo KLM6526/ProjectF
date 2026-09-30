@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak, MobDeath, LevelUp, Roar, Counter, Frenzy, Shot }
+public enum FxEvent { SwingLight, SwingHeavy, HitLight, HitHeavy, Dash, PerfectDodge, Hurt, Telegraph, Slam, Stomp, PartBreak, MobDeath, LevelUp, Roar, Counter, Frenzy, Shot,
+    ShotHeavy, ShotTail, ShotBuck, ShotMark, ShotHuge, Aim, Equip, ReloadOut, ReloadIn, ReloadCharge, Explosion, StormHit }
 
 /// <summary>
 /// Scene-level presentation: plays an event's sound and VFX locally. Gameplay code calls
@@ -39,11 +40,12 @@ public class Fx : MonoBehaviour
     }
 
     /// <param name="scale">Multiplies the VFX prefab's scale (e.g. telegraph radius).</param>
-    public static void Play(FxEvent evt, Vector3 position, Quaternion? rotation = null, float scale = 1f)
+    /// <param name="volume">Multiplies the entry volume (e.g. teammates' shots play quieter).</param>
+    public static void Play(FxEvent evt, Vector3 position, Quaternion? rotation = null, float scale = 1f, float volume = 1f)
     {
         if (!_instance || !_instance._entries.TryGetValue(evt, out var e)) return;
         if (e.clips != null && e.clips.Length > 0)
-            _instance._sfx.PlayOneShot(e.clips[Random.Range(0, e.clips.Length)], e.volume);
+            _instance._sfx.PlayOneShot(e.clips[Random.Range(0, e.clips.Length)], e.volume * volume);
         if (e.vfx)
         {
             var go = Instantiate(e.vfx, position, rotation ?? Quaternion.identity);
