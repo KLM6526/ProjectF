@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: DefaultPrefabObjects
   m_EditorClassIdentifier: FishNet.Runtime::FishNet.Managing.Object.DefaultPrefabObjects
   _prefabs:
+  - {fileID: 8304999204111036750, guid: 6817be349ff795d40bbfa3b49c33ee98, type: 3}
   - {fileID: 6081032440809074195, guid: 93fd0acc22491cb419b61b4afe001fbe, type: 3}
   - {fileID: 4033422349952150592, guid: df7ab1bb3e99ee84aa7e288972dda48b, type: 3}
   - {fileID: 4314037084949155662, guid: 0aa339babf5cae34e80cc0d9a86f7c2a, type: 3}
   - {fileID: 4667630089773649000, guid: 4398b0f498fa7004ea6bb46f0457be0e, type: 3}
   - {fileID: 1890479130072784910, guid: dc413979ba2795a4aa2fb57f86565257, type: 3}
+  - {fileID: 537291497078567872, guid: d18e3b8437deb204f93d3275969ea5fc, type: 3}
+  - {fileID: 7774838456824678675, guid: 7cd5e472aceab4d41b1d10a9525f1b86, type: 3}
   - {fileID: 3049813400578635979, guid: 9aa47629b86f6fe4893e1b7ecde80d3e, type: 3}
   - {fileID: 1655273849284496261, guid: dc09524a4eb40ce46958d2a84f186f0f, type: 3}
   - {fileID: 5994124706246152642, guid: 8f88828fe533772418f5a01d73f9e16f, type: 3}

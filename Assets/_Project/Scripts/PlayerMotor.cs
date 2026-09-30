@@ -90,7 +90,7 @@ public class PlayerMotor : NetworkBehaviour
             if (!(_kit && _kit.OverrideDash(dir)))
             {
                 StartMove(dir, t.dashSpeed, t.dashDuration, curved: true);
-                _iFrameEnd = Time.time + t.iFrameDuration;
+                GrantIFrames(t.iFrameDuration);
                 Dashed?.Invoke();
                 // Streak lies flat behind the player, long axis along the dash.
                 Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
@@ -153,6 +153,10 @@ public class PlayerMotor : NetworkBehaviour
     public void GrantIFrames(float seconds) => _iFrameEnd = Mathf.Max(_iFrameEnd, Time.time + seconds);
 
     public void RefundStamina(float amount) => Stamina = Mathf.Min(MaxStamina, Stamina + amount);
+
+    /// <summary>Server: give this player stamina (ally skills); stamina lives on the owner.</summary>
+    [FishNet.Object.TargetRpc]
+    public void TargetRefundStamina(FishNet.Connection.NetworkConnection conn, float amount) => RefundStamina(amount);
 
     /// <summary>Owner: pay stamina for a skill action (guard blocks). False if there isn't enough.</summary>
     public bool SpendStamina(float amount)

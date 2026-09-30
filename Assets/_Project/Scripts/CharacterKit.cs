@@ -31,6 +31,7 @@ public abstract class CharacterKit : NetworkBehaviour
     readonly Dictionary<NetworkObject, float> _lastServerHit = new();
     CinemachineImpulseSource _impulse;
     InputAction _attack, _aim, _rankUp;
+    InputAction[] _skillActions;
     static Boss _boss;
 
     protected static Boss Guardian => _boss ? _boss : _boss = FindAnyObjectByType<Boss>();
@@ -52,6 +53,7 @@ public abstract class CharacterKit : NetworkBehaviour
         _attack = a.FindAction("Player/Attack");
         _aim = a.FindAction("Player/Aim");
         _rankUp = a.FindAction("Player/RankUp");
+        _skillActions = new[] { _attack, a.FindAction("Player/SkillQ"), a.FindAction("Player/SkillE"), a.FindAction("Player/SkillC"), a.FindAction("Player/Ultimate") };
         if (UsesAim) ContextInput.Register("Aim", () => Health.IsAlive);
     }
 
@@ -106,6 +108,9 @@ public abstract class CharacterKit : NetworkBehaviour
         _ => false,
     };
 
+    /// <summary>Owner hook when a melee swing reaches its active frame (hit or miss).</summary>
+    public virtual void OwnerOnSwing(byte table, int step, bool last) { }
+
     /// <summary>Owner hook when a basic attack connects locally.</summary>
     public virtual void OwnerOnBasicHit() { }
 
@@ -130,6 +135,8 @@ public abstract class CharacterKit : NetworkBehaviour
     protected bool AttackHeld => _attack != null && Health.IsAlive && !_rankUp.IsPressed() && ContextInput.Held(_attack);
     protected bool AttackPressed => _attack != null && Health.IsAlive && !_rankUp.IsPressed() && ContextInput.Pressed(_attack);
     protected bool AttackReleased => _attack != null && _attack.WasReleasedThisFrame();
+    /// <summary>Owner: the skill's key is still held (hold-to-extend skills).</summary>
+    protected bool SkillHeld(SkillSlot slot) => _skillActions != null && _skillActions[(int)slot].IsPressed();
 
     protected Vector3 Muzzle => transform.position + Vector3.up * 0.4f + transform.forward * 0.6f;
 
@@ -251,7 +258,7 @@ public abstract class CharacterKit : NetworkBehaviour
     }
 
     [ServerRpc]
-    void CmdProjectileVisual(Vector3 origin, Vector3 velocity, float gravity, float life, Color color, float size) =>
+    protected void CmdProjectileVisual(Vector3 origin, Vector3 velocity, float gravity, float life, Color color, float size) =>
         RpcProjectileVisual(origin, velocity, gravity, life, color, size);
 
     [ObserversRpc(ExcludeOwner = true)]

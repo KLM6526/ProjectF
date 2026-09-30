@@ -186,6 +186,7 @@ public class PlayerCombat : NetworkBehaviour
     {
         Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f);
         Fx.Play(heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight, center, transform.rotation);
+        if (_kit) _kit.OwnerOnSwing(_table, _step, _step == Table(_table).Length - 1);
         Hurtbox best = null;
         float bestDist = float.MaxValue;
         foreach (var col in Physics.OverlapSphere(center, a.radius))

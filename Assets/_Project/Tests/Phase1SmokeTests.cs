@@ -284,7 +284,8 @@ public class Phase1SmokeTests
 
             foreach (var slot in new[] { SkillSlot.Q, SkillSlot.E, SkillSlot.C, SkillSlot.Ult })
             {
-                skills.TryCast(slot);
+                bool cast = skills.TryCast(slot);
+                Assert.IsTrue(cast || (slot == SkillSlot.E && skills.Kit.eSlotIsDash), $"{Roster.Keys[index]} {slot} route {route} refused (cd {skills.CooldownLeft(slot):0.0}, alive {me.IsAlive})");
                 yield return new WaitForSeconds(1.5f);
             }
             yield return new WaitForSeconds(2f);

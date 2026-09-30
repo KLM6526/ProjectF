@@ -210,6 +210,7 @@ public class PlayerSkills : NetworkBehaviour
             _ranks[i] = MaxRank;
             _routes[i] = route;
         }
+        TargetResetCooldowns(Owner);
     }
 
     /// <summary>Server: back to rank 0 everywhere (new run).</summary>

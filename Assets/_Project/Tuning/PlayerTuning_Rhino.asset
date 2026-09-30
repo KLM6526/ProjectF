@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03d58d29593bbeb48924c137108f061e, type: 3}
+  m_Name: PlayerTuning_Rhino
+  m_EditorClassIdentifier: ProjectF::PlayerTuning
+  moveSpeed: 5.8
+  turnSpeed: 15
+  gravity: -25
+  dashSpeed: 18
+  dashDuration: 0.2
+  iFrameDuration: 0.15
+  dashCost: 25
+  dashCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.3
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  maxStamina: 100
+  staminaRegen: 30
+  regenDelay: 0.5
+  combo:
+  - damage: 60
+    windup: 0.16
+    active: 0.1
+    recovery: 0.32
+    chainDelay: 0.1
+    range: 2.4
+    radius: 1.3
+    lungeSpeed: 4
+    hitstop: 0.08
+    shake: 0.6
+    stagger: 60
+  - damage: 95
+    windup: 0.22
+    active: 0.12
+    recovery: 0.42
+    chainDelay: 0
+    range: 2.6
+    radius: 1.5
+    lungeSpeed: 5
+    hitstop: 0.12
+    shake: 1
+    stagger: 100
+  comboFlurry:
+  - damage: 84
+    windup: 0.16
+    active: 0.1
+    recovery: 0.32
+    chainDelay: 0.1
+    range: 2.4
+    radius: 1.3
+    lungeSpeed: 4
+    hitstop: 0.08
+    shake: 0.6
+    stagger: 90
+  - damage: 133
+    windup: 0.22
+    active: 0.12
+    recovery: 0.42
+    chainDelay: 0
+    range: 2.6
+    radius: 1.5
+    lungeSpeed: 5
+    hitstop: 0.12
+    shake: 1
+    stagger: 150
+  chargeTime: 0.6
+  chargedStrike:
+    damage: 160
+    windup: 0.12
+    active: 0.1
+    recovery: 0.45
+    chainDelay: 0
+    range: 3
+    radius: 1.6
+    lungeSpeed: 8
+    hitstop: 0.16
+    shake: 1.3
+    stagger: 0
+  chargedPartBonus: 1.5
+  routeBCharge: 0
+  comboB:
+  - damage: 60
+    windup: 0.16
+    active: 0.1
+    recovery: 0.32
+    chainDelay: 0.1
+    range: 2.4
+    radius: 1.3
+    lungeSpeed: 4
+    hitstop: 0.08
+    shake: 0.6
+    stagger: 60
+  - damage: 95
+    windup: 0.22
+    active: 0.12
+    recovery: 0.42
+    chainDelay: 0.1
+    range: 2.6
+    radius: 1.5
+    lungeSpeed: 5
+    hitstop: 0.12
+    shake: 1
+    stagger: 100
+  - damage: 120
+    windup: 0.3
+    active: 0.12
+    recovery: 0.5
+    chainDelay: 0
+    range: 2.6
+    radius: 1.6
+    lungeSpeed: 2
+    hitstop: 0.12
+    shake: 1.2
+    stagger: 120
+  targetShake: 0.08
+  hurtShake: 0.8
+  perfectDodgeRefund: 25

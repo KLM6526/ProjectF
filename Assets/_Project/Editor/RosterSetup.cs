@@ -23,8 +23,10 @@ static class RosterSetup
         public float maxHp = 150f;
         public bool eSlotIsDash;
         public float reviveSpeed = 1f;
-        /// <summary>Melee characters: their own PlayerTuning with these combo tables.</summary>
-        public Action<PlayerTuning> melee;
+        /// <summary>Melee characters swing PlayerCombat combos from their own tuning.</summary>
+        public bool melee;
+        /// <summary>Defaults for the character's own PlayerTuning (combos, speed); null = shared tuning.</summary>
+        public Action<PlayerTuning> tuning;
         public Func<SkillDef[]> skills;
     }
 
@@ -49,8 +51,8 @@ static class RosterSetup
         new()
         {
             key = "Bear", name = "곰", role = Role.Tank, color = new Color(0.45f, 0.3f, 0.2f), kit = typeof(BearKit),
-            maxHp = 200f, eSlotIsDash = true,
-            melee = t =>
+            maxHp = 200f, eSlotIsDash = true, melee = true,
+            tuning = t =>
             {
                 t.moveSpeed = 5.5f;
                 t.combo = new[]
@@ -87,6 +89,134 @@ static class RosterSetup
                 S("세계수", "거대 나무 10초: 반경 10m 아군 대량 치유 + 다운 아군 부활 진행", "세계수의 품", "범위 안 다운 아군 즉시 부활", "숲의 분노", "치유량 절반, 나무가 주변 적 공격", 70f, 30f, 10f, 10f, 10f),
             },
         },
+        new()
+        {
+            key = "Rhino", name = "코뿔소", role = Role.Tank, color = new Color(0.55f, 0.55f, 0.6f), kit = typeof(RhinoKit),
+            maxHp = 200f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.8f;
+                t.combo = new[]
+                {
+                    Step(60, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 60f),
+                    Step(95, 0.22f, 0.12f, 0.42f, 0.00f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 100f),
+                };
+                t.comboFlurry = new[]
+                {
+                    Step(84, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 90f),
+                    Step(133, 0.22f, 0.12f, 0.42f, 0.00f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 150f),
+                };
+                t.routeBCharge = false;
+                t.comboB = new[]
+                {
+                    Step(60, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 60f),
+                    Step(95, 0.22f, 0.12f, 0.42f, 0.10f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 100f),
+                    Step(120, 0.30f, 0.12f, 0.50f, 0.00f, 2.6f, 1.6f, 2f, 0.12f, 1.2f, 120f),
+                };
+            },
+            skills = () => new[]
+            {
+                S("해머", "해머 2타 (느림, 경직치 높음). 2초 이상 한 방향으로 달리면 가속: 다음 공격이 돌진 강타", "중량", "2타 피해 +40%, 경직치 +50%", "지진", "3타째 추가, 내려찍기가 전방 일직선 충격파", 0f, 60f, 7f),
+                S("돌격", "8m 뿔 돌진, 경로상 적을 밀쳐내고 도발 3초", "폭주 기관차", "누르는 동안 계속 달림, 방향 전환 가능 (스태미나 소모)", "충돌", "거리 5m, 부딪힌 적 기절 + 경직치 3배", 10f, 50f, 8f, 0.4f, 3f),
+                S("발구르기", "주변 6m 잡몹 띄우기 + 보스 경직치", "여진", "1초 간격 충격파 2회 추가", "땅울림 도발", "범위 도발 + 주변 아군 받는 피해 20% 감소 4초", 12f, 40f, 6f, 1f),
+                S("철갑 피부", "4초 받는 피해 40% 감소", "가시 갑주", "받은 피해를 주변 적에게 반사", "돌파", "이동 속도 +30%, 발동 즉시 돌격 쿨다운 초기화", 14f, 0f, 3f, 4f, 0.6f),
+                S("전차 돌격", "8초 전차 모드: 이동 속도 증가, 부딪힌 적 피해 + 넉백 + 경직치", "파괴 전차", "잡몹 처치마다 지속 +0.5초", "뿔 일격", "장거리 돌진 1회: 보스 부위 거대 피해 + 경직 게이지 50%", 70f, 60f, 16f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Fox", name = "여우", role = Role.Dealer, color = new Color(0.95f, 0.55f, 0.2f), kit = typeof(FoxKit),
+            skills = () => new[]
+            {
+                S("여우불", "조준 방향으로 약하게 유도되는 여우불 연발. 적중마다 구슬 1개 (최대 9)", "유도 여우불", "락온 대상 강한 유도, 피해 -15%", "구슬 차지", "누르고 있으면 구슬을 모아 관통 폭발탄 1발", 0f, 18f, 30f, 0.22f),
+                S("여우불 폭발", "조준 지점 폭발", "연쇄 폭발", "작은 불꽃 3개가 튀어 추가 폭발", "도깨비불", "폭발 자리에 불 장판 4초", 8f, 70f, 25f, 1f, 3f),
+                S("환영 분신", "분신을 남기고 6m 순간이동, 분신은 잡몹을 끌고 2초 후 폭발", "미끼", "분신 4초, 그동안 보스가 여우를 노리지 않음", "분신술", "분신이 3초간 기본 공격을 따라 함", 12f, 50f, 6f, 2f, 3f),
+                S("홀림", "조준 대상 잡몹 3초 행동 불가, 보스는 받는 피해 +15% 5초", "현혹", "조준 지점 범위의 잡몹 전체", "여우의 저주", "보스 표식 +25%, 끝날 때 쌓인 피해의 10% 폭발", 14f, 0f, 25f, 3f, 0.15f),
+                S("구미호 강림", "8초간 여우불이 주변 적에게 자동 발사, 이동 속도 증가", "여우비", "주변 넓은 지역에 여우불 비", "천호", "구슬 전부 소모, 거대 여우불 1발 (구슬 수 비례)", 60f, 25f, 60f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Rabbit", name = "토끼", role = Role.Healer, color = new Color(0.95f, 0.92f, 0.9f), kit = typeof(RabbitKit),
+            reviveSpeed = 2f,
+            tuning = t =>
+            {
+                t.moveSpeed = 6.5f;
+                t.dashCost = 12f; // quick feet: about twice the dashes
+            },
+            skills = () => new[]
+            {
+                S("약병 투척", "착탄 범위 아군 치유, 적 피해", "명약", "치유량 +40%, 적 피해 -50%", "폭약병", "치유 없음, 피해 증가 + 투척 속도 증가", 0f, 20f, 20f, 0.6f, 8f),
+                S("구급 도약", "조준한 아군(15m)에게 도약, 착지하며 치유", "연속 도약", "2회 충전", "착지 충격", "착지 시 주변 적 기절 1초", 10f, 0f, 15f, 0.5f, 25f),
+                S("약초 뿌리기", "바닥에 약초 3개, 밟은 아군 치유 (자신 포함)", "만능 약초", "스태미나도 회복", "아드레날린", "이동·공격 속도 버프", 14f, 0f, 4f, 12f, 20f),
+                S("연막", "조준 지점 연막 4초, 안으로 들어온 적 투사체 소멸", "안개 숨기", "안의 잡몹 행동 불가", "최루 연막", "안의 적 둔화 + 지속 피해", 14f, 10f, 20f, 4f, 4f),
+                S("달토끼의 비약", "조준 지점 거대 약병: 범위 아군 대량 치유 + 다운 아군 즉시 부활", "불사의 비약", "초과 치유가 보호막, 5초간 받는 피해 감소", "떡방아", "거대 절구로 3회 내려찍기: 피해 + 치유", 70f, 90f, 20f, 1f, 60f),
+            },
+        },
+        new()
+        {
+            key = "Rhino", name = "코뿔소", role = Role.Tank, color = new Color(0.55f, 0.55f, 0.6f), kit = typeof(RhinoKit),
+            maxHp = 200f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.8f;
+                t.combo = new[]
+                {
+                    Step(60, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 60f),
+                    Step(95, 0.22f, 0.12f, 0.42f, 0.00f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 100f),
+                };
+                t.comboFlurry = new[]
+                {
+                    Step(84, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 90f),
+                    Step(133, 0.22f, 0.12f, 0.42f, 0.00f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 150f),
+                };
+                t.routeBCharge = false;
+                t.comboB = new[]
+                {
+                    Step(60, 0.16f, 0.10f, 0.32f, 0.10f, 2.4f, 1.3f, 4f, 0.08f, 0.6f, 60f),
+                    Step(95, 0.22f, 0.12f, 0.42f, 0.10f, 2.6f, 1.5f, 5f, 0.12f, 1.0f, 100f),
+                    Step(120, 0.30f, 0.12f, 0.50f, 0.00f, 2.6f, 1.6f, 2f, 0.12f, 1.2f, 120f),
+                };
+            },
+            skills = () => new[]
+            {
+                S("해머", "해머 2타 (느림, 경직치 높음). 2초 이상 한 방향으로 달리면 가속: 다음 공격이 돌진 강타", "중량", "2타 피해 +40%, 경직치 +50%", "지진", "3타째 추가, 내려찍기가 전방 일직선 충격파", 0f, 60f, 7f),
+                S("돌격", "8m 뿔 돌진, 경로상 적을 밀쳐내고 도발 3초", "폭주 기관차", "누르는 동안 계속 달림, 방향 전환 가능 (스태미나 소모)", "충돌", "거리 5m, 부딪힌 적 기절 + 경직치 3배", 10f, 50f, 8f, 0.4f, 3f),
+                S("발구르기", "주변 6m 잡몹 띄우기 + 보스 경직치", "여진", "1초 간격 충격파 2회 추가", "땅울림 도발", "범위 도발 + 주변 아군 받는 피해 20% 감소 4초", 12f, 40f, 6f, 1f),
+                S("철갑 피부", "4초 받는 피해 40% 감소", "가시 갑주", "받은 피해를 주변 적에게 반사", "돌파", "이동 속도 +30%, 발동 즉시 돌격 쿨다운 초기화", 14f, 0f, 3f, 4f, 0.6f),
+                S("전차 돌격", "8초 전차 모드: 이동 속도 증가, 부딪힌 적 피해 + 넉백 + 경직치", "파괴 전차", "잡몹 처치마다 지속 +0.5초", "뿔 일격", "장거리 돌진 1회: 보스 부위 거대 피해 + 경직 게이지 50%", 70f, 60f, 16f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Fox", name = "여우", role = Role.Dealer, color = new Color(0.95f, 0.55f, 0.2f), kit = typeof(FoxKit),
+            skills = () => new[]
+            {
+                S("여우불", "조준 방향으로 약하게 유도되는 여우불 연발. 적중마다 구슬 1개 (최대 9)", "유도 여우불", "락온 대상 강한 유도, 피해 -15%", "구슬 차지", "누르고 있으면 구슬을 모아 관통 폭발탄 1발", 0f, 18f, 30f, 0.22f),
+                S("여우불 폭발", "조준 지점 폭발", "연쇄 폭발", "작은 불꽃 3개가 튀어 추가 폭발", "도깨비불", "폭발 자리에 불 장판 4초", 8f, 70f, 25f, 1f, 3f),
+                S("환영 분신", "분신을 남기고 6m 순간이동, 분신은 잡몹을 끌고 2초 후 폭발", "미끼", "분신 4초, 그동안 보스가 여우를 노리지 않음", "분신술", "분신이 3초간 기본 공격을 따라 함", 12f, 50f, 6f, 2f, 3f),
+                S("홀림", "조준 대상 잡몹 3초 행동 불가, 보스는 받는 피해 +15% 5초", "현혹", "조준 지점 범위의 잡몹 전체", "여우의 저주", "보스 표식 +25%, 끝날 때 쌓인 피해의 10% 폭발", 14f, 0f, 25f, 3f, 0.15f),
+                S("구미호 강림", "8초간 여우불이 주변 적에게 자동 발사, 이동 속도 증가", "여우비", "주변 넓은 지역에 여우불 비", "천호", "구슬 전부 소모, 거대 여우불 1발 (구슬 수 비례)", 60f, 25f, 60f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Rabbit", name = "토끼", role = Role.Healer, color = new Color(0.95f, 0.92f, 0.9f), kit = typeof(RabbitKit),
+            reviveSpeed = 2f,
+            tuning = t =>
+            {
+                t.moveSpeed = 6.5f;
+                t.dashCost = 12f; // quick feet: about twice the dashes
+            },
+            skills = () => new[]
+            {
+                S("약병 투척", "착탄 범위 아군 치유, 적 피해", "명약", "치유량 +40%, 적 피해 -50%", "폭약병", "치유 없음, 피해 증가 + 투척 속도 증가", 0f, 20f, 20f, 0.6f, 8f),
+                S("구급 도약", "조준한 아군(15m)에게 도약, 착지하며 치유", "연속 도약", "2회 충전", "착지 충격", "착지 시 주변 적 기절 1초", 10f, 0f, 15f, 0.5f, 25f),
+                S("약초 뿌리기", "바닥에 약초 3개, 밟은 아군 치유 (자신 포함)", "만능 약초", "스태미나도 회복", "아드레날린", "이동·공격 속도 버프", 14f, 0f, 4f, 12f, 20f),
+                S("연막", "조준 지점 연막 4초, 안으로 들어온 적 투사체 소멸", "안개 숨기", "안의 잡몹 행동 불가", "최루 연막", "안의 적 둔화 + 지속 피해", 14f, 10f, 20f, 4f, 4f),
+                S("달토끼의 비약", "조준 지점 거대 약병: 범위 아군 대량 치유 + 다운 아군 즉시 부활", "불사의 비약", "초과 치유가 보호막, 5초간 받는 피해 감소", "떡방아", "거대 절구로 3회 내려찍기: 피해 + 치유", 70f, 90f, 20f, 1f, 60f),
+            },
+        },
     };
 
     /// <summary>Builds or updates every roster character; returns prefabs by roster key.</summary>
@@ -114,14 +244,14 @@ static class RosterSetup
         EditorUtility.SetDirty(kit);
 
         PlayerTuning tuning;
-        if (spec.melee != null)
+        if (spec.tuning != null)
         {
             string name = $"PlayerTuning_{spec.key}";
             bool newTuning = !AssetDatabase.LoadAssetAtPath<PlayerTuning>($"Assets/_Project/Tuning/{name}.asset");
             tuning = Tuning<PlayerTuning>(name);
             if (newTuning)
             {
-                spec.melee(tuning);
+                spec.tuning(tuning);
                 EditorUtility.SetDirty(tuning);
             }
         }
@@ -166,7 +296,7 @@ static class RosterSetup
         go.AddComponent<PlayerHealth>();
         go.AddComponent<PlayerSkills>();
         go.AddComponent<PlayerBuffs>();
-        if (spec.melee != null) go.AddComponent<PlayerCombat>();
+        if (spec.melee) go.AddComponent<PlayerCombat>();
         go.AddComponent(spec.kit);
         go.AddComponent<PlayerAugments>();
         go.AddComponent<LockOn>();
