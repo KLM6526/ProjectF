@@ -23,6 +23,9 @@ public abstract class Damageable : NetworkBehaviour
     /// <summary>False while the target ignores hits (dormant boss); attackers skip it entirely.</summary>
     public virtual bool CanBeHit => true;
 
+    /// <summary>Health left as a fraction (shark blood scent).</summary>
+    public abstract float HpFraction { get; }
+
     public bool TryGetHurtbox(int index, out Hurtbox box)
     {
         box = index >= 0 && index < Hurtboxes.Length ? Hurtboxes[index] : null;

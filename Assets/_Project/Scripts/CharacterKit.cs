@@ -93,6 +93,16 @@ public abstract class CharacterKit : NetworkBehaviour
     public virtual bool OverrideDash(Vector3 dir) => false;
     /// <summary>Casters that aim through the camera show the rifle crosshair.</summary>
     public virtual bool ShowsCrosshair => false;
+    /// <summary>Owner: how fast a route B charged strike fills (tiger spirit).</summary>
+    public virtual float ChargeSpeed => 1f;
+    /// <summary>Melee reach multiplier on swing range and radius (owner and server).</summary>
+    public virtual float ReachMult => 1f;
+    /// <summary>Rifle kits: a shot that stops on a teammate counts as an ally hit (owl heal bolts).</summary>
+    public virtual bool RifleHitsAllies => false;
+    /// <summary>Server: after a rifle shot is accepted; ally = teammate struck, aimed = zoomed in.</summary>
+    public virtual void ServerOnRifleShot(Vector3 point, PlayerHealth ally, byte profile, bool aimed) { }
+    /// <summary>Server: extra multiplier on a rifle hit's damage.</summary>
+    public virtual float ServerRifleDamage(byte profile, bool aimed) => 1f;
     /// <summary>Owner: a character resource for the HUD (heat, orbs, ki), or null.</summary>
     public virtual string GaugeText => null;
 
@@ -116,6 +126,9 @@ public abstract class CharacterKit : NetworkBehaviour
 
     /// <summary>Server hook after a basic-attack hit lands (lifesteal etc.).</summary>
     public virtual void ServerOnBasicHit(Damageable target) { }
+
+    /// <summary>Server: multiplier on every hit this player lands on the target (all weapons and skills).</summary>
+    public virtual float ServerTargetMult(Damageable target, Hurtbox box) => 1f;
 
     /// <summary>Server: base damage of one hit of this skill/variant, before rank and buff scaling.</summary>
     protected virtual float ServerSkillDamage(SkillSlot slot, byte variant, Hurtbox box) => Def[slot].damage;

@@ -34,6 +34,7 @@ public class Boss : Damageable
     GameObject _barrier;       // client
 
     public float Hp => _hp.Value;
+    public override float HpFraction => MaxHp > 0f ? _hp.Value / MaxHp : 1f;
     public float MaxHp => _maxHp.Value > 0f ? _maxHp.Value : tuning.maxHp;
     public bool IsAwake => _awake.Value;
     public override bool CanBeHit => _awake.Value;

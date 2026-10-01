@@ -20,6 +20,8 @@ public class PlayerHealth : NetworkBehaviour
     public static PlayerHealth Local { get; private set; }
     /// <summary>Every spawned player on this peer (server and clients).</summary>
     public static readonly List<PlayerHealth> All = new();
+    /// <summary>Server: a shield on this player was broken by damage (reflect bubbles, feather storm).</summary>
+    public static event System.Action<PlayerHealth> ServerShieldBroken;
 
     [SerializeField] float maxHp = 150f;
     [SerializeField] float bleedTime = 15f;
@@ -143,6 +145,7 @@ public class PlayerHealth : NetworkBehaviour
             float absorbed = Mathf.Min(_shield.Value, damage);
             _shield.Value -= absorbed;
             damage -= absorbed;
+            if (_shield.Value <= 0f) ServerShieldBroken?.Invoke(this);
         }
         _hp.Value = Mathf.Max(_buffs && _buffs.Unkillable ? 1f : 0f, _hp.Value - damage);
         if (_hp.Value <= 0f) ServerDown();

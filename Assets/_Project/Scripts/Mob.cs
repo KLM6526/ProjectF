@@ -28,6 +28,7 @@ public class Mob : Damageable
 
     public MobTuning Tuning => tuning;
     public float Hp => _hp.Value;
+    public override float HpFraction => tuning.maxHp > 0f ? _hp.Value / tuning.maxHp : 1f;
 
     public override void OnStartServer()
     {
@@ -188,6 +189,7 @@ public class Mob : Damageable
     [ObserversRpc]
     void RpcMelee(Vector3 center, float radius, float warn, float damage)
     {
+        if (!isActiveAndEnabled) return; // died and went back to the pool before this arrived
         int gen = _gen;
         StartCoroutine(Telegraph.Run(center, radius, warn, damage, () => gen != _gen, _disks));
     }

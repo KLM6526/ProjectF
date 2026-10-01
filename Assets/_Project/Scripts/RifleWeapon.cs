@@ -33,17 +33,18 @@ public class RifleWeapon : NetworkBehaviour
         public float weakPointBonus;
     }
 
-    [SerializeField] FireProfile auto = new()
+    // Public so the roster setup can give other rifle users (owl) their own profiles.
+    public FireProfile auto = new()
     {
         name = "연사", damage = 11f, interval = 0.1f, automatic = true, burst = 1,
         magazine = 30, reloadTime = 1.8f, zoomFov = 40f, hipSpread = 2.2f, aimSpread = 0.5f, weakPointBonus = 1f,
     };
-    [SerializeField] FireProfile marksman = new()
+    public FireProfile marksman = new()
     {
         name = "지정사수", damage = 42f, interval = 0.28f, automatic = false, burst = 1,
         magazine = 10, reloadTime = 2f, zoomFov = 22f, hipSpread = 3f, aimSpread = 0.05f, weakPointBonus = 1.5f,
     };
-    [SerializeField] FireProfile burstFire = new()
+    public FireProfile burstFire = new()
     {
         name = "3점사", damage = 13f, interval = 0.34f, automatic = true, burst = 3, burstGap = 0.06f,
         magazine = 0, reloadTime = 0f, zoomFov = 0f, hipSpread = 1.2f, aimSpread = 1.2f, weakPointBonus = 1f,
@@ -57,6 +58,8 @@ public class RifleWeapon : NetworkBehaviour
     PlayerMotor _motor;
     PlayerAugments _augments;
     PlayerHealth _health;
+    CharacterKit _kit;
+    PlayerHealth _rayAlly; // teammate that stopped the last Raycast, if any
     InputAction _fire, _aim, _reload, _rankUp;
     CinemachineCamera _cam;
     float _nextShot, _reloadDone, _lastServerShot;
@@ -87,6 +90,7 @@ public class RifleWeapon : NetworkBehaviour
         _motor = GetComponent<PlayerMotor>();
         _augments = GetComponent<PlayerAugments>();
         _health = GetComponent<PlayerHealth>();
+        _kit = GetComponent<CharacterKit>();
     }
 
     public override void OnStartClient()
@@ -210,8 +214,11 @@ public class RifleWeapon : NetworkBehaviour
             box.Flash(0.04f, 0.03f);
             Fx.Play(FxEvent.HitLight, point);
         }
+        var ally = _kit && _kit.RifleHitsAllies ? _rayAlly : null;
+        if (ally) Fx.Play(FxEvent.LevelUp, point);
         // Every shot goes to the server so other players see the tracer; hits carry the target.
-        CmdShot(muzzle, point, box ? box.Owner.NetworkObject : null, box ? box.Index : -1, ProfileIndex);
+        CmdShot(muzzle, point, box ? box.Owner.NetworkObject : null, box ? box.Index : -1, ProfileIndex,
+            ally ? ally.NetworkObject : null, Aiming);
     }
 
     static Vector3 Spread(Vector3 dir, float degrees) =>
@@ -221,32 +228,41 @@ public class RifleWeapon : NetworkBehaviour
     /// <summary>Nearest hurtbox along the ray (skipping our own collider), and the end point for the tracer.</summary>
     public (Hurtbox box, Vector3 point) Raycast(Vector3 origin, Vector3 dir, float range)
     {
+        _rayAlly = null;
         var hits = Physics.RaycastAll(origin, dir, range);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (var h in hits)
         {
             if (h.collider.transform.IsChildOf(transform)) continue;
             if (h.collider.TryGetComponent<Hurtbox>(out var box) && box.Hittable) return (box, h.point);
-            if (!h.collider.isTrigger) return (null, h.point); // wall, floor, pillar
+            if (!h.collider.isTrigger)
+            {
+                _rayAlly = h.collider.GetComponent<PlayerHealth>(); // a teammate's body, or null for walls
+                return (null, h.point); // wall, floor, pillar, teammate
+            }
         }
         return (null, origin + dir * range);
     }
 
     [ServerRpc]
-    void CmdShot(Vector3 from, Vector3 to, NetworkObject targetObject, int boxIndex, byte profile)
+    void CmdShot(Vector3 from, Vector3 to, NetworkObject targetObject, int boxIndex, byte profile,
+        NetworkObject allyObject, bool aimed)
     {
         RpcTracer(from, to, profile);
-        if (targetObject == null || !targetObject.TryGetComponent<Damageable>(out var target)) return;
         if (profile != ProfileIndex) return; // route not unlocked
         var p = Get(profile);
         // Burst rounds come faster than the burst interval; allow the burst gap.
         float minGap = (p.burst > 1 ? p.burstGap : p.interval) * ServerRateSlack;
         if (Time.time - _lastServerShot < minGap) return;
+        _lastServerShot = Time.time;
+        if (_kit && Vector3.Distance(to, transform.position) <= maxRange + 5f)
+            _kit.ServerOnRifleShot(to, allyObject ? allyObject.GetComponent<PlayerHealth>() : null, profile, aimed);
+        if (targetObject == null || !targetObject.TryGetComponent<Damageable>(out var target)) return;
         if (!target.TryGetHurtbox(boxIndex, out var box) || box.IsBroken) return;
         if (Vector3.Distance(box.Collider.ClosestPoint(transform.position), transform.position) > maxRange + 5f) return;
 
-        _lastServerShot = Time.time;
-        float damage = p.damage * (_skills ? _skills.DamageScale(SkillSlot.Attack) : 1f) * ServerAirBonus;
+        float damage = p.damage * (_skills ? _skills.DamageScale(SkillSlot.Attack) : 1f) * ServerAirBonus *
+                       (_kit ? _kit.ServerRifleDamage(profile, aimed) : 1f);
         if (box.damageMultiplier > 1f) damage *= p.weakPointBonus;
         DamageRules.PlayerHit(gameObject, target, boxIndex, damage);
     }

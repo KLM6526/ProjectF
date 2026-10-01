@@ -34,11 +34,12 @@ public class PlayerCombat : NetworkBehaviour
     float _t;                 // time into current step, frozen during hitstop
     float _hitstopUntil;
     bool _queued, _hitDone, _pendingStart, _pendingCharged, _chargeCued;
-    float _pressStart = -1f;  // route B: when the attack button went down
+    float _pressStart = -1f;  // route B: when the attack button went down (-1 = not charging)
+    float _charge;            // route B: charge built so far (kit charge speed applies)
     float _lastServerHit;     // server only
 
     /// <summary>0..1 while charging (route B), else 0. For HUD/feedback.</summary>
-    public float ChargeProgress => _pressStart < 0f ? 0f : Mathf.Clamp01((Time.time - _pressStart) / _motor.Tuning.chargeTime);
+    public float ChargeProgress => _pressStart < 0f ? 0f : Mathf.Clamp01(_charge / _motor.Tuning.chargeTime);
 
     AttackStep[] Table(byte table) => table switch
     {
@@ -88,12 +89,13 @@ public class PlayerCombat : NetworkBehaviour
         if (!_rankUp.IsPressed() && ContextInput.Pressed(_attack) && !_motor.Crawling && !(_kit && _kit.BlocksBasicAttack))
         {
             if (_step >= 0) _queued = true;
-            else if (chargeRoute) { _pressStart = Time.time; _chargeCued = false; }
+            else if (chargeRoute) { _pressStart = Time.time; _charge = 0f; _chargeCued = false; }
             else _pendingStart = true;
         }
         if (_pressStart >= 0f)
         {
-            bool charged = Time.time - _pressStart >= _motor.Tuning.chargeTime;
+            _charge += Time.deltaTime * (_kit ? _kit.ChargeSpeed : 1f);
+            bool charged = _charge >= _motor.Tuning.chargeTime;
             if (charged && !_chargeCued)
             {
                 _chargeCued = true;
@@ -184,12 +186,13 @@ public class PlayerCombat : NetworkBehaviour
 
     void TryHit(AttackStep a, bool heavy)
     {
-        Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f);
+        float reach = _kit ? _kit.ReachMult : 1f;
+        Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f * reach);
         Fx.Play(heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight, center, transform.rotation);
         if (_kit) _kit.OwnerOnSwing(_table, _step, _step == Table(_table).Length - 1);
         Hurtbox best = null;
         float bestDist = float.MaxValue;
-        foreach (var col in Physics.OverlapSphere(center, a.radius))
+        foreach (var col in Physics.OverlapSphere(center, a.radius * reach))
         {
             if (!col.TryGetComponent<Hurtbox>(out var box) || !box.Hittable) continue;
             float d = (col.ClosestPoint(center) - center).sqrMagnitude;
@@ -218,7 +221,8 @@ public class PlayerCombat : NetworkBehaviour
 
         var a = combo[step];
         Vector3 closest = box.Collider.ClosestPoint(transform.position);
-        if (Vector3.Distance(closest, transform.position) > a.range + a.radius + RangeTolerance) return;
+        float reach = _kit ? _kit.ReachMult : 1f;
+        if (Vector3.Distance(closest, transform.position) > (a.range + a.radius) * reach + RangeTolerance) return;
 
         _lastServerHit = Time.time;
         float damage = a.damage;

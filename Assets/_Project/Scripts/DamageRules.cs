@@ -7,6 +7,9 @@ public static class DamageRules
     // Role passives (character design doc, section 2).
     public const float DealerWeakBonus = 1.15f, TankStaggerMult = 1.5f;
 
+    /// <summary>Server: team-wide weak point bonus while active (owl eye).</summary>
+    public static float WeakRevealBonus = 1f, WeakRevealUntil;
+
     /// <summary>
     /// Server: apply buffs, role passives and augments, deal the hit (with attribution for boss aggro),
     /// fill the boss stagger gauge, run on-hit effects. stagger = the skill's extra stagger for this hit.
@@ -18,6 +21,8 @@ public static class DamageRules
         if (skills) damage *= skills.ServerDamageBuff;
         var role = skills && skills.Kit ? skills.Kit.role : Role.Dealer;
         if (role == Role.Dealer && (box.damageMultiplier > 1f || box is BossPart { breakHp: > 0f })) damage *= DealerWeakBonus;
+        if (box.damageMultiplier > 1f && Time.time < WeakRevealUntil) damage *= WeakRevealBonus;
+        if (attacker.TryGetComponent<CharacterKit>(out var kit)) damage *= kit.ServerTargetMult(target, box);
         attacker.TryGetComponent<PlayerAugments>(out var augments);
         if (augments) damage = augments.ServerModifyDamage(damage, box);
         target.ApplyHit(boxIndex, damage, attacker.GetComponent<NetworkObject>());

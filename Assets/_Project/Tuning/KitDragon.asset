@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ca700889d635d4581f3ce27a685f97, type: 3}
+  m_Name: KitDragon
+  m_EditorClassIdentifier: ProjectF::KitDef
+  characterName: "\uC6A9"
+  role: 1
+  eSlotIsDash: 0
+  reviveSpeed: 1
+  skills:
+  - name: "\uBC1C\uD1B1"
+    description: "\uBC1C\uD1B1 2\uD0C0 \u2192 \uAF2C\uB9AC \uD729\uC4F8\uAE30. \uBC1B\uAC70\uB098
+      \uB9C9\uC740 \uD53C\uD574\uAC00 \uC5F4\uAE30(0~100)\uB85C \uC313\uC784"
+    routeA:
+      name: "\uD654\uC5FC \uBC1C\uD1B1"
+      description: "\uACF5\uACA9 \uC18D\uB3C4 \uC99D\uAC00, \uC801\uC911\uB9C8\uB2E4
+        \uCCB4\uB825 \uD761\uC218"
+    routeB:
+      name: "\uAF2C\uB9AC \uAC15\uD0C0"
+      description: "3\uD0C0 \uD53C\uD574\uC640 \uB9AC\uCE58 \uC99D\uAC00"
+    cooldown: 0
+    damage: 0
+    range: 3
+    duration: 0
+    amount: 4
+    icon: {fileID: 0}
+  - name: "\uD654\uC5FC \uC228\uACB0"
+    description: "\uC804\uBC29 \uBD80\uCC44\uAF34 \uBE0C\uB808\uC2A4 2\uCD08. \uC5F4\uAE30
+      50 \uC774\uC0C1\uC774\uBA74 \uC18C\uBAA8\uD558\uACE0 \uD53C\uD574 2\uBC30"
+    routeA:
+      name: "\uC9C0\uC625\uBD88"
+      description: "\uBE0C\uB808\uC2A4 \uC790\uB9AC\uC5D0 \uBD88 \uC7A5\uD310 4\uCD08"
+    routeB:
+      name: "\uC9D1\uC911 \uD654\uC5FC"
+      description: "\uC77C\uC9C1\uC120 \uC7A5\uAC70\uB9AC, \uBD80\uC704 \uD53C\uD574
+        \uC99D\uAC00"
+    cooldown: 9
+    damage: 10
+    range: 12
+    duration: 2
+    amount: 0
+    icon: {fileID: 0}
+  - name: "\uB0A0\uAC1C \uAC10\uC2F8\uAE30"
+    description: "2\uCD08 \uC804\uBC29\uC704 \uD53C\uD574 60% \uAC10\uC18C, \uB9C9\uC740
+      \uD53C\uD574\uB9CC\uD07C \uC5F4\uAE30"
+    routeA:
+      name: "\uC218\uD638 \uB0A0\uAC1C"
+      description: "\uB0A0\uAC1C\uB97C \uD3BC\uCCD0 \uC8FC\uBCC0 \uC544\uAD70\uB3C4
+        \uD53C\uD574 \uAC10\uC18C"
+    routeB:
+      name: "\uD3ED\uC5F4"
+      description: "\uC885\uB8CC \uC2DC \uB9C9\uC740 \uD53C\uD574\uC5D0 \uBE44\uB840\uD55C
+        \uC8FC\uBCC0 \uD3ED\uBC1C"
+    cooldown: 12
+    damage: 30
+    range: 0
+    duration: 2
+    amount: 0
+    icon: {fileID: 0}
+  - name: "\uC6A9\uC758 \uC704\uC555"
+    description: "10m \uB3C4\uBC1C 4\uCD08"
+    routeA:
+      name: "\uC704\uC555"
+      description: "\uB3C4\uBC1C \uC911 \uC8FC\uBCC0 \uC544\uAD70 \uBC1B\uB294 \uD53C\uD574
+        20% \uAC10\uC18C"
+    routeB:
+      name: "\uAE09\uAC15\uD558"
+      description: "\uC9C0\uC815 \uC9C0\uC810\uC73C\uB85C \uB3C4\uC57D\uD574 \uCC29\uC9C0\uD558\uBA70
+        \uB3C4\uBC1C + \uBC94\uC704 \uD53C\uD574"
+    cooldown: 12
+    damage: 60
+    range: 10
+    duration: 4
+    amount: 0
+    icon: {fileID: 0}
+  - name: "\uC6A9\uD654"
+    description: "8\uCD08 \uC6A9 \uD615\uD0DC: HP 30% \uD68C\uBCF5, \uAE30\uBCF8
+      \uACF5\uACA9\uC774 \uBE0C\uB808\uC2A4, \uBC1B\uB294 \uD53C\uD574 50% \uAC10\uC18C"
+    routeA:
+      name: "\uBD88\uBA78\uC758 \uBE44\uB298"
+      description: "\uC9C0\uC18D \uC911 HP\uAC00 1 \uC544\uB798\uB85C \uB0B4\uB824\uAC00\uC9C0
+        \uC54A\uC74C"
+    routeB:
+      name: "\uB300\uD654\uC5FC"
+      description: "\uBCC0\uC2E0 \uB300\uC2E0 \uB0A0\uC544\uC62C\uB77C \uB113\uC740
+        \uC9C0\uC5ED \uD654\uC5FC \uD3ED\uACA9, \uC5F4\uAE30 \uBE44\uB840 \uD53C\uD574"
+    cooldown: 70
+    damage: 15
+    range: 10
+    duration: 8
+    amount: 0
+    icon: {fileID: 0}

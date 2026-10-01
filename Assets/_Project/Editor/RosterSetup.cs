@@ -27,6 +27,8 @@ static class RosterSetup
         public bool melee;
         /// <summary>Defaults for the character's own PlayerTuning (combos, speed); null = shared tuning.</summary>
         public Action<PlayerTuning> tuning;
+        /// <summary>Rifle users (owl): fire profiles for a new prefab's RifleWeapon; null = no rifle.</summary>
+        public Action<RifleWeapon> rifle;
         public Func<SkillDef[]> skills;
     }
 
@@ -217,6 +219,271 @@ static class RosterSetup
                 S("달토끼의 비약", "조준 지점 거대 약병: 범위 아군 대량 치유 + 다운 아군 즉시 부활", "불사의 비약", "초과 치유가 보호막, 5초간 받는 피해 감소", "떡방아", "거대 절구로 3회 내려찍기: 피해 + 치유", 70f, 90f, 20f, 1f, 60f),
             },
         },
+        new()
+        {
+            key = "Turtle", name = "거북", role = Role.Tank, color = new Color(0.35f, 0.6f, 0.45f), kit = typeof(TurtleKit),
+            maxHp = 200f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.2f;
+                t.combo = new[]
+                {
+                    Step(35, 0.12f, 0.08f, 0.25f, 0.08f, 2.8f, 1.2f, 2f, 0.06f, 0.4f, 40f),
+                    Step(40, 0.12f, 0.08f, 0.25f, 0.08f, 2.8f, 1.2f, 2f, 0.06f, 0.4f, 40f),
+                    Step(60, 0.18f, 0.10f, 0.40f, 0.00f, 3.0f, 1.4f, 3f, 0.10f, 0.8f, 70f),
+                };
+                t.comboFlurry = t.combo;
+                t.routeBCharge = false;
+                t.comboB = t.combo;
+            },
+            skills = () => new[]
+            {
+                S("정권 찌르기", "물을 두른 정권 3타 (리치가 긺). 우클릭 웅크리기: 전방위 피해 80% 감소, 이동 불가, 스태미나 소모", "방진", "적중마다 자신에게 보호막 소량", "물살", "웅크리는 동안 물이 차오르고, 우클릭을 놓으면 주변 피해 + 기절 (차지 비례)", 0f, 70f, 3.5f, 0f, 5f),
+                S("물의 벽", "전방 6m 벽 6초: 적 투사체 차단, 통과한 적 둔화", "성채", "벽이 반원형으로 아군을 감쌈", "밀물", "벽이 앞으로 밀려가며 잡몹을 밀어내고 피해", 12f, 40f, 6f, 6f),
+                S("보호 거품", "조준한 아군(없으면 자신)에게 보호막", "연쇄 거품", "주변 아군 전원에게 약한 보호막", "반사 거품", "보호막이 깨질 때 주변 적 피해 + 넉백", 10f, 0f, 20f, 8f, 40f),
+                S("등껍질 울림", "10m 도발 5초, 자신 받는 피해 20% 감소", "단단한 등껍질", "도발 중 받은 피해의 30%를 보호막으로 전환", "등껍질 회전", "도발 끝에 등껍질 회전 돌진 (피해 + 넉백)", 12f, 50f, 10f, 5f, 0.8f),
+                S("심해의 결계", "반경 8m 돔 8초: 안의 아군 받는 피해 50% 감소 + 지속 회복", "불침 결계", "피해 감소 70%, 대신 거북 이동 불가", "대해일", "결계 대신 전방 거대 파도: 광역 넉백 + 피해 + 경직치", 70f, 90f, 8f, 8f, 12f),
+            },
+        },
+        new()
+        {
+            key = "Tiger", name = "호랑이", role = Role.Dealer, color = new Color(0.95f, 0.65f, 0.15f), kit = typeof(TigerKit),
+            melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.6f;
+                t.combo = new[]
+                {
+                    Step(45, 0.20f, 0.10f, 0.35f, 0.10f, 3.0f, 1.6f, 3f, 0.10f, 0.6f, 40f),
+                    Step(55, 0.22f, 0.10f, 0.38f, 0.10f, 3.0f, 1.6f, 3f, 0.10f, 0.7f, 50f),
+                    Step(90, 0.30f, 0.12f, 0.50f, 0.00f, 3.2f, 1.8f, 4f, 0.14f, 1.1f, 90f),
+                };
+                t.comboFlurry = t.combo;
+                t.routeBCharge = true;
+                t.chargeTime = 1.2f;
+                t.chargedPartBonus = 2f;
+                t.chargedStrike = Step(200, 0.10f, 0.12f, 0.50f, 0.00f, 3.4f, 2.0f, 5f, 0.18f, 1.5f, 250f);
+            },
+            skills = () => new[]
+            {
+                S("대도", "대도 3타 (느림, 타당 피해 큼). 적중마다 기합이 쌓여 차지와 공격이 빨라지고, 피격되면 줄어듦", "발도술", "잠시 쉬면 납도, 납도 상태의 첫 타가 순간 전진 + 치명타", "차지 참격", "길게 눌러 차지 참격, 부위 피해 2배", 0f, 80f, 4f),
+                S("범 도약", "조준 대상에게 도약해 내려 벰", "맹호", "착지 후 1회 추가 도약 가능", "일도양단", "도약 대신 전방 일직선 돌파 참격 (관통)", 9f, 70f, 10f),
+                S("호랑이 기백", "5초 차지 속도 2배", "투지", "지속 중 피격될수록 공격력 증가", "피의 칼날", "지속 중 적중마다 체력 흡수", 14f, 0f, 3f, 5f, 4f),
+                S("회전 베기", "360도 참격", "폭풍 베기", "회전 3회, 이동 가능", "충격 베기", "전방 넓은 부채꼴, 큰 경직치", 10f, 60f, 3.5f),
+                S("백호 강림", "8초간 모든 차지가 즉시, 공격 속도와 범위 증가", "백호난무", "지속 중 참격마다 검기 발사 (원거리)", "일섬", "3초 차지 후 전방을 가로지르는 일섬, 부위 초거대 피해 (차지 중 받는 피해 50% 감소)", 60f, 50f, 20f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Owl", name = "부엉이", role = Role.Healer, color = new Color(0.55f, 0.45f, 0.35f), kit = typeof(OwlKit),
+            rifle = r =>
+            {
+                r.auto = new RifleWeapon.FireProfile
+                {
+                    name = "치유 볼트", damage = 24f, interval = 0.35f, automatic = false, burst = 1,
+                    magazine = 8, reloadTime = 1.6f, zoomFov = 35f, hipSpread = 1.5f, aimSpread = 0.2f, weakPointBonus = 1f,
+                };
+                r.marksman = new RifleWeapon.FireProfile
+                {
+                    name = "정밀 사격", damage = 30f, interval = 0.35f, automatic = false, burst = 1,
+                    magazine = 8, reloadTime = 1.6f, zoomFov = 22f, hipSpread = 2f, aimSpread = 0.05f, weakPointBonus = 1.6f,
+                };
+                r.burstFire = new RifleWeapon.FireProfile
+                {
+                    name = "확산 볼트", damage = 10f, interval = 0.45f, automatic = true, burst = 1,
+                    magazine = 0, reloadTime = 0f, zoomFov = 0f, hipSpread = 1.5f, aimSpread = 1.5f, weakPointBonus = 1f,
+                };
+            },
+            skills = () => new[]
+            {
+                S("치유 볼트", "반자동 석궁, 탄창 8, 줌 가능. 아군을 맞히면 치유 (다운된 아군은 부활 진행), 적은 피해", "정밀 사격", "줌 명중 시 치유 2배, 약점 피해 증가", "확산 볼트", "줌 불가, 장전 없음, 착탄 지점 소범위 치유/피해", 0f, 12f, 3f, 0f, 18f),
+                S("수면 다트", "잡몹 3초 수면 (피해 받으면 깸), 보스는 공격 간격 증가", "전염 수면", "주변 잡몹에게 번짐", "각성 다트", "아군에게 쏘면 공격·이동 속도 버프", 12f, 0f, 40f, 3f, 1.4f),
+                S("깃털 보호막", "조준한 아군(없으면 자신)에게 보호막", "깃털 폭풍", "보호막이 깨질 때 주변 적 넉백", "지혜의 눈", "보호막 대상 치명타 확률 증가", 10f, 0f, 30f, 6f, 40f),
+                S("올빼미 눈", "5초간 적 약점 표시 + 팀 약점 피해 증가", "예지", "대신 5초간 보스 공격 예고 시간 +0.3초", "표적 지정", "조준 대상 1체 받는 피해 +20%", 16f, 0f, 60f, 5f, 0.25f),
+                S("만월", "날아올라 6초간 공중 조준, 모든 사격이 범위 치유/피해", "달빛 비", "넓은 범위 지속 치유", "심판의 볼트", "단일 볼트: 아군이면 완전 회복 + 2초 무적, 적이면 거대 피해", 70f, 30f, 60f, 6f, 25f),
+            },
+        },
+        new()
+        {
+            key = "Turtle", name = "거북", role = Role.Tank, color = new Color(0.35f, 0.6f, 0.45f), kit = typeof(TurtleKit),
+            maxHp = 200f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.2f;
+                t.combo = new[]
+                {
+                    Step(35, 0.12f, 0.08f, 0.25f, 0.08f, 2.8f, 1.2f, 2f, 0.06f, 0.4f, 40f),
+                    Step(40, 0.12f, 0.08f, 0.25f, 0.08f, 2.8f, 1.2f, 2f, 0.06f, 0.4f, 40f),
+                    Step(60, 0.18f, 0.10f, 0.40f, 0.00f, 3.0f, 1.4f, 3f, 0.10f, 0.8f, 70f),
+                };
+                t.comboFlurry = t.combo;
+                t.routeBCharge = false;
+                t.comboB = t.combo;
+            },
+            skills = () => new[]
+            {
+                S("정권 찌르기", "물을 두른 정권 3타 (리치가 긺). 우클릭 웅크리기: 전방위 피해 80% 감소, 이동 불가, 스태미나 소모", "방진", "적중마다 자신에게 보호막 소량", "물살", "웅크리는 동안 물이 차오르고, 우클릭을 놓으면 주변 피해 + 기절 (차지 비례)", 0f, 70f, 3.5f, 0f, 5f),
+                S("물의 벽", "전방 6m 벽 6초: 적 투사체 차단, 통과한 적 둔화", "성채", "벽이 반원형으로 아군을 감쌈", "밀물", "벽이 앞으로 밀려가며 잡몹을 밀어내고 피해", 12f, 40f, 6f, 6f),
+                S("보호 거품", "조준한 아군(없으면 자신)에게 보호막", "연쇄 거품", "주변 아군 전원에게 약한 보호막", "반사 거품", "보호막이 깨질 때 주변 적 피해 + 넉백", 10f, 0f, 20f, 8f, 40f),
+                S("등껍질 울림", "10m 도발 5초, 자신 받는 피해 20% 감소", "단단한 등껍질", "도발 중 받은 피해의 30%를 보호막으로 전환", "등껍질 회전", "도발 끝에 등껍질 회전 돌진 (피해 + 넉백)", 12f, 50f, 10f, 5f, 0.8f),
+                S("심해의 결계", "반경 8m 돔 8초: 안의 아군 받는 피해 50% 감소 + 지속 회복", "불침 결계", "피해 감소 70%, 대신 거북 이동 불가", "대해일", "결계 대신 전방 거대 파도: 광역 넉백 + 피해 + 경직치", 70f, 90f, 8f, 8f, 12f),
+            },
+        },
+        new()
+        {
+            key = "Tiger", name = "호랑이", role = Role.Dealer, color = new Color(0.95f, 0.65f, 0.15f), kit = typeof(TigerKit),
+            melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.6f;
+                t.combo = new[]
+                {
+                    Step(45, 0.20f, 0.10f, 0.35f, 0.10f, 3.0f, 1.6f, 3f, 0.10f, 0.6f, 40f),
+                    Step(55, 0.22f, 0.10f, 0.38f, 0.10f, 3.0f, 1.6f, 3f, 0.10f, 0.7f, 50f),
+                    Step(90, 0.30f, 0.12f, 0.50f, 0.00f, 3.2f, 1.8f, 4f, 0.14f, 1.1f, 90f),
+                };
+                t.comboFlurry = t.combo;
+                t.routeBCharge = true;
+                t.chargeTime = 1.2f;
+                t.chargedPartBonus = 2f;
+                t.chargedStrike = Step(200, 0.10f, 0.12f, 0.50f, 0.00f, 3.4f, 2.0f, 5f, 0.18f, 1.5f, 250f);
+            },
+            skills = () => new[]
+            {
+                S("대도", "대도 3타 (느림, 타당 피해 큼). 적중마다 기합이 쌓여 차지와 공격이 빨라지고, 피격되면 줄어듦", "발도술", "잠시 쉬면 납도, 납도 상태의 첫 타가 순간 전진 + 치명타", "차지 참격", "길게 눌러 차지 참격, 부위 피해 2배", 0f, 80f, 4f),
+                S("범 도약", "조준 대상에게 도약해 내려 벰", "맹호", "착지 후 1회 추가 도약 가능", "일도양단", "도약 대신 전방 일직선 돌파 참격 (관통)", 9f, 70f, 10f),
+                S("호랑이 기백", "5초 차지 속도 2배", "투지", "지속 중 피격될수록 공격력 증가", "피의 칼날", "지속 중 적중마다 체력 흡수", 14f, 0f, 3f, 5f, 4f),
+                S("회전 베기", "360도 참격", "폭풍 베기", "회전 3회, 이동 가능", "충격 베기", "전방 넓은 부채꼴, 큰 경직치", 10f, 60f, 3.5f),
+                S("백호 강림", "8초간 모든 차지가 즉시, 공격 속도와 범위 증가", "백호난무", "지속 중 참격마다 검기 발사 (원거리)", "일섬", "3초 차지 후 전방을 가로지르는 일섬, 부위 초거대 피해 (차지 중 받는 피해 50% 감소)", 60f, 50f, 20f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Owl", name = "부엉이", role = Role.Healer, color = new Color(0.55f, 0.45f, 0.35f), kit = typeof(OwlKit),
+            rifle = r =>
+            {
+                r.auto = new RifleWeapon.FireProfile
+                {
+                    name = "치유 볼트", damage = 24f, interval = 0.35f, automatic = false, burst = 1,
+                    magazine = 8, reloadTime = 1.6f, zoomFov = 35f, hipSpread = 1.5f, aimSpread = 0.2f, weakPointBonus = 1f,
+                };
+                r.marksman = new RifleWeapon.FireProfile
+                {
+                    name = "정밀 사격", damage = 30f, interval = 0.35f, automatic = false, burst = 1,
+                    magazine = 8, reloadTime = 1.6f, zoomFov = 22f, hipSpread = 2f, aimSpread = 0.05f, weakPointBonus = 1.6f,
+                };
+                r.burstFire = new RifleWeapon.FireProfile
+                {
+                    name = "확산 볼트", damage = 10f, interval = 0.45f, automatic = true, burst = 1,
+                    magazine = 0, reloadTime = 0f, zoomFov = 0f, hipSpread = 1.5f, aimSpread = 1.5f, weakPointBonus = 1f,
+                };
+            },
+            skills = () => new[]
+            {
+                S("치유 볼트", "반자동 석궁, 탄창 8, 줌 가능. 아군을 맞히면 치유 (다운된 아군은 부활 진행), 적은 피해", "정밀 사격", "줌 명중 시 치유 2배, 약점 피해 증가", "확산 볼트", "줌 불가, 장전 없음, 착탄 지점 소범위 치유/피해", 0f, 12f, 3f, 0f, 18f),
+                S("수면 다트", "잡몹 3초 수면 (피해 받으면 깸), 보스는 공격 간격 증가", "전염 수면", "주변 잡몹에게 번짐", "각성 다트", "아군에게 쏘면 공격·이동 속도 버프", 12f, 0f, 40f, 3f, 1.4f),
+                S("깃털 보호막", "조준한 아군(없으면 자신)에게 보호막", "깃털 폭풍", "보호막이 깨질 때 주변 적 넉백", "지혜의 눈", "보호막 대상 치명타 확률 증가", 10f, 0f, 30f, 6f, 40f),
+                S("올빼미 눈", "5초간 적 약점 표시 + 팀 약점 피해 증가", "예지", "대신 5초간 보스 공격 예고 시간 +0.3초", "표적 지정", "조준 대상 1체 받는 피해 +20%", 16f, 0f, 60f, 5f, 0.25f),
+                S("만월", "날아올라 6초간 공중 조준, 모든 사격이 범위 치유/피해", "달빛 비", "넓은 범위 지속 치유", "심판의 볼트", "단일 볼트: 아군이면 완전 회복 + 2초 무적, 적이면 거대 피해", 70f, 30f, 60f, 6f, 25f),
+            },
+        },
+        new()
+        {
+            key = "Dragon", name = "용", role = Role.Tank, color = new Color(0.75f, 0.2f, 0.15f), kit = typeof(DragonKit),
+            maxHp = 200f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.6f;
+                t.combo = new[]
+                {
+                    Step(40, 0.14f, 0.08f, 0.28f, 0.08f, 2.6f, 1.3f, 2f, 0.07f, 0.5f, 40f),
+                    Step(45, 0.14f, 0.08f, 0.28f, 0.08f, 2.6f, 1.3f, 2f, 0.07f, 0.5f, 40f),
+                    Step(70, 0.22f, 0.12f, 0.45f, 0.00f, 3.2f, 2.2f, 2f, 0.10f, 0.9f, 80f),
+                };
+                t.comboFlurry = t.combo;
+                t.routeBCharge = false;
+                t.comboB = new[]
+                {
+                    Step(40, 0.14f, 0.08f, 0.28f, 0.08f, 2.6f, 1.3f, 2f, 0.07f, 0.5f, 40f),
+                    Step(45, 0.14f, 0.08f, 0.28f, 0.08f, 2.6f, 1.3f, 2f, 0.07f, 0.5f, 40f),
+                    Step(110, 0.26f, 0.12f, 0.50f, 0.00f, 4.0f, 2.6f, 2f, 0.12f, 1.1f, 110f),
+                };
+            },
+            skills = () => new[]
+            {
+                S("발톱", "발톱 2타 → 꼬리 휩쓸기. 받거나 막은 피해가 열기(0~100)로 쌓임", "화염 발톱", "공격 속도 증가, 적중마다 체력 흡수", "꼬리 강타", "3타 피해와 리치 증가", 0f, 0f, 3f, 0f, 4f),
+                S("화염 숨결", "전방 부채꼴 브레스 2초. 열기 50 이상이면 소모하고 피해 2배", "지옥불", "브레스 자리에 불 장판 4초", "집중 화염", "일직선 장거리, 부위 피해 증가", 9f, 10f, 12f, 2f),
+                S("날개 감싸기", "2초 전방위 피해 60% 감소, 막은 피해만큼 열기", "수호 날개", "날개를 펼쳐 주변 아군도 피해 감소", "폭열", "종료 시 막은 피해에 비례한 주변 폭발", 12f, 30f, 0f, 2f),
+                S("용의 위압", "10m 도발 4초", "위압", "도발 중 주변 아군 받는 피해 20% 감소", "급강하", "지정 지점으로 도약해 착지하며 도발 + 범위 피해", 12f, 60f, 10f, 4f),
+                S("용화", "8초 용 형태: HP 30% 회복, 기본 공격이 브레스, 받는 피해 50% 감소", "불멸의 비늘", "지속 중 HP가 1 아래로 내려가지 않음", "대화염", "변신 대신 날아올라 넓은 지역 화염 폭격, 열기 비례 피해", 70f, 15f, 10f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Shark", name = "상어", role = Role.Dealer, color = new Color(0.4f, 0.5f, 0.65f), kit = typeof(SharkKit),
+            melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 6.2f;
+                t.combo = new[]
+                {
+                    Step(35, 0.12f, 0.08f, 0.25f, 0.08f, 3.4f, 1.0f, 2f, 0.06f, 0.4f, 30f),
+                    Step(35, 0.12f, 0.08f, 0.25f, 0.08f, 3.4f, 1.0f, 2f, 0.06f, 0.4f, 30f),
+                    Step(55, 0.16f, 0.10f, 0.35f, 0.00f, 3.6f, 1.1f, 3f, 0.08f, 0.6f, 50f),
+                };
+                t.comboFlurry = new[]
+                {
+                    Step(24, 0.08f, 0.06f, 0.18f, 0.06f, 3.4f, 1.0f, 1.5f, 0.04f, 0.3f, 20f),
+                    Step(24, 0.08f, 0.06f, 0.18f, 0.06f, 3.4f, 1.0f, 1.5f, 0.04f, 0.3f, 20f),
+                    Step(24, 0.08f, 0.06f, 0.18f, 0.06f, 3.4f, 1.0f, 1.5f, 0.04f, 0.3f, 20f),
+                    Step(24, 0.08f, 0.06f, 0.18f, 0.06f, 3.4f, 1.0f, 1.5f, 0.04f, 0.3f, 20f),
+                    Step(40, 0.12f, 0.08f, 0.30f, 0.00f, 3.6f, 1.1f, 2f, 0.06f, 0.5f, 40f),
+                };
+                t.routeBCharge = false;
+                t.comboB = t.combo;
+            },
+            skills = () => new[]
+            {
+                S("작살 찌르기", "긴 리치의 작살 3타. HP 50% 이하 적에게 피해 +20% (피 냄새)", "연속 찌르기", "빠른 5타", "투척", "작살 투척(관통)으로 변경, 다시 누르면 당겨서 회수하며 경로 피해", 0f, 45f, 14f),
+                S("작살 갈고리", "잡몹은 끌어오고, 보스에 맞으면 자신이 끌려감", "추격", "적중 시 쿨다운 50% 감소", "그물 작살", "관통하며 여러 잡몹을 한데 끌어옴", 8f, 30f, 14f),
+                S("지중 잠행", "3초간 땅속 헤엄 (피격 불가, 빠른 이동), 솟구치며 피해", "급습", "솟구치기 범위·피해 증가, 잡몹 띄우기", "회유", "지속 5초, 잠행 중 HP·스태미나 회복", 14f, 60f, 3f, 3f, 8f),
+                S("물어뜯기", "대상에게 출혈, 피 냄새 대상은 2배", "피의 광란", "출혈 대상 처치 시 쿨다운 초기화", "깊은 상처", "보스 출혈 피해 증가", 10f, 30f, 3f, 4f),
+                S("심해의 포식자", "반경 10m 바닥이 8초간 바다로 변함, 그 안에서 잠행 쿨다운 없음", "소용돌이", "중앙 소용돌이가 잡몹을 빨아들임", "메갈로돈", "거대 상어가 한 번 솟구쳐 삼킴 (보스 거대 피해, 잡몹 처치)", 60f, 80f, 16f, 8f),
+            },
+        },
+        new()
+        {
+            key = "Panda", name = "판다", role = Role.Healer, color = new Color(0.92f, 0.92f, 0.92f), kit = typeof(PandaKit),
+            maxHp = 170f, melee = true,
+            tuning = t =>
+            {
+                t.moveSpeed = 5.6f;
+                t.combo = new[]
+                {
+                    Step(30, 0.12f, 0.08f, 0.25f, 0.08f, 2.4f, 1.3f, 2f, 0.06f, 0.4f, 40f),
+                    Step(30, 0.12f, 0.08f, 0.25f, 0.08f, 2.4f, 1.3f, 2f, 0.06f, 0.4f, 40f),
+                    Step(45, 0.16f, 0.10f, 0.35f, 0.00f, 2.6f, 1.5f, 3f, 0.08f, 0.7f, 60f),
+                };
+                t.comboFlurry = new[]
+                {
+                    Step(20, 0.08f, 0.06f, 0.16f, 0.06f, 2.4f, 1.2f, 1.5f, 0.04f, 0.3f, 25f),
+                    Step(20, 0.08f, 0.06f, 0.16f, 0.06f, 2.4f, 1.2f, 1.5f, 0.04f, 0.3f, 25f),
+                    Step(20, 0.08f, 0.06f, 0.16f, 0.06f, 2.4f, 1.2f, 1.5f, 0.04f, 0.3f, 25f),
+                    Step(20, 0.08f, 0.06f, 0.16f, 0.06f, 2.4f, 1.2f, 1.5f, 0.04f, 0.3f, 25f),
+                    Step(35, 0.12f, 0.08f, 0.30f, 0.00f, 2.6f, 1.4f, 2f, 0.06f, 0.6f, 50f),
+                };
+                t.routeBCharge = false;
+                t.comboB = t.combo;
+            },
+            skills = () => new[]
+            {
+                S("장타", "장타 3타. 적중마다 주변 5m 아군 치유 + 기 충전, 기가 가득 차면 다음 스킬 치유 2배", "연환장", "빠른 5타 (치유 빈도 증가)", "발경", "3타째 장풍 발사, 아군을 통과하면 치유", 0f, 30f, 10f, 0f, 3f),
+                S("기공 파동", "주변 6m 파동: 적 넉백 + 아군 치유", "정화 파동", "치유량 증가 + 아군 스태미나 회복", "진각", "적 기절 + 보스 경직치", 10f, 30f, 6f, 0f, 25f),
+                S("구르기", "앞으로 굴러 돌진, 부딪힌 적 피해, 아군과 부딪히면 둘 다 보호막", "데굴데굴", "2회 충전", "바위 구르기", "크기·넉백 증가", 12f, 35f, 8f, 0f, 25f),
+                S("대나무 심기", "치유 포탑 30초: 반경 6m 아군 체력 지속 회복 (동시에 1개)", "활력", "지속 회복량 증가", "생기", "치유받은 아군 5초간 공격 속도 증가", 30f, 0f, 8f, 30f, 6f),
+                S("천지 기공", "6초 기 폭주: 모든 공격이 광역 치유 파동, 받는 피해 30% 감소", "만물 회생", "범위 안 다운 아군 부활 + 치유량 증가", "백보신권", "거대 장풍 1발: 보스 경직 대량 + 경로상 아군 완전 회복", 70f, 150f, 25f, 6f, 15f),
+            },
+        },
     };
 
     /// <summary>Builds or updates every roster character; returns prefabs by roster key.</summary>
@@ -258,9 +525,11 @@ static class RosterSetup
         else tuning = Tuning<PlayerTuning>("PlayerTuning");
 
         string path = $"{PrefabDir}/Player_{spec.key}.prefab";
-        if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) Build(spec, path);
+        bool built = !AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (built) Build(spec, path);
 
         var root = PrefabUtility.LoadPrefabContents(path);
+        if (built && spec.rifle != null) spec.rifle(root.GetComponent<RifleWeapon>());
         root.GetComponent<Renderer>().sharedMaterial = Mat($"{spec.key}Body", spec.color);
         Assign(root.GetComponent<PlayerMotor>(), "tuning", tuning);
         Assign(root.GetComponent<PlayerSkills>(), "kit", kit);
@@ -297,6 +566,7 @@ static class RosterSetup
         go.AddComponent<PlayerSkills>();
         go.AddComponent<PlayerBuffs>();
         if (spec.melee) go.AddComponent<PlayerCombat>();
+        if (spec.rifle != null) go.AddComponent<RifleWeapon>();
         go.AddComponent(spec.kit);
         go.AddComponent<PlayerAugments>();
         go.AddComponent<LockOn>();
