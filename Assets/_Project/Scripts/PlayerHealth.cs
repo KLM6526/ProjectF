@@ -22,6 +22,8 @@ public class PlayerHealth : NetworkBehaviour
     public static readonly List<PlayerHealth> All = new();
     /// <summary>Server: a shield on this player was broken by damage (reflect bubbles, feather storm).</summary>
     public static event System.Action<PlayerHealth> ServerShieldBroken;
+    /// <summary>Server: HP damage this player just took, after buffs and shields (lion's oath).</summary>
+    public static event System.Action<PlayerHealth, float> ServerDamaged;
 
     [SerializeField] float maxHp = 150f;
     [SerializeField] float bleedTime = 15f;
@@ -134,7 +136,11 @@ public class PlayerHealth : NetworkBehaviour
     // ---------- server ----------
 
     [ServerRpc]
-    void CmdTakeDamage(float damage)
+    void CmdTakeDamage(float damage) => ServerTakeDamage(damage);
+
+    /// <summary>Server: take a hit (owner-judged hits arrive here; skills can share damage directly).</summary>
+    [Server]
+    public void ServerTakeDamage(float damage)
     {
         if (!IsAlive) return;
         // Co-op: trust the client, only clamp obvious garbage.
@@ -149,6 +155,7 @@ public class PlayerHealth : NetworkBehaviour
         }
         _hp.Value = Mathf.Max(_buffs && _buffs.Unkillable ? 1f : 0f, _hp.Value - damage);
         if (_hp.Value <= 0f) ServerDown();
+        if (damage > 0f) ServerDamaged?.Invoke(this, damage);
     }
 
     [ServerRpc]

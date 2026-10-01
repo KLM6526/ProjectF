@@ -62,6 +62,13 @@ public abstract class CharacterKit : NetworkBehaviour
         if (IsOwner && UsesAim) ContextInput.Unregister("Aim");
     }
 
+    // Server skill loops (zones, banners, bleeds) end with the session instead of ticking on a dead server.
+    public override void OnStopServer()
+    {
+        base.OnStopServer();
+        StopAllCoroutines();
+    }
+
     protected void Shake(float force)
     {
         if (_impulse) _impulse.GenerateImpulse(force);
@@ -361,7 +368,25 @@ public abstract class CharacterKit : NetworkBehaviour
         if (boss && boss.IsAwake && boss.DistanceTo(center) <= radius) boss.ServerTaunt(NetworkObject, seconds);
     }
 
+    /// <summary>Server: team weak point bonus for a while; weak points flash for everyone (owl eye, bat echo).</summary>
+    [Server]
+    protected void ServerRevealWeakPoints(float bonus, float duration)
+    {
+        DamageRules.WeakRevealBonus = bonus;
+        DamageRules.WeakRevealUntil = Time.time + duration;
+        RpcRevealWeakPoints(duration);
+    }
+
     // ---------- cosmetics (server → everyone) ----------
+
+    [ObserversRpc]
+    void RpcRevealWeakPoints(float duration)
+    {
+        var boss = Guardian;
+        if (!boss) return;
+        for (int i = 0; boss.TryGetHurtbox(i, out var box); i++)
+            if (box.damageMultiplier > 1f && !box.IsBroken) box.Flash(duration, 0f);
+    }
 
     [ObserversRpc]
     protected void RpcZone(Vector3 center, float radius, float duration, Color color, bool followCaster) =>

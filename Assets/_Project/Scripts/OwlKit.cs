@@ -179,21 +179,10 @@ public class OwlKit : CharacterKit
             if (Guardian) Guardian.ServerExtendWarnings(ForesightExtra * Skills.RouteBoost(SkillSlot.C), d.duration);
             return;
         }
-        DamageRules.WeakRevealBonus = 1f + d.amount;
-        DamageRules.WeakRevealUntil = Time.time + d.duration;
-        RpcRevealWeakPoints(d.duration);
+        ServerRevealWeakPoints(1f + d.amount, d.duration);
         if (route != 2) return;
         Damageable target = targetObject ? targetObject.GetComponent<Damageable>() : Guardian;
         if (target) target.MarkVulnerable(1f + MarkBonus * Skills.RouteBoost(SkillSlot.C), d.duration);
-    }
-
-    [ObserversRpc]
-    void RpcRevealWeakPoints(float duration)
-    {
-        var boss = Guardian;
-        if (!boss) return;
-        for (int i = 0; boss.TryGetHurtbox(i, out var box); i++)
-            if (box.damageMultiplier > 1f && !box.IsBroken) box.Flash(duration, 0f);
     }
 
     // ---------- Ult: full moon (airborne splash shots). A: moonlight rain. B: one judgement bolt. ----------
