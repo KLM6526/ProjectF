@@ -36,6 +36,8 @@ public class SkillDef
 public class KitDef : ScriptableObject
 {
     public string characterName;
+    public Sprite portrait;
+    public Texture2D turnaround;
     public Role role;
     [Tooltip("The E slot is a dash upgrade tree instead of a skill: Space uses it, Ctrl + Space ranks it (bear).")]
     public bool eSlotIsDash;

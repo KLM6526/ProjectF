@@ -52,10 +52,11 @@ public class PlayerHealth : NetworkBehaviour
     Vector3 _spawnPoint;                             // owner
 
     public float Hp => _hp.Value;
-    public float MaxHp => maxHp * MaxHpMult;
+    public float MaxHp => maxHp * MaxHpMult * (GuardianMatch.Instance ? GuardianMatch.Instance.heroHealthMultiplier : 1f);
     public float Shield => _shield.Value;
     public LifeState State => _state.Value;
     public bool IsAlive => _state.Value == LifeState.Alive;
+    public bool LastDeathWasNeutral { get; private set; }
     public float ReviveProgress => _reviveProgress.Value;
     public float BleedLeft => _bleedLeft.Value;
     /// <summary>Server: a downed solo player who still has a self-revive can get up on their own.</summary>
@@ -109,7 +110,7 @@ public class PlayerHealth : NetworkBehaviour
 
     /// <summary>Called on the owner's client when a boss or mob attack resolves over this player.</summary>
     /// <param name="from">Where the attack came from, when known (guard stances block by direction).</param>
-    public void ReceiveHit(float damage, Vector3? from = null)
+    public void ReceiveHit(float damage, Vector3? from = null, bool neutralSource = false)
     {
         if (!IsAlive) return;
         if (_motor.IsInvulnerable)
@@ -124,7 +125,7 @@ public class PlayerHealth : NetworkBehaviour
         if (damage <= 0f) return;
         if (_impulse) _impulse.GenerateImpulse(_motor.Tuning.hurtShake);
         Fx.Play(FxEvent.Hurt, transform.position);
-        CmdTakeDamage(damage);
+        CmdTakeDamage(damage, neutralSource);
     }
 
     void Update()
@@ -136,11 +137,11 @@ public class PlayerHealth : NetworkBehaviour
     // ---------- server ----------
 
     [ServerRpc]
-    void CmdTakeDamage(float damage) => ServerTakeDamage(damage);
+    void CmdTakeDamage(float damage, bool neutralSource) => ServerTakeDamage(damage, neutralSource);
 
     /// <summary>Server: take a hit (owner-judged hits arrive here; skills can share damage directly).</summary>
     [Server]
-    public void ServerTakeDamage(float damage)
+    public void ServerTakeDamage(float damage, bool neutralSource = false)
     {
         if (!IsAlive) return;
         // Co-op: trust the client, only clamp obvious garbage.
@@ -154,7 +155,11 @@ public class PlayerHealth : NetworkBehaviour
             if (_shield.Value <= 0f) ServerShieldBroken?.Invoke(this);
         }
         _hp.Value = Mathf.Max(_buffs && _buffs.Unkillable ? 1f : 0f, _hp.Value - damage);
-        if (_hp.Value <= 0f) ServerDown();
+        if (_hp.Value <= 0f)
+        {
+            LastDeathWasNeutral = neutralSource;
+            ServerDown();
+        }
         if (damage > 0f) ServerDamaged?.Invoke(this, damage);
     }
 
@@ -189,7 +194,7 @@ public class PlayerHealth : NetworkBehaviour
     [Server]
     void ServerDown()
     {
-        _state.Value = LifeState.Downed;
+        _state.Value = GuardianMatch.Instance && GuardianMatch.Instance.Active ? LifeState.Dead : LifeState.Downed;
         _hp.Value = 0f;
         _shield.Value = 0f;
         _reviveProgress.Value = 0f;
@@ -200,6 +205,7 @@ public class PlayerHealth : NetworkBehaviour
     [Server]
     public void ServerRevive(float hpFraction)
     {
+        LastDeathWasNeutral = false;
         _state.Value = LifeState.Alive;
         _hp.Value = MaxHp * hpFraction;
         _reviveProgress.Value = 0f;

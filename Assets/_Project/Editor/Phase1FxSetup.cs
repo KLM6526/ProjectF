@@ -158,6 +158,7 @@ static class Phase1FxSetup
             W(FxEvent.Explosion, "sfx_wpn_gl_explosion", 0.7f, impact),
             W(FxEvent.StormHit, "sfx_wpn_ar_gunshot", 0.3f, hitHeavy),
         };
+        CombatSoundForge.Bind(lib);
         lib.bgm = Load<AudioClip>($"{Art}/Audio/BGM_Boss_Loop_01.wav");
         lib.telegraph = telegraph;
         lib.tracer = streak;

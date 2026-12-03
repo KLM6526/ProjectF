@@ -21,3 +21,14 @@
 *.ogg filter=lfs diff=lfs merge=lfs -text
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
+
+# Baked art and authoring buffers
+Assets/_Project/Art/Characters/ArenaFigures/Models/*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Art/Characters/ArenaFigures/Palettes/Tide.asset filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Art/Characters/ArenaFigures/Palettes/Ember.asset filter=lfs diff=lfs merge=lfs -text
+*.bin filter=lfs diff=lfs merge=lfs -text
+*.pfuv filter=lfs diff=lfs merge=lfs -text
+*.npz filter=lfs diff=lfs merge=lfs -text
+*.pptx filter=lfs diff=lfs merge=lfs -text
+# Unity navigation data is binary despite the .asset extension
+Assets/_Project/Scenes/*Navigation.asset binary

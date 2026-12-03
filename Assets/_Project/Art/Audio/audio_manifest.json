@@ -1,0 +1,248 @@
+{
+  "SFX_Swing_Light_01.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice.ogg"
+    ],
+    "treatment": "Trim, speed variation; quick gauntlet swish",
+    "seconds": 0.24,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Swing_Heavy_01.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice.ogg",
+      "RPG Audio/Audio/cloth1.ogg"
+    ],
+    "treatment": "Lower pitch and cloth layer; finisher swing",
+    "seconds": 0.4,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Light_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_medium_000.ogg",
+      "Impact Sounds/Audio/impactMining_000.ogg"
+    ],
+    "treatment": "Punch plus short stone attack; zero playback pre-roll",
+    "seconds": 0.32,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Heavy_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_heavy_000.ogg",
+      "Impact Sounds/Audio/impactMining_000.ogg"
+    ],
+    "treatment": "Heavy punch and stone layers plus synthesized low impact",
+    "seconds": 0.52,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Swing_Light_02.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice2.ogg"
+    ],
+    "treatment": "Trim, speed variation; quick gauntlet swish",
+    "seconds": 0.24,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Swing_Heavy_02.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice2.ogg",
+      "RPG Audio/Audio/cloth2.ogg"
+    ],
+    "treatment": "Lower pitch and cloth layer; finisher swing",
+    "seconds": 0.4,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Light_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_medium_001.ogg",
+      "Impact Sounds/Audio/impactMining_001.ogg"
+    ],
+    "treatment": "Punch plus short stone attack; zero playback pre-roll",
+    "seconds": 0.32,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Heavy_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_heavy_001.ogg",
+      "Impact Sounds/Audio/impactMining_001.ogg"
+    ],
+    "treatment": "Heavy punch and stone layers plus synthesized low impact",
+    "seconds": 0.52,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Swing_Light_03.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice.ogg"
+    ],
+    "treatment": "Trim, speed variation; quick gauntlet swish",
+    "seconds": 0.24,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Swing_Heavy_03.wav": {
+    "sources": [
+      "RPG Audio/Audio/knifeSlice.ogg",
+      "RPG Audio/Audio/cloth3.ogg"
+    ],
+    "treatment": "Lower pitch and cloth layer; finisher swing",
+    "seconds": 0.4,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Light_03.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_medium_002.ogg",
+      "Impact Sounds/Audio/impactMining_002.ogg"
+    ],
+    "treatment": "Punch plus short stone attack; zero playback pre-roll",
+    "seconds": 0.32,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Hit_Heavy_03.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactPunch_heavy_002.ogg",
+      "Impact Sounds/Audio/impactMining_002.ogg"
+    ],
+    "treatment": "Heavy punch and stone layers plus synthesized low impact",
+    "seconds": 0.52,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Dash_01.wav": {
+    "sources": [
+      "RPG Audio/Audio/cloth3.ogg",
+      "RPG Audio/Audio/knifeSlice.ogg"
+    ],
+    "treatment": "Fast layered air/cloth swish; 0.2-second dash cue",
+    "seconds": 0.26,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Dash_02.wav": {
+    "sources": [
+      "RPG Audio/Audio/cloth4.ogg",
+      "RPG Audio/Audio/knifeSlice2.ogg"
+    ],
+    "treatment": "Fast layered air/cloth swish; 0.2-second dash cue",
+    "seconds": 0.26,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_PerfectDodge_01.wav": {
+    "sources": [],
+    "treatment": "Synthesized rising bright chime; distinct success cue",
+    "seconds": 0.48,
+    "license": "Original project DSP; no third-party samples",
+    "commercial_use": true
+  },
+  "SFX_Boss_Telegraph_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactBell_heavy_001.ogg"
+    ],
+    "treatment": "Bell plus synthesized rising warning; replay once at telegraph start",
+    "seconds": 0.72,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Boss_Slam_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMetal_heavy_001.ogg",
+      "Impact Sounds/Audio/impactMining_002.ogg"
+    ],
+    "treatment": "Low stone/metal impact with sub drop and settling debris",
+    "seconds": 1.15,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Boss_Stomp_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMining_002.ogg",
+      "Impact Sounds/Audio/impactMetal_heavy_001.ogg"
+    ],
+    "treatment": "Shorter, higher stone impact than Slam",
+    "seconds": 0.78,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_PartBreak_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMining_000.ogg",
+      "Impact Sounds/Audio/impactMining_001.ogg",
+      "Impact Sounds/Audio/impactMining_002.ogg",
+      "Impact Sounds/Audio/impactMining_003.ogg",
+      "Impact Sounds/Audio/impactMining_004.ogg"
+    ],
+    "treatment": "Staggered stone fragments plus synthesized low crack",
+    "seconds": 1.12,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Player_Hurt_01.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactSoft_heavy_000.ogg"
+    ],
+    "treatment": "Non-vocal hit confirmation: soft body impact plus falling tone; no character voice",
+    "seconds": 0.38,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Boss_Slam_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMetal_heavy_002.ogg",
+      "Impact Sounds/Audio/impactMining_003.ogg"
+    ],
+    "treatment": "Low stone/metal impact with sub drop and settling debris",
+    "seconds": 1.15,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Boss_Stomp_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMining_003.ogg",
+      "Impact Sounds/Audio/impactMetal_heavy_002.ogg"
+    ],
+    "treatment": "Shorter, higher stone impact than Slam",
+    "seconds": 0.78,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_PartBreak_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactMining_000.ogg",
+      "Impact Sounds/Audio/impactMining_001.ogg",
+      "Impact Sounds/Audio/impactMining_002.ogg",
+      "Impact Sounds/Audio/impactMining_003.ogg",
+      "Impact Sounds/Audio/impactMining_004.ogg"
+    ],
+    "treatment": "Staggered stone fragments plus synthesized low crack",
+    "seconds": 1.12,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "SFX_Player_Hurt_02.wav": {
+    "sources": [
+      "Impact Sounds/Audio/impactSoft_heavy_001.ogg"
+    ],
+    "treatment": "Non-vocal hit confirmation: soft body impact plus falling tone; no character voice",
+    "seconds": 0.38,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  },
+  "BGM_Boss_Loop_01.wav": {
+    "sources": [
+      "Emma_MA/determined_pursuit_loop.wav"
+    ],
+    "treatment": "Original 108-second stereo loop, Fourier 44.1-to-48 kHz resample; 2 ms seam correction; peak -4.44 dBFS",
+    "seconds": 108.0,
+    "license": "CC0 source; project DSP edits",
+    "commercial_use": true
+  }
+}

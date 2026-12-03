@@ -21,6 +21,8 @@ public class Phase1SmokeTests
     Mouse _mouse;
     InputSettings.BackgroundBehavior _bg;
     InputSettings.EditorInputBehaviorInPlayMode _editorInput;
+    string _bindings, _savedBindings;
+    bool _hadSavedBindings;
 
     [UnitySetUp]
     public IEnumerator SetUp()
@@ -32,16 +34,22 @@ public class Phase1SmokeTests
         InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         ProgressSave.Sandbox = true; // never touch the developer's own save
         MenuUI.SkipCharacterRestore = true;
+        _hadSavedBindings = PlayerPrefs.HasKey("ProjectF.Bindings");
+        _savedBindings = PlayerPrefs.GetString("ProjectF.Bindings", "");
         _kb = InputSystem.AddDevice<Keyboard>();
         _mouse = InputSystem.AddDevice<Mouse>();
         yield return SceneManager.LoadSceneAsync("Arena");
 
         var nm = InstanceFinder.NetworkManager;
+        nm.TransportManager.Transport.SetPort(17831);
         yield return null; // headless runs may auto-start the server on their own
         if (!nm.IsServerStarted) nm.ServerManager.StartConnection();
         yield return WaitUntil(() => nm.IsServerStarted, "server start");
         nm.ClientManager.StartConnection();
         yield return WaitUntil(() => PlayerHealth.Local != null && Object.FindAnyObjectByType<Boss>() != null, "player and boss spawn");
+        _bindings = InputSystem.actions.SaveBindingOverridesAsJson();
+        InputSystem.actions.RemoveAllBindingOverrides();
+        ContextInput.Invalidate();
     }
 
     [UnityTearDown]
@@ -57,6 +65,10 @@ public class Phase1SmokeTests
         InputSystem.RemoveDevice(_mouse);
         InputSystem.settings.backgroundBehavior = _bg;
         InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+        InputSystem.actions.LoadBindingOverridesFromJson(_bindings);
+        ContextInput.Invalidate();
+        if (_hadSavedBindings) PlayerPrefs.SetString("ProjectF.Bindings", _savedBindings);
+        else PlayerPrefs.DeleteKey("ProjectF.Bindings");
         yield return null;
     }
 
@@ -198,6 +210,132 @@ public class Phase1SmokeTests
         int ammo = rifle.Ammo;
         yield return Press(_mouse, new MouseState().WithButton(MouseButton.Left), new MouseState());
         Assert.Less(rifle.Ammo, ammo, "firing spends ammo");
+    }
+
+    IEnumerator PrepareWeaponRange(string hero)
+    {
+        var run = RunManager.Instance;
+        run.CmdSelectCharacter((byte)Roster.IndexOf(hero));
+        yield return WaitUntil(() => PlayerHealth.Local && PlayerHealth.Local.GetComponent<RifleWeapon>(), hero + " spawn");
+        run.ServerDebugBossRush(1);
+        var boss = Object.FindAnyObjectByType<Boss>();
+        yield return WaitUntil(() => boss.IsAwake && !ContextInput.Suspended, "live boss range", 12f);
+        boss.StopAllCoroutines();
+        var motor = PlayerHealth.Local.GetComponent<PlayerMotor>();
+        motor.GrantIFrames(30f);
+        var brain = motor.Cam.GetComponents<Behaviour>().Single(c => c.GetType().Name == "CinemachineBrain");
+        brain.enabled = false;
+        bool owl = hero == "Owl";
+        var box = boss.GetComponentsInChildren<BossPart>().Single(p => p.name == (owl ? "Core" : "Body"));
+        // The north pillar at z=12 lies directly in front of the arena boss.
+        // Approach its core from the open northeast aisle for the unobstructed control shot.
+        Vector3 outward = owl ? Quaternion.AngleAxis(40f, Vector3.up) * boss.transform.forward : -boss.transform.forward;
+        Vector3 stand = owl ? box.Collider.bounds.center + outward * 5f : boss.transform.position + outward * 8f;
+        stand.y = 1f;
+        motor.Teleport(stand);
+        motor.transform.rotation = Quaternion.LookRotation(-outward);
+        motor.Cam.position = stand + Vector3.up * 3 + outward * 2;
+        motor.Cam.LookAt(box.Collider.bounds.center);
+        Physics.SyncTransforms();
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator HawkRifleHitsReloadsAndFiresOneThreeRoundBurst()
+    {
+        yield return PrepareWeaponRange("Hawk");
+        var rifle = PlayerHealth.Local.GetComponent<RifleWeapon>();
+        var skills = rifle.GetComponent<PlayerSkills>();
+        var boss = Object.FindAnyObjectByType<Boss>();
+        skills.ServerDebugMaxOut(1);
+        yield return WaitUntil(() => rifle.ProfileIndex == 1 && rifle.Ammo == 10, "marksman magazine equipped");
+        InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+        yield return WaitUntil(() => rifle.Aiming, "hold right click to aim");
+        yield return new WaitForSeconds(.2f);
+        float hp = boss.Hp;
+        var aimAndShoot = new MouseState().WithButton(MouseButton.Right).WithButton(MouseButton.Left);
+        yield return Press(_mouse, aimAndShoot, new MouseState());
+        yield return WaitUntil(() => boss.Hp < hp && rifle.LastHit == RifleWeapon.Contact.Enemy, "host confirms a body hit");
+        Assert.AreEqual(9, rifle.Ammo);
+        yield return Press(_kb, new KeyboardState(Key.R), new KeyboardState());
+        Assert.IsTrue(rifle.Reloading);
+        Assert.AreEqual(9, rifle.Ammo, "rounds are unavailable until reload ends");
+        float lastShot = rifle.LastShotTime;
+        yield return Press(_mouse, aimAndShoot, new MouseState());
+        Assert.AreEqual(lastShot, rifle.LastShotTime, "cannot fire during reload");
+        yield return WaitUntil(() => rifle.ReloadProgress > .35f, "reload animation advances");
+        Assert.AreEqual(9, rifle.Ammo);
+        yield return WaitUntil(() => !rifle.Reloading, "reload completion");
+        Assert.AreEqual(10, rifle.Ammo);
+
+        skills.ServerDebugMaxOut(2);
+        yield return WaitUntil(() => rifle.ProfileIndex == 2 && rifle.Ammo == 0, "burst profile equipped");
+        Assert.IsFalse(rifle.UsesMagazine);
+        InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+        yield return null;
+        Assert.IsFalse(rifle.Aiming, "burst has no zoom");
+        hp = boss.Hp;
+        float burstDamage = rifle.Profile.burst * rifle.Profile.damage * skills.DamageScale(SkillSlot.Attack);
+        InputSystem.QueueStateEvent(_mouse, aimAndShoot);
+        yield return WaitUntil(() => rifle.LastShotTime > lastShot, "first round on trigger press");
+        InputSystem.QueueStateEvent(_mouse, new MouseState());
+        yield return WaitUntil(() => boss.Hp <= hp - burstDamage + .01f, "three server-accepted rounds from one click");
+        yield return new WaitForSeconds(rifle.Profile.interval + .12f);
+        Assert.AreEqual(hp - burstDamage, boss.Hp, .01f, "exactly three body hits");
+        yield return Press(_kb, new KeyboardState(Key.R), new KeyboardState());
+        Assert.IsFalse(rifle.Reloading, "the unlimited profile ignores reload");
+    }
+
+    [UnityTest]
+    public IEnumerator OwlCrossbowHitsWeakPointAndStopsAtMuzzleCover()
+    {
+        yield return PrepareWeaponRange("Owl");
+        var rifle = PlayerHealth.Local.GetComponent<RifleWeapon>();
+        var skills = rifle.GetComponent<PlayerSkills>();
+        var motor = rifle.GetComponent<PlayerMotor>();
+        var boss = Object.FindAnyObjectByType<Boss>();
+        var core = boss.GetComponentsInChildren<BossPart>().Single(p => p.name == "Core");
+        Assert.IsTrue(rifle.IsCrossbow);
+        Assert.AreEqual(8, rifle.Ammo);
+        InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+        yield return WaitUntil(() => rifle.Aiming, "crossbow aim");
+        yield return new WaitForSeconds(.25f);
+        Assert.IsTrue(skills.Figure.TryGetWeaponMuzzle(out var muzzle), "owl has a model-bound bolt socket");
+        Assert.That(Vector3.Distance(muzzle, rifle.MuzzlePosition), Is.LessThan(.001f));
+        Physics.SyncTransforms();
+        var sight = rifle.Raycast(motor.Cam.position, motor.Cam.forward, 50);
+        var flight = rifle.ResolveShot(motor.Cam.forward, 50);
+        Assert.AreSame(core, sight.box, $"unobstructed camera ray must reach the core, collision at {sight.point}");
+        Assert.AreSame(core, flight.box, $"unobstructed muzzle ray must reach the core, collision at {flight.point}");
+        var aimAndShoot = new MouseState().WithButton(MouseButton.Right).WithButton(MouseButton.Left);
+        var aiming = new MouseState().WithButton(MouseButton.Right);
+        float hp = boss.Hp;
+        yield return Press(_mouse, aimAndShoot, aiming);
+        yield return WaitUntil(() => boss.Hp < hp && rifle.LastHit == RifleWeapon.Contact.WeakPoint, "bolt weak-point damage and owner hit confirmation");
+        Assert.AreEqual(7, rifle.Ammo);
+        float hitTime = rifle.LastHitTime;
+        yield return new WaitForSeconds(rifle.Profile.interval + .25f);
+        var wall = new GameObject("test parapet");
+        try
+        {
+            var cover = wall.AddComponent<BoxCollider>();
+            muzzle = rifle.MuzzlePosition;
+            Vector3 path = (core.Collider.bounds.center - muzzle).normalized;
+            wall.transform.SetPositionAndRotation(muzzle + path * 1.3f, Quaternion.LookRotation(path));
+            cover.size = new Vector3(1.8f, 1.05f, .22f);
+            Physics.SyncTransforms();
+            Assert.AreSame(core, rifle.Raycast(motor.Cam.position, motor.Cam.forward, 50).box, "camera sees the core above cover");
+            var blocked = rifle.ResolveShot(motor.Cam.forward, 50);
+            Assert.IsNull(blocked.box);
+            Assert.That(Vector3.Distance(blocked.point, cover.ClosestPoint(blocked.point)), Is.LessThan(.015f), "bolt terminates on cover");
+            hp = boss.Hp;
+            yield return Press(_mouse, aimAndShoot, aiming);
+            yield return new WaitForSeconds(.3f);
+            Assert.AreEqual(6, rifle.Ammo);
+            Assert.AreEqual(hp, boss.Hp, .001f);
+            Assert.AreEqual(hitTime, rifle.LastHitTime, "blocked bolt has no confirmed hit");
+        }
+        finally { Object.Destroy(wall); }
     }
 
     [UnityTest]

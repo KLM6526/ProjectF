@@ -75,7 +75,7 @@ public class WolfKit : CharacterKit
         transform.rotation = Quaternion.LookRotation(dir);
         float distance = Skills.Route(SkillSlot.Q) == 2 ? d.range * 0.6f : d.range;
         Motor.Lunge(dir, distance, d.duration, invulnerable: true);
-        Fx.Play(FxEvent.Dash, transform.position + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
+        Fx.Play(FxEvent.Dash, transform.position + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir), sound: FxEvent.WolfDash);
 
         int hits = 0;
         for (int i = 0; i < 3; i++)

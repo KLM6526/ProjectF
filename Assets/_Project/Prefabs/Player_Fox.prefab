@@ -112,6 +112,7 @@ GameObject:
   - component: {fileID: 78625716288008961}
   - component: {fileID: 2555664414888495359}
   - component: {fileID: 1551651387409579452}
+  - component: {fileID: 3634327797502763205}
   m_Layer: 0
   m_Name: Player_Fox
   m_TagString: Untagged
@@ -490,3 +491,16 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   maxDistance: 40
   cameraTurnSpeed: 360
+--- !u!114 &3634327797502763205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9068198138821416547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46386590fa6a4479a2b39d17b1c1b5db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::ArenaFighterVisual
+  library: {fileID: 11400000, guid: 52ee8ff0ee054dc4f83ddec157ebaaf8, type: 2}

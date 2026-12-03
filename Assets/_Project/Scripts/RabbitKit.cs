@@ -100,7 +100,7 @@ public class RabbitKit : CasterKit
     void CmdSplash(Vector3 at, SkillSlot slot, byte variant)
     {
         if ((at - transform.position).sqrMagnitude > 35f * 35f) return;
-        at.y = 0f;
+        at = GroundSurface(at);
         if (slot == SkillSlot.Ult)
         {
             if (Skills.Rank(SkillSlot.Ult) > 0) StartCoroutine(Elixir(at));
@@ -111,6 +111,7 @@ public class RabbitKit : CasterKit
         float damage = d.damage * Skills.DamageScale(SkillSlot.Attack) * variant switch { 1 => RemedyDamage, 2 => BombDamage * boost, _ => 1f };
         float heal = variant switch { 1 => d.amount * RemedyHeal * boost, 2 => 0f, _ => d.amount };
         ServerArea(at, SplashRadius, damage);
+        HealBotsNear(at, SplashRadius, heal);
         if (heal > 0f)
             foreach (var p in AlliesNear(at, SplashRadius)) ServerHealAlly(p, heal);
         RpcBurst(at, SplashRadius, heal > 0f ? FxEvent.LevelUp : FxEvent.Explosion);
@@ -158,7 +159,7 @@ public class RabbitKit : CasterKit
         {
             float a = (i / (float)HerbCount + Random.value * 0.2f) * Mathf.PI * 2f;
             Vector3 pos = transform.position + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Random.Range(2f, 3.5f);
-            pos.y = 0f;
+            pos = GroundSurface(pos);
             int id = _nextHerb++;
             _herbs.Add((id, pos, Time.time + d.duration));
             RpcHerb(id, pos, true);
@@ -250,6 +251,7 @@ public class RabbitKit : CasterKit
         float boost = Skills.RouteBoost(SkillSlot.Ult);
         RpcZone(at, ElixirRadius, 1.5f, new Color(1f, 0.9f, 0.5f, 0.4f), false);
         foreach (var p in DownedNear(at, ElixirRadius)) p.ServerAddReviveProgress(1f, 0.5f);
+        HealBotsNear(at, ElixirRadius, d.amount);
         foreach (var p in AlliesNear(at, ElixirRadius))
         {
             float missing = p.MaxHp - p.Hp;
@@ -268,6 +270,7 @@ public class RabbitKit : CasterKit
         {
             yield return new WaitForSeconds(0.6f);
             ServerArea(at, ElixirRadius, d.damage * boost * Skills.DamageScale(SkillSlot.Ult));
+            HealBotsNear(at, ElixirRadius, d.amount * 0.3f);
             foreach (var p in AlliesNear(at, ElixirRadius)) ServerHealAlly(p, d.amount * 0.3f);
             RpcBurst(at, ElixirRadius, FxEvent.Slam);
         }

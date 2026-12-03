@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitShark
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uC0C1\uC5B4"
+  portrait: {fileID: 21300000, guid: 23b86dbf517deae40a89f2b9ba4fe374, type: 3}
+  turnaround: {fileID: 2800000, guid: 0fc348c7cb2fd1e43a10fad66c4b5783, type: 3}
   role: 0
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -33,7 +35,7 @@ MonoBehaviour:
     range: 14
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e970528e8b4b5a1ebfa176c444a70c33, type: 3}
   - name: "\uC791\uC0B4 \uAC08\uACE0\uB9AC"
     description: "\uC7A1\uBAB9\uC740 \uB04C\uC5B4\uC624\uACE0, \uBCF4\uC2A4\uC5D0
       \uB9DE\uC73C\uBA74 \uC790\uC2E0\uC774 \uB04C\uB824\uAC10"
@@ -49,7 +51,7 @@ MonoBehaviour:
     range: 14
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6d119ed7afe3568dad914a3cd1375a3e, type: 3}
   - name: "\uC9C0\uC911 \uC7A0\uD589"
     description: "3\uCD08\uAC04 \uB545\uC18D \uD5E4\uC5C4 (\uD53C\uACA9 \uBD88\uAC00,
       \uBE60\uB978 \uC774\uB3D9), \uC19F\uAD6C\uCE58\uBA70 \uD53C\uD574"
@@ -66,7 +68,7 @@ MonoBehaviour:
     range: 3
     duration: 3
     amount: 8
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 05f684e9b1c951aa8a13aa1ef0b777f2, type: 3}
   - name: "\uBB3C\uC5B4\uB72F\uAE30"
     description: "\uB300\uC0C1\uC5D0\uAC8C \uCD9C\uD608, \uD53C \uB0C4\uC0C8 \uB300\uC0C1\uC740
       2\uBC30"
@@ -82,7 +84,7 @@ MonoBehaviour:
     range: 3
     duration: 4
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 536ef58779115023a0302c76ea67b215, type: 3}
   - name: "\uC2EC\uD574\uC758 \uD3EC\uC2DD\uC790"
     description: "\uBC18\uACBD 10m \uBC14\uB2E5\uC774 8\uCD08\uAC04 \uBC14\uB2E4\uB85C
       \uBCC0\uD568, \uADF8 \uC548\uC5D0\uC11C \uC7A0\uD589 \uCFE8\uB2E4\uC6B4 \uC5C6\uC74C"
@@ -99,4 +101,4 @@ MonoBehaviour:
     range: 16
     duration: 8
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2ccb4efee5e553ef9d62a6f67614921b, type: 3}

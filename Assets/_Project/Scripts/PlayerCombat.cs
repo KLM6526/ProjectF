@@ -159,6 +159,13 @@ public class PlayerCombat : NetworkBehaviour
         _queued = false;
         _hitDone = false;
         _motor.Locked = true;
+        if (_skills && _skills.Figure)
+        {
+            var attack = Table(table)[step];
+            float speed = (_kit ? _kit.AttackSpeed : 1f) * (_augments ? _augments.AttackSpeedMult : 1f)
+                * (_buffs ? _buffs.AttackSpeedMult : 1f);
+            _skills.Figure.Swing(step, (attack.windup + attack.active + attack.recovery) / Mathf.Max(.1f, speed));
+        }
         // Face the lock-on target, else move input, else where the camera looks (usually the boss).
         Vector3 dir = _lockOn && _lockOn.Target
             ? Vector3.ProjectOnPlane(_lockOn.Target.transform.position - transform.position, Vector3.up)
@@ -188,7 +195,9 @@ public class PlayerCombat : NetworkBehaviour
     {
         float reach = _kit ? _kit.ReachMult : 1f;
         Vector3 center = transform.position + Vector3.up + transform.forward * (a.range * 0.5f * reach);
-        Fx.Play(heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight, center, transform.rotation);
+        var swing = heavy ? FxEvent.SwingHeavy : FxEvent.SwingLight;
+        Fx.Play(swing, center, transform.rotation, sound: _kit is WolfKit ? FxEvent.WolfClaw :
+            _kit is FoxKit ? FxEvent.FoxBlade : swing);
         if (_kit) _kit.OwnerOnSwing(_table, _step, _step == Table(_table).Length - 1);
         Hurtbox best = null;
         float bestDist = float.MaxValue;

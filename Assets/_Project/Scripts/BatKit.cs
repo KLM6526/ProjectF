@@ -220,7 +220,12 @@ public class BatKit : CasterKit
             int struck = 0;
             ServerArea(center, d.range, damage, _ => struck++);
             var team = PlayerHealth.All.Where(p => p.IsAlive).ToList();
-            float share = team.Count > 0 ? damage * struck / team.Count : 0f;
+            var match = GuardianMatch.Instance;
+            int heroes = match && match.Active ? match.Actors.Count(a => a.team == 0 && a.IsHero && a.Alive) : 0;
+            float share = team.Count + heroes > 0 ? damage * struck / (team.Count + heroes) : 0f;
+            if (heroes > 0)
+                foreach (var a in match.Actors)
+                    if (a.team == 0 && a.IsHero && a.Alive) a.Heal(share);
             foreach (var p in team)
             {
                 float overflow = share - (p.MaxHp - p.Hp);

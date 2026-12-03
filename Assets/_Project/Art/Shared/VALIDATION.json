@@ -1,0 +1,468 @@
+{
+  "status": "PASS technical checks; visual limitations remain",
+  "png_count": 24,
+  "wav_count": 25,
+  "ttf_count": 1,
+  "limitations": [
+    "Telegraph outer silhouette remains an art draft.",
+    "Stone textures require Mirror wrap; ordinary Repeat seams remain.",
+    "Unity gameplay, particle timing and in-game audio are not verified."
+  ],
+  "assets": [
+    {
+      "path": "Characters/Wolf/CON_Wolf_Concept_01.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "alpha": [
+        160,
+        255
+      ],
+      "sha256": "16f1e9b5348ac9d72e79a0002826a1f66a510fc5ce73e6cd66b83f718c15b4cb"
+    },
+    {
+      "path": "Characters/Wolf/CON_Wolf_Turnaround.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "alpha": [
+        201,
+        255
+      ],
+      "sha256": "ec0947f180a0647e8b411715411e2b8ad4293277a3e7b9f645695848990605bd"
+    },
+    {
+      "path": "Characters/Guardian/CON_Guardian_Concept_01.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "alpha": [
+        160,
+        255
+      ],
+      "sha256": "a4b8d951c136ec9df7a52a6a415c30b86d3c95e53f3902723448c28e73fc5163"
+    },
+    {
+      "path": "Characters/Guardian/CON_Guardian_PartBreak_01.png",
+      "size": [
+        2048,
+        1024
+      ],
+      "alpha": [
+        201,
+        255
+      ],
+      "sha256": "4af73a957da3ecc2c01d90495c48b6b4da02985a6bdbaf2966b4accaf9d513f4"
+    },
+    {
+      "path": "Maps/Arena/CON_Arena_01.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "alpha": [
+        201,
+        255
+      ],
+      "sha256": "5d9d1fdcce5e9bf1f2537481a8c5fa2682658d9501d84230061a5377d8ef4ba0"
+    },
+    {
+      "path": "Maps/Arena/TEX_ArenaFloor_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        220,
+        255
+      ],
+      "raw_repeat_edge_delta": [
+        5.4873046875,
+        5.2119140625,
+        4.267578125
+      ],
+      "sha256": "990a512bd1f6503956e15dda8c1dd5322805e55cb6cfcce63ce3dfc086d4dd12"
+    },
+    {
+      "path": "Maps/Arena/TEX_ArenaPillar_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        220,
+        255
+      ],
+      "raw_repeat_edge_delta": [
+        20.875,
+        21.2587890625,
+        19.25
+      ],
+      "sha256": "f29d334c1099b16d0b50a38e648f5849b3476a7810216ecc165ff0d704f7d68e"
+    },
+    {
+      "path": "Maps/Arena/TEX_ArenaWall_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        220,
+        255
+      ],
+      "raw_repeat_edge_delta": [
+        3.1044921875,
+        3.369140625,
+        2.7158203125
+      ],
+      "sha256": "8d212ab46fa5c8f98188f70559f435bef8f8fb870328e056fd00a222afdf8770"
+    },
+    {
+      "path": "Maps/Arena/DEC_Moss_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "sha256": "a4e16330dd2391d9867341f4636d71d169eb90edddaea56fb893d957477ab6b3"
+    },
+    {
+      "path": "Maps/Arena/DEC_Crack_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "730f0fa6ab976f12a906d0f5c697f49ebf9ba91ef0c7167e1bfdaed99f463c1f"
+    },
+    {
+      "path": "Effects/VFX_HitSpark_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "last_frame_transparent": true,
+      "sha256": "bdfa10d3882b12cfd7a260d946033cd8539e63d441036f9adc9afbce160ea225"
+    },
+    {
+      "path": "Effects/VFX_SlashArc_01.png",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "9d5f626adb571ddee6a4e5271a468ccef53aed9cb30dfdf8fb6924e6c5e8739a"
+    },
+    {
+      "path": "Effects/VFX_Telegraph_Circle_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "2fe3f89d034dfaa6b7d13915e1b47515250397824b8292dd10f71ab949f1cdc0"
+    },
+    {
+      "path": "Effects/VFX_ImpactRing_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "a324e857deec095d6e47d8569ced7646e6a193d717cf463d1e223ca09e6c1dd2"
+    },
+    {
+      "path": "Effects/VFX_DashStreak_01.png",
+      "size": [
+        256,
+        64
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "af110878841821124b225e36ef4908bb132e959fe982f2ff644e43415355f2ed"
+    },
+    {
+      "path": "Effects/VFX_PerfectDodge_01.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "85963a1840f7744cd8b09cca81f96ae437a5428f0af2712f1c804bad9c4cc4c8"
+    },
+    {
+      "path": "Effects/VFX_Debris_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "last_frame_transparent": true,
+      "sha256": "43ac7e2c9365c0726ad42e25bbfd60d2ab437b17808756b631509df993cc4e9b"
+    },
+    {
+      "path": "UI/UI_BarFrame_Player.png",
+      "size": [
+        512,
+        64
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "34e301a10ea85679e66806a28768203a65391745aac11e97712ed7c76f62e9c1"
+    },
+    {
+      "path": "UI/UI_BarFrame_Boss.png",
+      "size": [
+        1024,
+        64
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "f20c5a67def860187a6207ba6659ad3d02a9ce29a344c555b0a8003c99bf6896"
+    },
+    {
+      "path": "UI/UI_Icon_Part_Arm.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "65936ccec13a96ddf8733e4891fbca2b16a3f2ea2d9abd85717974d0e8ab2be4"
+    },
+    {
+      "path": "UI/UI_Icon_Part_Arm_Broken.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "f2b69df1b45cf9829fdd81643bf9c2bafd39265a063cb2c80ac6b8a0dc80aab9"
+    },
+    {
+      "path": "UI/UI_Icon_Part_Core.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "241f48f94a4e7038a3164eb26b971dfdf9c25f92dce969d14356316d02869cb9"
+    },
+    {
+      "path": "UI/UI_Icon_Part_Core_Broken.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "04dae41b9f4c1aa1bf679b8d06155e1722867df97827b08461b82ab7e7ce370d"
+    },
+    {
+      "path": "UI/UI_LockOn_01.png",
+      "size": [
+        128,
+        128
+      ],
+      "alpha": [
+        0,
+        255
+      ],
+      "sha256": "ef5fada4f37c9da1b15041e04fd1d0e100ba9f86852a9d9c3ad24cda5b16a9aa"
+    },
+    {
+      "path": "Audio/BGM_Boss_Loop_01.wav",
+      "seconds": 108.0,
+      "channels": 2,
+      "sha256": "8a61ffada7cce3484635d68b379d74674cbf69c42b98feeafd31bd4d58053096"
+    },
+    {
+      "path": "Audio/SFX_Boss_Slam_01.wav",
+      "seconds": 1.15,
+      "channels": 1,
+      "sha256": "3bd5dd6e9ea9cef28972ba28a1297d18c8109023f854d078cce32226ca70b36c"
+    },
+    {
+      "path": "Audio/SFX_Boss_Slam_02.wav",
+      "seconds": 1.15,
+      "channels": 1,
+      "sha256": "ad1dbb31ce4262912aa46a8dce0f5760efc40d55688cfa4aee4a952306ec438b"
+    },
+    {
+      "path": "Audio/SFX_Boss_Stomp_01.wav",
+      "seconds": 0.78,
+      "channels": 1,
+      "sha256": "166ccf16294835a64514511d89c45e0a98b673be94d912f78360ef784525c1df"
+    },
+    {
+      "path": "Audio/SFX_Boss_Stomp_02.wav",
+      "seconds": 0.78,
+      "channels": 1,
+      "sha256": "40d3638c1fbc628fc75730475e22cb2a743c713730a2ea878b296a2d42a367a1"
+    },
+    {
+      "path": "Audio/SFX_Boss_Telegraph_01.wav",
+      "seconds": 0.72,
+      "channels": 1,
+      "sha256": "e56554f50eeb0c4aa42731eb04bd8bf1153ef088b48288be889583414455e38e"
+    },
+    {
+      "path": "Audio/SFX_Dash_01.wav",
+      "seconds": 0.26,
+      "channels": 1,
+      "sha256": "d8cdcc837b33e7a7c3c9641d4c15615215fc34edb4b34462cdd1d4fa876faa82"
+    },
+    {
+      "path": "Audio/SFX_Dash_02.wav",
+      "seconds": 0.26,
+      "channels": 1,
+      "sha256": "1b8217276f4da98f194b6e8d109ad29770f9892b12e35a368360d0cb8b478f16"
+    },
+    {
+      "path": "Audio/SFX_Hit_Heavy_01.wav",
+      "seconds": 0.52,
+      "channels": 1,
+      "sha256": "fca83d295481b30242459fd34575d1f3bd201b9eeccf7eda226bb5a184bbc2ed"
+    },
+    {
+      "path": "Audio/SFX_Hit_Heavy_02.wav",
+      "seconds": 0.52,
+      "channels": 1,
+      "sha256": "8dd363a18fa35b40b6c156b758e4484a5fd701d2d6442d6caf63eb2291439f8c"
+    },
+    {
+      "path": "Audio/SFX_Hit_Heavy_03.wav",
+      "seconds": 0.52,
+      "channels": 1,
+      "sha256": "4b748fcfba03918168b65f4811207da836b3f5c2845f61a9e1e977072dabb456"
+    },
+    {
+      "path": "Audio/SFX_Hit_Light_01.wav",
+      "seconds": 0.32,
+      "channels": 1,
+      "sha256": "48b14be6d92c5771605726a30fcfa272951272c15eb4731ff07dc9f5522bddd5"
+    },
+    {
+      "path": "Audio/SFX_Hit_Light_02.wav",
+      "seconds": 0.32,
+      "channels": 1,
+      "sha256": "b8f74a4c3e3264a6838e44312a20b8d8323e475013a113763c7590483983fffb"
+    },
+    {
+      "path": "Audio/SFX_Hit_Light_03.wav",
+      "seconds": 0.32,
+      "channels": 1,
+      "sha256": "cd847f8ea796b44ceb93cc196c131823273781605544a385efffd8103734e638"
+    },
+    {
+      "path": "Audio/SFX_PartBreak_01.wav",
+      "seconds": 1.12,
+      "channels": 1,
+      "sha256": "d9bff8272db1ffab86759c4e171602ffcd6b1f733098322b7801f43066b468d3"
+    },
+    {
+      "path": "Audio/SFX_PartBreak_02.wav",
+      "seconds": 1.12,
+      "channels": 1,
+      "sha256": "ea5607f007b68226963281231c3f449b06d125a35aa19647e8f7adf5895eb6b0"
+    },
+    {
+      "path": "Audio/SFX_PerfectDodge_01.wav",
+      "seconds": 0.48,
+      "channels": 1,
+      "sha256": "e079f2df0b118a2eee8d624a1283d5a2660aa37fc82a1acb9c5e0088fc836d00"
+    },
+    {
+      "path": "Audio/SFX_Player_Hurt_01.wav",
+      "seconds": 0.38,
+      "channels": 1,
+      "sha256": "d9436c85a424b791feeaf382053db0f95021b7b3f28f851ccd3ba55efac6691c"
+    },
+    {
+      "path": "Audio/SFX_Player_Hurt_02.wav",
+      "seconds": 0.38,
+      "channels": 1,
+      "sha256": "df9c07ef23ceb0d15a6704ba38d69351e9104f24731a487855ae0bbe6dcb8b87"
+    },
+    {
+      "path": "Audio/SFX_Swing_Heavy_01.wav",
+      "seconds": 0.4,
+      "channels": 1,
+      "sha256": "c9e9be70d2fcf3828aa785996d8a56b333e8b82ddc598d9ef4ab53441431ac56"
+    },
+    {
+      "path": "Audio/SFX_Swing_Heavy_02.wav",
+      "seconds": 0.4,
+      "channels": 1,
+      "sha256": "d522c11e43e0479e21915cb47b64a0029ce9166fa8b983ac9bf5150f2ac8fdc5"
+    },
+    {
+      "path": "Audio/SFX_Swing_Heavy_03.wav",
+      "seconds": 0.4,
+      "channels": 1,
+      "sha256": "1c2130cb3034134ddb1856693adf82f4bffe8583df395e7cb93619b5c9dbb5a7"
+    },
+    {
+      "path": "Audio/SFX_Swing_Light_01.wav",
+      "seconds": 0.24,
+      "channels": 1,
+      "sha256": "ff4fe348c2bb5d4b27b4543c5ae9a6ff228f7008b5fa2296e8bc0ef2f209f7b5"
+    },
+    {
+      "path": "Audio/SFX_Swing_Light_02.wav",
+      "seconds": 0.24,
+      "channels": 1,
+      "sha256": "4bb461a8eee5e328a4c8e7edf513f14c4246cf4aef2d397a072729688dda1474"
+    },
+    {
+      "path": "Audio/SFX_Swing_Light_03.wav",
+      "seconds": 0.24,
+      "channels": 1,
+      "sha256": "0333cd34f588fef13d36f487168e597b25266c61fdaa032609621290f1743554"
+    }
+  ]
+}

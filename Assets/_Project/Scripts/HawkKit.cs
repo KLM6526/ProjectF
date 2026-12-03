@@ -63,21 +63,24 @@ public class HawkKit : CharacterKit
     void PiercingRound()
     {
         var d = Def[SkillSlot.Q];
-        Vector3 origin = Motor.Cam.position, forward = Motor.Cam.forward;
-        Fx.Play(Skills.Route(SkillSlot.Q) == 2 ? FxEvent.ShotBuck : FxEvent.ShotHeavy, transform.position + Vector3.up * 1.4f);
+        Vector3 forward = Motor.Cam.forward;
+        Fx.Play(Skills.Route(SkillSlot.Q) == 2 ? FxEvent.ShotBuck : FxEvent.ShotHeavy, _rifle.MuzzlePosition);
         Fx.Play(FxEvent.ShotTail, transform.position);
         if (Skills.Route(SkillSlot.Q) == 2)
         {
             for (int i = -2; i <= 2; i++)
-                Pierce(origin, Quaternion.AngleAxis(i * 6f, Vector3.up) * forward, d.range * 0.5f, 1);
+                Pierce(Quaternion.AngleAxis(i * 6f, Vector3.up) * forward, d.range * 0.5f, 1);
         }
-        else Pierce(origin, forward, d.range, 0);
+        else Pierce(forward, d.range, 0);
         Shake(0.5f);
     }
 
     /// <summary>Owner: hit every damageable along the ray once (closest hurtbox of each).</summary>
-    void Pierce(Vector3 origin, Vector3 dir, float range, byte variant)
+    void Pierce(Vector3 aim, float range, byte variant)
     {
+        Vector3 origin = _rifle.MuzzlePosition;
+        Vector3 dir = (_rifle.ResolveShot(aim,range).point-origin).normalized;
+        if (dir.sqrMagnitude < .5f) return;
         var seen = new HashSet<Damageable>();
         Vector3 end = origin + dir * range;
         var hits = Physics.RaycastAll(origin, dir, range);
@@ -95,7 +98,7 @@ public class HawkKit : CharacterKit
             Fx.Play(FxEvent.HitHeavy, h.point);
             CmdPierceHit(box.Owner.NetworkObject, box.Index, variant);
         }
-        Tracer.Draw(transform.position + Vector3.up * 1.4f, end);
+        Tracer.DrawWeapon(origin, end, false);
     }
 
     [ServerRpc]
@@ -141,9 +144,9 @@ public class HawkKit : CharacterKit
 
     void MarkRound()
     {
-        var (box, point) = _rifle.Raycast(Motor.Cam.position, Motor.Cam.forward, MarkRange);
-        Tracer.Draw(transform.position + Vector3.up * 1.4f, point);
-        Fx.Play(FxEvent.ShotMark, transform.position + Vector3.up * 1.4f);
+        var (box, point, _) = _rifle.ResolveShot(Motor.Cam.forward, MarkRange);
+        Tracer.DrawWeapon(_rifle.MuzzlePosition, point, false);
+        Fx.Play(FxEvent.ShotMark, _rifle.MuzzlePosition);
         if (!box) return;
         Fx.Play(FxEvent.Counter, point);
         CmdMark(box.Owner.NetworkObject);
@@ -202,11 +205,11 @@ public class HawkKit : CharacterKit
 
     IEnumerator PiercingHeaven()
     {
-        Hud.Banner("AIM");
+        Hud.Banner("천공 사격");
         yield return new WaitForSeconds(1f);
-        Fx.Play(FxEvent.ShotHuge, transform.position + Vector3.up * 1.4f);
+        Fx.Play(FxEvent.ShotHuge, _rifle.MuzzlePosition);
         Fx.Play(FxEvent.ShotTail, transform.position);
-        Pierce(Motor.Cam.position, Motor.Cam.forward, 200f, 2);
+        Pierce(Motor.Cam.forward, 200f, 2);
         Shake(1.5f);
     }
 
@@ -247,16 +250,7 @@ public class HawkKit : CharacterKit
 
     // ---------- helpers & visuals ----------
 
-    /// <summary>Where the crosshair ray meets the ground (y = 0), clamped to maxDistance.</summary>
-    Vector3 GroundPoint(float maxDistance)
-    {
-        Vector3 o = Motor.Cam.position, dir = Motor.Cam.forward;
-        Vector3 p = dir.y < -0.01f ? o + dir * (-o.y / dir.y) : o + dir * maxDistance;
-        Vector3 flat = Vector3.ProjectOnPlane(p - transform.position, Vector3.up);
-        p = transform.position + Vector3.ClampMagnitude(flat, maxDistance);
-        p.y = 0f;
-        return p;
-    }
+    Vector3 GroundPoint(float maxDistance) => AimPoint(maxDistance);
 
     [ObserversRpc]
     void RpcTrap(Vector3 at, bool placed)

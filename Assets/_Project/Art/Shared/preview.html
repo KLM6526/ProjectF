@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase 1 리소스 검수</title>
+<style>
+@font-face{font-family:DoHyeon;src:url("../UI/Fonts/DoHyeon-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;background:#11161d;color:#e9edf3}
+*{box-sizing:border-box}body{margin:0}a{color:#8ddcce;text-underline-offset:3px}a:hover{color:white}
+a:focus-visible,button:focus-visible{outline:3px solid #ffda7a;outline-offset:4px}
+header,main,footer{max-width:1280px;margin:auto;padding:32px 24px}header{padding-bottom:8px}
+h1{font-size:clamp(26px,4vw,42px);margin:4px 0 12px;letter-spacing:-.04em}
+h2{font-size:24px;margin:0 0 12px}h3{font-size:17px}.eyebrow{color:#8ddcce;font-size:12px;letter-spacing:.18em}
+p{color:#b9c3d1;line-height:1.7;margin:10px 0}small{color:#a2adbb;font-size:12px}
+nav{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}section{margin-bottom:48px;scroll-margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+figure{margin:0;border:1px solid #303a47;background:#1a222d;border-radius:10px;overflow:hidden}
+.checker{background-color:#1a2028;background-image:linear-gradient(45deg,#28313c 25%,transparent 25%),linear-gradient(-45deg,#28313c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#28313c 75%),linear-gradient(-45deg,transparent 75%,#28313c 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.image{display:flex;height:240px;align-items:center;justify-content:center;padding:12px}
+.image img{display:block;width:100%;height:100%;object-fit:contain}
+figcaption{padding:14px}figcaption strong,figcaption a,figcaption small{display:block;margin-bottom:6px}
+figcaption a{font-size:12px;overflow-wrap:anywhere}figcaption small{margin-bottom:0}
+.flipbooks{display:flex;flex-wrap:wrap;gap:20px;margin:24px 0}.flipbook{padding:16px;background:#1a222d;border:1px solid #303a47;border-radius:10px}
+.frame{width:256px;height:256px}.sprite{width:256px;height:256px;background-size:1024px 1024px;background-repeat:no-repeat}
+#hit-sprite{background-image:url("../Effects/VFX_HitSpark_01.png")}
+#debris-sprite{background-image:url("../Effects/VFX_Debris_01.png")}
+.transport{display:flex;align-items:center;gap:14px;margin-top:14px}
+button{font:inherit;color:#11201d;background:#8ddcce;border:0;border-radius:6px;padding:8px 16px;cursor:pointer}
+.audio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.sound{padding:16px;background:#1a222d;border:1px solid #303a47;border-radius:8px}
+.sound label{display:block;font-size:13px;overflow-wrap:anywhere;margin-bottom:12px}
+audio{width:100%;height:40px}.sound div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.sound div a{font-size:12px}.font-sample{font-family:DoHyeon,sans-serif;font-size:clamp(26px,4vw,46px);line-height:1.45;color:#edf2f7;padding:24px;border-left:4px solid #8ddcce;background:#1a222d}
+footer{border-top:1px solid #303a47;color:#a2adbb;font-size:13px;padding-top:22px}
+@media(max-width:420px){header,main,footer{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr}.flipbook{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">PROJECT F · ASSET REVIEW</div>
+<h1>Phase 1 리소스</h1>
+<p><strong>PNG 24 · WAV 25 · TTF 1 / 3D 모델 미포함</strong></p>
+<p>이미지를 누르면 원본을 엽니다. 투명 영역은 어두운 체크 배경으로 표시합니다. 오디오는 재생 버튼을 눌러 듣습니다.</p>
+<nav aria-label="리소스 분류"><a href="#concepts">컨셉 5</a><a href="#maps">맵 5</a><a href="#effects">VFX 7</a><a href="#ui">UI 7</a><a href="#audio">오디오 25</a><a href="#font">폰트 1</a></nav>
+</header>
+<main>
+<section id="concepts" aria-labelledby="concepts-title">
+<h2 id="concepts-title">컨셉 · 5 PNG</h2>
+<p>캐릭터·보스·아레나 제작 참고 이미지입니다. 모델과 애니메이션은 포함하지 않습니다.</p>
+<div class="grid">
+<figure><a class="image checker" href="../Characters/Guardian/CON_Guardian_Concept_01.png" aria-label="가디언 컨셉 원본 열기"><img src="../Characters/Guardian/CON_Guardian_Concept_01.png" alt="가디언 컨셉" loading="lazy" width="2048" height="2048"></a><figcaption><strong>가디언 컨셉</strong><a href="../Characters/Guardian/CON_Guardian_Concept_01.png">CON_Guardian_Concept_01.png</a><small>2048 × 2048</small></figcaption></figure>
+<figure><a class="image checker" href="../Characters/Guardian/CON_Guardian_PartBreak_01.png" aria-label="가디언 부위 파괴 원본 열기"><img src="../Characters/Guardian/CON_Guardian_PartBreak_01.png" alt="가디언 부위 파괴" loading="lazy" width="2048" height="1024"></a><figcaption><strong>가디언 부위 파괴</strong><a href="../Characters/Guardian/CON_Guardian_PartBreak_01.png">CON_Guardian_PartBreak_01.png</a><small>2048 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Characters/Wolf/CON_Wolf_Concept_01.png" aria-label="늑대 전신 컨셉 원본 열기"><img src="../Characters/Wolf/CON_Wolf_Concept_01.png" alt="늑대 전신 컨셉" loading="lazy" width="2048" height="2048"></a><figcaption><strong>늑대 전신 컨셉</strong><a href="../Characters/Wolf/CON_Wolf_Concept_01.png">CON_Wolf_Concept_01.png</a><small>2048 × 2048</small></figcaption></figure>
+<figure><a class="image checker" href="../Characters/Wolf/CON_Wolf_Turnaround.png" aria-label="늑대 턴어라운드 원본 열기"><img src="../Characters/Wolf/CON_Wolf_Turnaround.png" alt="늑대 턴어라운드" loading="lazy" width="2048" height="1024"></a><figcaption><strong>늑대 턴어라운드</strong><a href="../Characters/Wolf/CON_Wolf_Turnaround.png">CON_Wolf_Turnaround.png</a><small>2048 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Maps/Arena/CON_Arena_01.png" aria-label="아레나 분위기 원본 열기"><img src="../Maps/Arena/CON_Arena_01.png" alt="아레나 분위기" loading="lazy" width="1920" height="1080"></a><figcaption><strong>아레나 분위기</strong><a href="../Maps/Arena/CON_Arena_01.png">CON_Arena_01.png</a><small>1920 × 1080</small></figcaption></figure>
+</div>
+</section>
+<section id="maps" aria-labelledby="maps-title">
+<h2 id="maps-title">맵 텍스처와 데칼 · 5 PNG</h2>
+<p>각 썸네일은 원본 1장입니다. 반복 적용은 Unity의 Mirror 설정을 기준으로 확인합니다.</p>
+<div class="grid">
+<figure><a class="image checker" href="../Maps/Arena/DEC_Crack_01.png" aria-label="균열 데칼 원본 열기"><img src="../Maps/Arena/DEC_Crack_01.png" alt="균열 데칼" loading="lazy" width="1024" height="1024"></a><figcaption><strong>균열 데칼</strong><a href="../Maps/Arena/DEC_Crack_01.png">DEC_Crack_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Maps/Arena/DEC_Moss_01.png" aria-label="이끼 데칼 원본 열기"><img src="../Maps/Arena/DEC_Moss_01.png" alt="이끼 데칼" loading="lazy" width="1024" height="1024"></a><figcaption><strong>이끼 데칼</strong><a href="../Maps/Arena/DEC_Moss_01.png">DEC_Moss_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Maps/Arena/TEX_ArenaFloor_01.png" aria-label="바닥 석판 원본 열기"><img src="../Maps/Arena/TEX_ArenaFloor_01.png" alt="바닥 석판" loading="lazy" width="1024" height="1024"></a><figcaption><strong>바닥 석판</strong><a href="../Maps/Arena/TEX_ArenaFloor_01.png">TEX_ArenaFloor_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Maps/Arena/TEX_ArenaPillar_01.png" aria-label="기둥 석재 원본 열기"><img src="../Maps/Arena/TEX_ArenaPillar_01.png" alt="기둥 석재" loading="lazy" width="1024" height="1024"></a><figcaption><strong>기둥 석재</strong><a href="../Maps/Arena/TEX_ArenaPillar_01.png">TEX_ArenaPillar_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Maps/Arena/TEX_ArenaWall_01.png" aria-label="외벽 석재 원본 열기"><img src="../Maps/Arena/TEX_ArenaWall_01.png" alt="외벽 석재" loading="lazy" width="1024" height="1024"></a><figcaption><strong>외벽 석재</strong><a href="../Maps/Arena/TEX_ArenaWall_01.png">TEX_ArenaWall_01.png</a><small>1024 × 1024</small></figcaption></figure>
+</div>
+</section>
+<section id="effects" aria-labelledby="effects-title">
+<h2 id="effects-title">VFX · 7 PNG</h2>
+<p>플립북은 좌→우, 위→아래 순서로 16프레임을 재생합니다. 아래 미리보기는 12 fps이며 게임 재생 속도는 연결 단계에서 조정합니다.</p>
+<div class="flipbooks">
+<div class="flipbook">
+<h3>타격 불꽃 · 256 px</h3>
+<div class="frame checker"><div class="sprite" id="hit-sprite" role="img" aria-label="타격 불꽃 4×4 플립북 애니메이션"></div></div>
+<div class="transport"><button type="button" data-sprite="hit-sprite" aria-controls="hit-sprite" aria-pressed="false">재생</button><small class="frame-count">1 / 16</small></div>
+</div>
+<div class="flipbook">
+<h3>파편·먼지 · 256 px</h3>
+<div class="frame checker"><div class="sprite" id="debris-sprite" role="img" aria-label="파편과 먼지 4×4 플립북 애니메이션"></div></div>
+<div class="transport"><button type="button" data-sprite="debris-sprite" aria-controls="debris-sprite" aria-pressed="false">재생</button><small class="frame-count">1 / 16</small></div>
+</div>
+</div>
+<div class="grid">
+<figure><a class="image checker" href="../Effects/VFX_DashStreak_01.png" aria-label="대시 잔상 원본 열기"><img src="../Effects/VFX_DashStreak_01.png" alt="대시 잔상" loading="lazy" width="256" height="64"></a><figcaption><strong>대시 잔상</strong><a href="../Effects/VFX_DashStreak_01.png">VFX_DashStreak_01.png</a><small>256 × 64</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_Debris_01.png" aria-label="파편·먼지 플립북 원본 열기"><img src="../Effects/VFX_Debris_01.png" alt="파편·먼지 플립북" loading="lazy" width="1024" height="1024"></a><figcaption><strong>파편·먼지 플립북</strong><a href="../Effects/VFX_Debris_01.png">VFX_Debris_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_HitSpark_01.png" aria-label="타격 불꽃 플립북 원본 열기"><img src="../Effects/VFX_HitSpark_01.png" alt="타격 불꽃 플립북" loading="lazy" width="1024" height="1024"></a><figcaption><strong>타격 불꽃 플립북</strong><a href="../Effects/VFX_HitSpark_01.png">VFX_HitSpark_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_ImpactRing_01.png" aria-label="충격파 링 원본 열기"><img src="../Effects/VFX_ImpactRing_01.png" alt="충격파 링" loading="lazy" width="1024" height="1024"></a><figcaption><strong>충격파 링</strong><a href="../Effects/VFX_ImpactRing_01.png">VFX_ImpactRing_01.png</a><small>1024 × 1024</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_PerfectDodge_01.png" aria-label="완벽 회피 섬광 원본 열기"><img src="../Effects/VFX_PerfectDodge_01.png" alt="완벽 회피 섬광" loading="lazy" width="512" height="512"></a><figcaption><strong>완벽 회피 섬광</strong><a href="../Effects/VFX_PerfectDodge_01.png">VFX_PerfectDodge_01.png</a><small>512 × 512</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_SlashArc_01.png" aria-label="공격 궤적 원본 열기"><img src="../Effects/VFX_SlashArc_01.png" alt="공격 궤적" loading="lazy" width="512" height="256"></a><figcaption><strong>공격 궤적</strong><a href="../Effects/VFX_SlashArc_01.png">VFX_SlashArc_01.png</a><small>512 × 256</small></figcaption></figure>
+<figure><a class="image checker" href="../Effects/VFX_Telegraph_Circle_01.png" aria-label="공격 예고 원판 원본 열기"><img src="../Effects/VFX_Telegraph_Circle_01.png" alt="공격 예고 원판" loading="lazy" width="1024" height="1024"></a><figcaption><strong>공격 예고 원판</strong><a href="../Effects/VFX_Telegraph_Circle_01.png">VFX_Telegraph_Circle_01.png</a><small>1024 × 1024</small></figcaption></figure>
+</div>
+</section>
+<section id="ui" aria-labelledby="ui-title">
+<h2 id="ui-title">UI · 7 PNG</h2>
+<p>플레이어 프레임의 9-slice 경계는 좌·우 80 px, 위·아래 20 px입니다. 보스 프레임은 중앙 장식이 있는 기본 비율을 유지합니다.</p>
+<div class="grid">
+<figure><a class="image checker" href="../UI/UI_BarFrame_Boss.png" aria-label="보스 바 프레임 원본 열기"><img src="../UI/UI_BarFrame_Boss.png" alt="보스 바 프레임" loading="lazy" width="1024" height="64"></a><figcaption><strong>보스 바 프레임</strong><a href="../UI/UI_BarFrame_Boss.png">UI_BarFrame_Boss.png</a><small>1024 × 64</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_BarFrame_Player.png" aria-label="플레이어 바 프레임 원본 열기"><img src="../UI/UI_BarFrame_Player.png" alt="플레이어 바 프레임" loading="lazy" width="512" height="64"></a><figcaption><strong>플레이어 바 프레임</strong><a href="../UI/UI_BarFrame_Player.png">UI_BarFrame_Player.png</a><small>512 × 64</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_Icon_Part_Arm_Broken.png" aria-label="파괴된 팔 원본 열기"><img src="../UI/UI_Icon_Part_Arm_Broken.png" alt="파괴된 팔" loading="lazy" width="128" height="128"></a><figcaption><strong>파괴된 팔</strong><a href="../UI/UI_Icon_Part_Arm_Broken.png">UI_Icon_Part_Arm_Broken.png</a><small>128 × 128</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_Icon_Part_Arm.png" aria-label="정상 팔 원본 열기"><img src="../UI/UI_Icon_Part_Arm.png" alt="정상 팔" loading="lazy" width="128" height="128"></a><figcaption><strong>정상 팔</strong><a href="../UI/UI_Icon_Part_Arm.png">UI_Icon_Part_Arm.png</a><small>128 × 128</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_Icon_Part_Core_Broken.png" aria-label="파괴된 코어 원본 열기"><img src="../UI/UI_Icon_Part_Core_Broken.png" alt="파괴된 코어" loading="lazy" width="128" height="128"></a><figcaption><strong>파괴된 코어</strong><a href="../UI/UI_Icon_Part_Core_Broken.png">UI_Icon_Part_Core_Broken.png</a><small>128 × 128</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_Icon_Part_Core.png" aria-label="정상 코어 원본 열기"><img src="../UI/UI_Icon_Part_Core.png" alt="정상 코어" loading="lazy" width="128" height="128"></a><figcaption><strong>정상 코어</strong><a href="../UI/UI_Icon_Part_Core.png">UI_Icon_Part_Core.png</a><small>128 × 128</small></figcaption></figure>
+<figure><a class="image checker" href="../UI/UI_LockOn_01.png" aria-label="락온 표시 원본 열기"><img src="../UI/UI_LockOn_01.png" alt="락온 표시" loading="lazy" width="128" height="128"></a><figcaption><strong>락온 표시</strong><a href="../UI/UI_LockOn_01.png">UI_LockOn_01.png</a><small>128 × 128</small></figcaption></figure>
+</div>
+</section>
+<section id="audio" aria-labelledby="audio-title">
+<h2 id="audio-title">오디오 · 24 SFX + 1 BGM</h2>
+<p>WAV · 48 kHz · PCM 16-bit. 효과음 Mono, BGM Stereo. BGM은 108초 전체를 반복합니다.</p>
+<div class="audio-grid">
+<article class="sound"><label id="audio-0">BGM_Boss_Loop_01.wav</label><audio controls preload="none" aria-labelledby="audio-0" src="../Audio/BGM_Boss_Loop_01.wav" loop></audio><div><small>108.00초 · Stereo · 루프 · 48 kHz</small><a href="../Audio/BGM_Boss_Loop_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-1">SFX_Boss_Slam_01.wav</label><audio controls preload="none" aria-labelledby="audio-1" src="../Audio/SFX_Boss_Slam_01.wav"></audio><div><small>1.15초 · Mono · 48 kHz</small><a href="../Audio/SFX_Boss_Slam_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-2">SFX_Boss_Slam_02.wav</label><audio controls preload="none" aria-labelledby="audio-2" src="../Audio/SFX_Boss_Slam_02.wav"></audio><div><small>1.15초 · Mono · 48 kHz</small><a href="../Audio/SFX_Boss_Slam_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-3">SFX_Boss_Stomp_01.wav</label><audio controls preload="none" aria-labelledby="audio-3" src="../Audio/SFX_Boss_Stomp_01.wav"></audio><div><small>0.78초 · Mono · 48 kHz</small><a href="../Audio/SFX_Boss_Stomp_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-4">SFX_Boss_Stomp_02.wav</label><audio controls preload="none" aria-labelledby="audio-4" src="../Audio/SFX_Boss_Stomp_02.wav"></audio><div><small>0.78초 · Mono · 48 kHz</small><a href="../Audio/SFX_Boss_Stomp_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-5">SFX_Boss_Telegraph_01.wav</label><audio controls preload="none" aria-labelledby="audio-5" src="../Audio/SFX_Boss_Telegraph_01.wav"></audio><div><small>0.72초 · Mono · 48 kHz</small><a href="../Audio/SFX_Boss_Telegraph_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-6">SFX_Dash_01.wav</label><audio controls preload="none" aria-labelledby="audio-6" src="../Audio/SFX_Dash_01.wav"></audio><div><small>0.26초 · Mono · 48 kHz</small><a href="../Audio/SFX_Dash_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-7">SFX_Dash_02.wav</label><audio controls preload="none" aria-labelledby="audio-7" src="../Audio/SFX_Dash_02.wav"></audio><div><small>0.26초 · Mono · 48 kHz</small><a href="../Audio/SFX_Dash_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-8">SFX_Hit_Heavy_01.wav</label><audio controls preload="none" aria-labelledby="audio-8" src="../Audio/SFX_Hit_Heavy_01.wav"></audio><div><small>0.52초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Heavy_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-9">SFX_Hit_Heavy_02.wav</label><audio controls preload="none" aria-labelledby="audio-9" src="../Audio/SFX_Hit_Heavy_02.wav"></audio><div><small>0.52초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Heavy_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-10">SFX_Hit_Heavy_03.wav</label><audio controls preload="none" aria-labelledby="audio-10" src="../Audio/SFX_Hit_Heavy_03.wav"></audio><div><small>0.52초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Heavy_03.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-11">SFX_Hit_Light_01.wav</label><audio controls preload="none" aria-labelledby="audio-11" src="../Audio/SFX_Hit_Light_01.wav"></audio><div><small>0.32초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Light_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-12">SFX_Hit_Light_02.wav</label><audio controls preload="none" aria-labelledby="audio-12" src="../Audio/SFX_Hit_Light_02.wav"></audio><div><small>0.32초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Light_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-13">SFX_Hit_Light_03.wav</label><audio controls preload="none" aria-labelledby="audio-13" src="../Audio/SFX_Hit_Light_03.wav"></audio><div><small>0.32초 · Mono · 48 kHz</small><a href="../Audio/SFX_Hit_Light_03.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-14">SFX_PartBreak_01.wav</label><audio controls preload="none" aria-labelledby="audio-14" src="../Audio/SFX_PartBreak_01.wav"></audio><div><small>1.12초 · Mono · 48 kHz</small><a href="../Audio/SFX_PartBreak_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-15">SFX_PartBreak_02.wav</label><audio controls preload="none" aria-labelledby="audio-15" src="../Audio/SFX_PartBreak_02.wav"></audio><div><small>1.12초 · Mono · 48 kHz</small><a href="../Audio/SFX_PartBreak_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-16">SFX_PerfectDodge_01.wav</label><audio controls preload="none" aria-labelledby="audio-16" src="../Audio/SFX_PerfectDodge_01.wav"></audio><div><small>0.48초 · Mono · 48 kHz</small><a href="../Audio/SFX_PerfectDodge_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-17">SFX_Player_Hurt_01.wav</label><audio controls preload="none" aria-labelledby="audio-17" src="../Audio/SFX_Player_Hurt_01.wav"></audio><div><small>0.38초 · Mono · 48 kHz</small><a href="../Audio/SFX_Player_Hurt_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-18">SFX_Player_Hurt_02.wav</label><audio controls preload="none" aria-labelledby="audio-18" src="../Audio/SFX_Player_Hurt_02.wav"></audio><div><small>0.38초 · Mono · 48 kHz</small><a href="../Audio/SFX_Player_Hurt_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-19">SFX_Swing_Heavy_01.wav</label><audio controls preload="none" aria-labelledby="audio-19" src="../Audio/SFX_Swing_Heavy_01.wav"></audio><div><small>0.40초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Heavy_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-20">SFX_Swing_Heavy_02.wav</label><audio controls preload="none" aria-labelledby="audio-20" src="../Audio/SFX_Swing_Heavy_02.wav"></audio><div><small>0.40초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Heavy_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-21">SFX_Swing_Heavy_03.wav</label><audio controls preload="none" aria-labelledby="audio-21" src="../Audio/SFX_Swing_Heavy_03.wav"></audio><div><small>0.40초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Heavy_03.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-22">SFX_Swing_Light_01.wav</label><audio controls preload="none" aria-labelledby="audio-22" src="../Audio/SFX_Swing_Light_01.wav"></audio><div><small>0.24초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Light_01.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-23">SFX_Swing_Light_02.wav</label><audio controls preload="none" aria-labelledby="audio-23" src="../Audio/SFX_Swing_Light_02.wav"></audio><div><small>0.24초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Light_02.wav">원본 WAV</a></div></article>
+<article class="sound"><label id="audio-24">SFX_Swing_Light_03.wav</label><audio controls preload="none" aria-labelledby="audio-24" src="../Audio/SFX_Swing_Light_03.wav"></audio><div><small>0.24초 · Mono · 48 kHz</small><a href="../Audio/SFX_Swing_Light_03.wav">원본 WAV</a></div></article>
+</div>
+</section>
+<section id="font" aria-labelledby="font-title">
+<h2 id="font-title">폰트 · Do Hyeon</h2>
+<p><a href="../UI/Fonts/DoHyeon-Regular.ttf">폰트 원본</a> · <a href="../UI/Fonts/OFL-DoHyeon.txt">OFL 라이선스</a></p>
+<div class="font-sample">늑대의 연타 · 완벽한 회피<br>PERFECT DODGE<br>STAGGER · DEFEATED<br>체력 128 / 256</div>
+</section>
+</main>
+<footer><a href="ASSET_CATALOG.md">에셋 목록</a> · <a href="LICENSES.md">출처와 라이선스</a> · 이 폴더 구조를 유지하면 인터넷 연결 없이 열 수 있습니다.</footer>
+<script>
+const players = Array.from(document.querySelectorAll("[data-sprite]"), button => {
+  const player = {button, sprite:document.getElementById(button.dataset.sprite), count:button.nextElementSibling, frame:0, running:false};
+  button.addEventListener("click", () => {
+    player.running = !player.running;
+    button.textContent = player.running ? "정지" : "재생";
+    button.setAttribute("aria-pressed", String(player.running));
+  });
+  return player;
+});
+setInterval(() => {
+  for (const p of players) {
+    if (!p.running || document.hidden) continue;
+    p.frame = (p.frame + 1) % 16;
+    p.sprite.style.backgroundPosition = (-(p.frame % 4) * 256) + "px " + (-Math.floor(p.frame / 4) * 256) + "px";
+    p.count.textContent = (p.frame + 1) + " / 16";
+  }
+}, 1000 / 12);
+</script>
+</body>
+</html>
+

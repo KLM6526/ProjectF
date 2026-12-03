@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 1863230307556832469}
   - component: {fileID: 3041929672928980554}
   - component: {fileID: 8613184005520044815}
+  - component: {fileID: 2468488875490188001}
   m_Layer: 0
   m_Name: Player_Lion
   m_TagString: Untagged
@@ -417,6 +418,19 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   maxDistance: 40
   cameraTurnSpeed: 360
+--- !u!114 &2468488875490188001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7669817801776280349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46386590fa6a4479a2b39d17b1c1b5db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProjectF::ArenaFighterVisual
+  library: {fileID: 11400000, guid: 52ee8ff0ee054dc4f83ddec157ebaaf8, type: 2}
 --- !u!1 &8677184026483288348
 GameObject:
   m_ObjectHideFlags: 0

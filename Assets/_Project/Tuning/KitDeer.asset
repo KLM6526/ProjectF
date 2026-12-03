@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitDeer
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uC0AC\uC2B4"
+  portrait: {fileID: 21300000, guid: efd4ce2e3ff062c4a9c300ccdfa20589, type: 3}
+  turnaround: {fileID: 2800000, guid: 5d85896b0e1fff5479f58fd06bf6a876, type: 3}
   role: 2
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -32,7 +34,7 @@ MonoBehaviour:
     range: 28
     duration: 0.45
     amount: 4
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 33a100dc168652ffaf2a2fb97e9e1c8a, type: 3}
   - name: "\uCE58\uC720\uC758 \uC232"
     description: "\uC870\uC900 \uC9C0\uC810 \uBC18\uACBD 4m \uC7A5\uD310 5\uCD08,
       \uC544\uAD70 \uC9C0\uC18D \uCE58\uC720"
@@ -49,7 +51,7 @@ MonoBehaviour:
     range: 4
     duration: 5
     amount: 3
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 377f2d7d2db857f6a860f342e7345b0f, type: 3}
   - name: "\uBFCC\uB9AC \uC18D\uBC15"
     description: "\uC870\uC900 \uC9C0\uC810 \uC7A1\uBAB9 2\uCD08 \uC18D\uBC15, \uBCF4\uC2A4\uB294
       \uB454\uD654 + \uBC1B\uB294 \uD53C\uD574 \uC99D\uAC00"
@@ -64,7 +66,7 @@ MonoBehaviour:
     range: 3.5
     duration: 2
     amount: 0.1
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 56829b44b66d56649e09d73c5b123915, type: 3}
   - name: "\uC0AC\uC2B4 \uB3C4\uC57D"
     description: "8m \uB3C4\uC57D, \uCC29\uC9C0 \uC9C0\uC810\uC5D0 \uC791\uC740 \uCE58\uC720
       \uC7A5\uD310"
@@ -80,7 +82,7 @@ MonoBehaviour:
     range: 8
     duration: 0.35
     amount: 0.15
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: baf0f793ac395bb2b530aa400bbd80ed, type: 3}
   - name: "\uC138\uACC4\uC218"
     description: "\uAC70\uB300 \uB098\uBB34 10\uCD08: \uBC18\uACBD 10m \uC544\uAD70
       \uB300\uB7C9 \uCE58\uC720 + \uB2E4\uC6B4 \uC544\uAD70 \uBD80\uD65C \uC9C4\uD589"
@@ -96,4 +98,4 @@ MonoBehaviour:
     range: 10
     duration: 10
     amount: 10
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0350e4d36c6a5911ba39117cd96ac7b2, type: 3}

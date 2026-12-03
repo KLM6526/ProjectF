@@ -12,6 +12,7 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class RifleWeapon : NetworkBehaviour
 {
+    public enum Contact { None, Enemy, WeakPoint, Ally }
     [Serializable]
     public struct FireProfile
     {
@@ -59,10 +60,9 @@ public class RifleWeapon : NetworkBehaviour
     PlayerAugments _augments;
     PlayerHealth _health;
     CharacterKit _kit;
-    PlayerHealth _rayAlly; // teammate that stopped the last Raycast, if any
     InputAction _fire, _aim, _reload, _rankUp;
     CinemachineCamera _cam;
-    float _nextShot, _reloadDone, _lastServerShot;
+    float _nextShot, _reloadStart, _reloadDone, _lastServerShot = float.NegativeInfinity;
     float _tailAt, _reloadInAt, _reloadChargeAt; // pending sounds, 0 = none
     bool _wasAiming;
     byte _lastProfile;
@@ -77,8 +77,14 @@ public class RifleWeapon : NetworkBehaviour
     public bool UsesMagazine => Profile.magazine > 0;
     public int Ammo => _ammo;
     public int MagazineSize => Mathf.RoundToInt(Profile.magazine * (_augments ? _augments.MagazineMult : 1f));
-    public bool Reloading => Time.time < _reloadDone;
-    public bool Aiming => _aim != null && ContextInput.Held(_aim) && Profile.zoomFov > 0f && !Reloading;
+    public bool Reloading => _reloadDone > 0;
+    public float ReloadProgress => Reloading ? Mathf.InverseLerp(_reloadStart, _reloadDone, Time.time) : 0f;
+    public float LastHitTime { get; private set; } = float.NegativeInfinity;
+    public Contact LastHit { get; private set; }
+    public bool IsCrossbow => _kit is OwlKit;
+    public Vector3 MuzzlePosition => _skills && _skills.Figure && _skills.Figure.TryGetWeaponMuzzle(out var position)
+        ? position : transform.TransformPoint(new Vector3(.22f,.34f,.62f));
+    public bool Aiming => _aim != null && (!_health || _health.IsAlive) && ContextInput.Held(_aim) && Profile.zoomFov > 0f && !Reloading;
     /// <summary>Last shot time, so the kit keeps facing the aim briefly after firing.</summary>
     public float LastShotTime { get; private set; } = -10f;
     /// <summary>Hover shots hit harder with the glide route (set by HawkKit on the server).</summary>
@@ -129,16 +135,38 @@ public class RifleWeapon : NetworkBehaviour
     {
         if (!IsOwner || _fire == null) return;
         var p = Profile;
+        if (_lastProfile != ProfileIndex)
+        {
+            _lastProfile = ProfileIndex;
+            CancelCycle();
+            _ammo = MagazineSize;
+            if (!IsCrossbow) Fx.Play(FxEvent.Equip, transform.position);
+        }
 
         // Zoom eases in/out.
         float fov = Aiming ? p.zoomFov : baseFov;
         _cam.Lens.FieldOfView = Mathf.Lerp(_cam.Lens.FieldOfView, fov, 1f - Mathf.Exp(-15f * Time.deltaTime));
 
+        if (_health && !_health.IsAlive)
+        {
+            CancelCycle();
+            return;
+        }
         Sounds();
-        if (_health && !_health.IsAlive) return;
-        if (Reloading) return;
+        if (Reloading)
+        {
+            if (Time.time < _reloadDone) return;
+            _ammo = MagazineSize;
+            _reloadDone = 0f;
+        }
+        if (ContextInput.Suspended || _motor.IsDashing)
+        {
+            _burstLeft = 0;
+            return;
+        }
         if (p.magazine > 0 && _ammo > MagazineSize) _ammo = MagazineSize; // route changed to smaller mag
-        if (p.magazine > 0 && (ContextInput.Pressed(_reload) && _ammo < MagazineSize || _ammo <= 0 && ContextInput.Pressed(_fire)))
+        bool trigger = !_rankUp.IsPressed() && (p.automatic ? ContextInput.Held(_fire) : ContextInput.Pressed(_fire));
+        if (p.magazine > 0 && (ContextInput.Pressed(_reload) && _ammo < MagazineSize || _ammo <= 0 && trigger))
         {
             StartReload();
             return;
@@ -152,8 +180,7 @@ public class RifleWeapon : NetworkBehaviour
             return;
         }
 
-        bool trigger = !_rankUp.IsPressed() && (p.automatic ? ContextInput.Held(_fire) : ContextInput.Pressed(_fire));
-        if (!trigger || Time.time < _nextShot || _motor.IsDashing) return;
+        if (!trigger || Time.time < _nextShot) return;
         if (p.magazine > 0 && _ammo <= 0) return;
 
         _nextShot = Time.time + p.interval;
@@ -167,55 +194,66 @@ public class RifleWeapon : NetworkBehaviour
 
     void StartReload()
     {
-        float t = Profile.reloadTime;
+        float t = Mathf.Max(.01f, Profile.reloadTime);
+        _reloadStart = Time.time;
         _reloadDone = Time.time + t;
-        _ammo = MagazineSize;
-        Hud.Banner("RELOAD");
+        if (_kit is OwlKit)
+        {
+            Fx.Play(FxEvent.OwlNock, transform.position);
+            return;
+        }
         Fx.Play(FxEvent.ReloadOut, transform.position);
         _reloadInAt = Time.time + t * 0.45f;
         _reloadChargeAt = Time.time + t - 0.45f;
     }
 
+    void CancelCycle()
+    {
+        _reloadDone = _reloadChargeAt = _reloadInAt = _tailAt = 0f;
+        _burstLeft = 0;
+    }
+
     /// <summary>Owner-side weapon foley: shot tail when firing stops, reload steps, zoom and weapon swap.</summary>
     void Sounds()
     {
+        if (_kit is OwlKit) return;
         if (_tailAt > 0f && Time.time >= _tailAt) { _tailAt = 0f; Fx.Play(FxEvent.ShotTail, transform.position); }
         if (_reloadInAt > 0f && Time.time >= _reloadInAt) { _reloadInAt = 0f; Fx.Play(FxEvent.ReloadIn, transform.position); }
         if (_reloadChargeAt > 0f && Time.time >= _reloadChargeAt) { _reloadChargeAt = 0f; Fx.Play(FxEvent.ReloadCharge, transform.position); }
         if (Aiming && !_wasAiming) Fx.Play(FxEvent.Aim, transform.position);
         _wasAiming = Aiming;
-        if (ProfileIndex != _lastProfile)
-        {
-            _lastProfile = ProfileIndex;
-            Fx.Play(FxEvent.Equip, transform.position);
-        }
     }
 
     /// <summary>Marksman rounds crack louder than the auto/burst rifle.</summary>
-    static FxEvent ShotSound(byte profile) => profile == 1 ? FxEvent.ShotHeavy : FxEvent.Shot;
+    FxEvent ShotSound(byte profile) => _kit is OwlKit ? FxEvent.OwlBolt :
+        profile == 1 ? FxEvent.ShotHeavy : FxEvent.Shot;
 
     void FireOne(FireProfile p)
     {
         if (p.magazine > 0) _ammo--;
         LastShotTime = Time.time;
+        if (_skills && _skills.Figure) _skills.Figure.Strike(true);
         // Face where we shoot.
         Vector3 flat = Vector3.ProjectOnPlane(_motor.Cam.forward, Vector3.up);
         if (flat.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flat);
 
         Vector3 dir = Spread(_motor.Cam.forward, Aiming ? p.aimSpread : p.hipSpread);
-        var (box, point) = Raycast(_motor.Cam.position, dir, maxRange);
-        Vector3 muzzle = transform.position + Vector3.up * 1.4f + transform.forward * 0.6f;
-        Tracer.Draw(muzzle, point);
-        Fx.Play(ShotSound(ProfileIndex), muzzle);
+        var contact = ResolveShot(dir,maxRange);
+        var box = contact.box;
+        Vector3 point = contact.point;
+        Vector3 muzzle = MuzzlePosition;
+        Tracer.DrawWeapon(muzzle, point, IsCrossbow);
+        Fx.Play(ShotSound(ProfileIndex), muzzle, Quaternion.LookRotation(dir));
         // Tail rings out once the trigger stops (semi-auto: right away).
-        _tailAt = Time.time + (p.automatic ? p.interval + 0.05f : 0f);
-        if (box)
+        if (!(_kit is OwlKit)) _tailAt = Time.time + (p.automatic ? p.interval + 0.05f : 0f);
+        bool friendlyBot = IsCrossbow && box && box.Owner is GuardianActor {team: 0};
+        if (box && !friendlyBot)
         {
             box.Flash(0.04f, 0.03f);
             Fx.Play(FxEvent.HitLight, point);
         }
-        var ally = _kit && _kit.RifleHitsAllies ? _rayAlly : null;
-        if (ally) Fx.Play(FxEvent.LevelUp, point);
+        var ally = IsCrossbow ? contact.ally : null;
+        if (ally || friendlyBot) Fx.Play(FxEvent.LevelUp, point);
         // Every shot goes to the server so other players see the tracer; hits carry the target.
         CmdShot(muzzle, point, box ? box.Owner.NetworkObject : null, box ? box.Index : -1, ProfileIndex,
             ally ? ally.NetworkObject : null, Aiming);
@@ -225,52 +263,96 @@ public class RifleWeapon : NetworkBehaviour
         Quaternion.AngleAxis(UnityEngine.Random.Range(-degrees, degrees), Vector3.up) *
         Quaternion.AngleAxis(UnityEngine.Random.Range(-degrees, degrees), Vector3.Cross(dir, Vector3.up).normalized) * dir;
 
-    /// <summary>Nearest hurtbox along the ray (skipping our own collider), and the end point for the tracer.</summary>
     public (Hurtbox box, Vector3 point) Raycast(Vector3 origin, Vector3 dir, float range)
     {
-        _rayAlly = null;
+        var hit=Trace(origin,dir,range);
+        return (hit.box, hit.point);
+    }
+
+    // A shoulder camera can see over a parapet while the fighter and gun are still behind it.
+    // Use its crosshair to choose a destination, then test the actual path out of the model.
+    public (Hurtbox box, Vector3 point, PlayerHealth ally) ResolveShot(Vector3 cameraDir, float range)
+    {
+        Vector3 muzzle=MuzzlePosition;
+        Vector3 shoulder=transform.TransformPoint(new Vector3(.12f,.32f,0f));
+        Vector3 barrel=muzzle-shoulder;
+        if (barrel.sqrMagnitude>.0001f)
+        {
+            var near=Trace(shoulder,barrel.normalized,barrel.magnitude);
+            if ((near.point-muzzle).sqrMagnitude>.0001f) return near;
+        }
+        var camera=_motor.Cam;
+        var target=Trace(camera.position,cameraDir,range+Vector3.Distance(camera.position,muzzle));
+        Vector3 path=target.point-muzzle;
+        if (path.sqrMagnitude<.0001f) return target;
+        return Trace(muzzle,path.normalized,Mathf.Min(range,path.magnitude+.025f));
+    }
+
+    (Hurtbox box, Vector3 point, PlayerHealth ally) Trace(Vector3 origin, Vector3 dir, float range)
+    {
         var hits = Physics.RaycastAll(origin, dir, range);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (var h in hits)
         {
             if (h.collider.transform.IsChildOf(transform)) continue;
-            if (h.collider.TryGetComponent<Hurtbox>(out var box) && box.Hittable) return (box, h.point);
+            if (h.collider.TryGetComponent<Hurtbox>(out var box))
+            {
+                if (box.Hittable) return (box, h.point, null);
+                if (IsCrossbow && box.Owner is GuardianActor ally && ally.team==0 && ally.IsHero && ally.Alive)
+                    return (box, h.point, null); // OwlKit heals AI allies on their actual impact surface.
+            }
             if (!h.collider.isTrigger)
             {
-                _rayAlly = h.collider.GetComponent<PlayerHealth>(); // a teammate's body, or null for walls
-                return (null, h.point); // wall, floor, pillar, teammate
+                return (null, h.point, h.collider.GetComponentInParent<PlayerHealth>());
             }
         }
-        return (null, origin + dir * range);
+        return (null, origin + dir * range, null);
     }
 
     [ServerRpc]
     void CmdShot(Vector3 from, Vector3 to, NetworkObject targetObject, int boxIndex, byte profile,
         NetworkObject allyObject, bool aimed)
     {
-        RpcTracer(from, to, profile);
         if (profile != ProfileIndex) return; // route not unlocked
         var p = Get(profile);
         // Burst rounds come faster than the burst interval; allow the burst gap.
         float minGap = (p.burst > 1 ? p.burstGap : p.interval) * ServerRateSlack;
         if (Time.time - _lastServerShot < minGap) return;
         _lastServerShot = Time.time;
+        RpcTracer(from, to, profile);
         if (_kit && Vector3.Distance(to, transform.position) <= maxRange + 5f)
-            _kit.ServerOnRifleShot(to, allyObject ? allyObject.GetComponent<PlayerHealth>() : null, profile, aimed);
+        {
+            var ally=allyObject ? allyObject.GetComponent<PlayerHealth>() : null;
+            var bot=targetObject ? targetObject.GetComponent<GuardianActor>() : null;
+            bool friendly=bot && bot.team==0 && IsCrossbow;
+            float previousHealth=friendly ? bot.Hp : ally ? ally.Hp : 0f;
+            float previousRevive=ally ? ally.ReviveProgress : 0f;
+            _kit.ServerOnRifleShot(to, ally, profile, aimed);
+            if ((friendly && bot.Hp>previousHealth) || (ally && (ally.Hp>previousHealth || ally.ReviveProgress>previousRevive)))
+                TargetHit(Owner, Contact.Ally);
+        }
         if (targetObject == null || !targetObject.TryGetComponent<Damageable>(out var target)) return;
-        if (!target.TryGetHurtbox(boxIndex, out var box) || box.IsBroken) return;
+        if (!target.TryGetHurtbox(boxIndex, out var box) || !box.Hittable) return;
         if (Vector3.Distance(box.Collider.ClosestPoint(transform.position), transform.position) > maxRange + 5f) return;
 
         float damage = p.damage * (_skills ? _skills.DamageScale(SkillSlot.Attack) : 1f) * ServerAirBonus *
                        (_kit ? _kit.ServerRifleDamage(profile, aimed) : 1f);
         if (box.damageMultiplier > 1f) damage *= p.weakPointBonus;
         DamageRules.PlayerHit(gameObject, target, boxIndex, damage);
+        TargetHit(Owner, box.damageMultiplier > 1f || box is TempestCoil ? Contact.WeakPoint : Contact.Enemy);
+    }
+
+    [TargetRpc]
+    void TargetHit(FishNet.Connection.NetworkConnection owner, Contact hit)
+    {
+        LastHit = hit;
+        LastHitTime = Time.time;
     }
 
     [ObserversRpc(ExcludeOwner = true)]
     void RpcTracer(Vector3 from, Vector3 to, byte profile)
     {
-        Tracer.Draw(from, to);
+        Tracer.DrawWeapon(from, to, IsCrossbow);
         Fx.Play(ShotSound(profile), from, volume: 0.4f); // teammates' fire, quieter than your own
     }
 }

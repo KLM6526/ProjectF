@@ -32,6 +32,7 @@ public abstract class CasterKit : CharacterKit
         _nextShot = Time.time + Def[SkillSlot.Attack].duration / speed;
         _lastShot = Time.time;
         FaceAim();
+        if (Skills.Figure) Skills.Figure.Strike(true);
         FireBasic();
     }
 

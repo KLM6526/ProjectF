@@ -25,6 +25,7 @@ public class PlayerSkills : NetworkBehaviour
     PlayerHealth _health;
 
     public KitDef Kit => kit;
+    public ArenaFighterVisual Figure { get; private set; }
     /// <summary>The E slot is the dash upgrade tree for this character (bear).</summary>
     bool EIsDash => kit && kit.eSlotIsDash;
     /// <summary>Slot waiting for a route choice (owner UI), or null.</summary>
@@ -87,6 +88,7 @@ public class PlayerSkills : NetworkBehaviour
 
     public override void OnStartClient()
     {
+        if (kit) Figure = ArenaFighterVisual.Attach(this);
         if (!IsOwner) return;
         var a = InputSystem.actions;
         _q = a.FindAction("Player/SkillQ");
@@ -174,6 +176,7 @@ public class PlayerSkills : NetworkBehaviour
         if (slot == SkillSlot.Attack || Rank(slot) == 0 || CooldownLeft(slot) > 0f || !_kit) return false;
         if (_health && !_health.IsAlive) return false;
         if (!_kit.Cast(slot)) return false;
+        if (Figure) Figure.Cast(slot);
         _readyAt[(int)slot] = Time.time + Cooldown(slot);
         return true;
     }

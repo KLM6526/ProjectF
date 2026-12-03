@@ -38,6 +38,7 @@ public class FoxKit : CasterKit
 
     protected override void FireBasic()
     {
+        Fx.Play(FxEvent.FoxBlade, Muzzle);
         var d = Def[SkillSlot.Attack];
         bool guided = Skills.Route(SkillSlot.Attack) == 1;
         FireAt(Muzzle, guided ? (byte)1 : (byte)0, guided ? StrongHoming : WeakHoming, d.range);
@@ -192,12 +193,9 @@ public class FoxKit : CasterKit
     {
         Vector3 from = transform.position;
         Vector3 dir = Motor.WishDir.sqrMagnitude > 0.01f ? Motor.WishDir.normalized : -transform.forward;
-        Vector3 to = from + dir * d.range;
-        to.x = Mathf.Clamp(to.x, -28f, 28f); // stay inside the arena walls
-        to.z = Mathf.Clamp(to.z, -28f, 28f);
-        Motor.Teleport(to);
+        Motor.BlinkOnFooting(dir,d.range);
         Motor.GrantIFrames(0.3f);
-        Fx.Play(FxEvent.PerfectDodge, from);
+        Fx.Play(FxEvent.PerfectDodge, from, sound: FxEvent.FoxDash);
         if (Skills.Route(SkillSlot.E) == 2)
         {
             _clonePos = from;

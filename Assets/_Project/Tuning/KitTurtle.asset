@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitTurtle
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uAC70\uBD81"
+  portrait: {fileID: 21300000, guid: a3deb33d25f06f241bed1de5c80e1193, type: 3}
+  turnaround: {fileID: 2800000, guid: c73bc5c9586a77b4daa2647e823f534f, type: 3}
   role: 1
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -35,7 +37,7 @@ MonoBehaviour:
     range: 3.5
     duration: 0
     amount: 5
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f464dbe1a6eb54ec997512f631d64d6e, type: 3}
   - name: "\uBB3C\uC758 \uBCBD"
     description: "\uC804\uBC29 6m \uBCBD 6\uCD08: \uC801 \uD22C\uC0AC\uCCB4 \uCC28\uB2E8,
       \uD1B5\uACFC\uD55C \uC801 \uB454\uD654"
@@ -52,7 +54,7 @@ MonoBehaviour:
     range: 6
     duration: 6
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ead0c9e39da956d797ef1eb8b769c272, type: 3}
   - name: "\uBCF4\uD638 \uAC70\uD488"
     description: "\uC870\uC900\uD55C \uC544\uAD70(\uC5C6\uC73C\uBA74 \uC790\uC2E0)\uC5D0\uAC8C
       \uBCF4\uD638\uB9C9"
@@ -69,7 +71,7 @@ MonoBehaviour:
     range: 20
     duration: 8
     amount: 40
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9b407728d04052e0aae7beabae549cff, type: 3}
   - name: "\uB4F1\uAECD\uC9C8 \uC6B8\uB9BC"
     description: "10m \uB3C4\uBC1C 5\uCD08, \uC790\uC2E0 \uBC1B\uB294 \uD53C\uD574
       20% \uAC10\uC18C"
@@ -86,7 +88,7 @@ MonoBehaviour:
     range: 10
     duration: 5
     amount: 0.8
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 56c0df3389be514fa964ddfbb63bde2d, type: 3}
   - name: "\uC2EC\uD574\uC758 \uACB0\uACC4"
     description: "\uBC18\uACBD 8m \uB3D4 8\uCD08: \uC548\uC758 \uC544\uAD70 \uBC1B\uB294
       \uD53C\uD574 50% \uAC10\uC18C + \uC9C0\uC18D \uD68C\uBCF5"
@@ -103,4 +105,4 @@ MonoBehaviour:
     range: 8
     duration: 8
     amount: 12
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4d81b8e3380e544981449f04b8ab4864, type: 3}

@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: KitHawk
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uB9E4"
+  portrait: {fileID: 21300000, guid: 35af8eeeffd6c9d42841e9c3e266791f, type: 3}
+  turnaround: {fileID: 2800000, guid: 3570fe35ec956b240bc662db1a4640eb, type: 3}
+  role: 0
+  eSlotIsDash: 0
+  reviveSpeed: 1
   skills:
   - name: "\uC18C\uCD1D"
     description: "\uC5F0\uC0AC, \uD0C4\uCC3D 30, \uC6B0\uD074\uB9AD \uC90C"
@@ -28,7 +33,7 @@ MonoBehaviour:
     range: 90
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 50124a5af83557808a5e0652abe123ec, type: 3}
   - name: "\uAD00\uD1B5\uD0C4"
     description: "\uC77C\uC9C1\uC120 \uAD00\uD1B5 \uC0AC\uACA9"
     routeA:
@@ -42,7 +47,7 @@ MonoBehaviour:
     range: 80
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: cbd17998f3ff519c83887e54b5b0bf7f, type: 3}
   - name: "\uBE44\uC0C1"
     description: "\uC218\uC9C1 \uB3C4\uC57D \uD6C4 \uCCB4\uACF5, \uACF5\uC911 \uC0AC\uACA9"
     routeA:
@@ -57,7 +62,7 @@ MonoBehaviour:
     range: 3
     duration: 2
     amount: 12
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1bd4d77411855b8fb11654608fab8d62, type: 3}
   - name: "\uD45C\uC2DD\uD0C4"
     description: "\uB300\uC0C1\uC774 \uBC1B\uB294 \uD53C\uD574 +15%"
     routeA:
@@ -71,7 +76,7 @@ MonoBehaviour:
     range: 3.5
     duration: 6
     amount: 0.15
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 12245fce8ff85e548f7c340cff93ab9b, type: 3}
   - name: "\uD3ED\uD48D \uC0AC\uACA9"
     description: "\uC9C0\uC815 \uC9C0\uC5ED\uC5D0 5\uCD08\uAC04 \uD0C4\uB9C9"
     routeA:
@@ -86,4 +91,4 @@ MonoBehaviour:
     range: 6
     duration: 5
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b9a3d5d2e2c35ce189081874042be618, type: 3}

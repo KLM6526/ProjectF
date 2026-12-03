@@ -1,0 +1,82 @@
+[
+  {
+    "key": "wolf",
+    "path": "Characters/Wolf/CON_Wolf_Concept_01.png",
+    "width": 2048,
+    "height": 2048,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-601c95fe-f08c-452a-9f7d-98b26d038fa8.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset: CON_Wolf_Concept_01.png. Square 2048x2048 character concept sheet. Anthropomorphic wolf martial artist, athletic lean build, plantigrade human-like legs, fluffy tail, tall pointed ears, blue-gray fur with white chest and muzzle, sleeveless wrapped martial arts outfit with teal accent cloth, large clawed gauntlets on both hands. Full body front view and three-quarter view side by side of the SAME character, color palette swatches at bottom, neutral gray background. Large readable clean silhouettes, complete feet and ears visible, no text, no watermarks, no other characters, no ground cast shadows. Original design only."
+  },
+  {
+    "key": "wolf_turn",
+    "path": "Characters/Wolf/CON_Wolf_Turnaround.png",
+    "width": 2048,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-b1f775a7-580b-4442-bff7-78ad4c0539e4.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: identity-preserve. Input image: reference design for the SAME wolf, preserve outfit, head, tail, fur colors, gauntlets and anatomy. Produce a 2048x1024 2:1 wide orthographic turnaround sheet: exactly 3 views front / exact right side / back left-to-right. A-pose arms 45 degrees down with hands separated from hips, neutral expression, plantigrade human-like legs with heels touching floor. All three views same height and proportions, aligned tops of ears and soles along identical horizontal lines. Plain white background, flat even lighting, no cast shadows, no perspective, no palette swatches, no text. Entire body and tail in each cell, generous separation. This is an accurate modeler reference, no dynamic pose."
+  },
+  {
+    "key": "guardian",
+    "path": "Characters/Guardian/CON_Guardian_Concept_01.png",
+    "width": 2048,
+    "height": 2048,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-16bef44f-ed29-4b7c-8e44-2e1dd3237395.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Create a 2048x2048 concept sheet of a giant ancient stone guardian statue shaped like a hunched bear-like totem beast, rooted in place, massive blocky torso, two heavy stone arms hanging all the way down to the ground, glowing CYAN crystal core embedded very LOW on the front of the torso at 1.2m from the ground, large core diameter 1.2m, moss and carved runes on gray stone. Guardian total height about 5m, torso4mx4m, both arms detachable at shoulders. Front and three-quarter full body views side by side of the SAME design, small 1.8m human silhouette next to each as a scale indicator, gray background. Arms and core attackable from ground 0-3m. No captions, no watermark. Bold simple blocky production-friendly anatomy, separate arms and core clearly readable."
+  },
+  {
+    "key": "guardian_break",
+    "path": "Characters/Guardian/CON_Guardian_PartBreak_01.png",
+    "width": 2048,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-0baf4a2c-f076-4667-bc50-31beb6b3b3c9.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: identity-preserve. Input image is reference guardian design, preserve same stone bear totem torso, moss, runes, ground-length arms. Produce a 2048x1024 wide 2:1 production sheet with exactly 3 orthographic front views in a single horizontal row, aligned same scale and height: LEFT fully intact boss with both arms and glowing cyan core; MIDDLE same boss with its left arm (viewer right) broken completely off at shoulder, stump and broken rubble near ground, core still glows; RIGHT same boss with both arms intact but core shattered with empty dark crystal cavity and ALL core cyan light extinguished. Keep core low at pelvis 1.2m above ground, guardian total height5m, core1.2m diameter. Flat gray background, no extra closeups, no lower row, no captions, no text, no human silhouettes."
+  },
+  {
+    "key": "arena",
+    "path": "Maps/Arena/CON_Arena_01.png",
+    "width": 1920,
+    "height": 1080,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-7dc1cb37-b392-4709-983c-f47cdab82785.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. 1920x1080 landscape environment concept for a circular ancient temple courtyard combat arena about 60 meters wide, cracked stone floor tiles with carved rune circles, exactly four thick stone pillars 2x4x2 meters around the center at radius12m, overgrown moss and roots around edges, low stone walls on edge, dusk sky warm orange light, a giant 5m stone bear-like guardian with low cyan core at central north position, player entrance in south foreground. Top-down three-quarter camera angle from south, complete round arena readable. Broad unobstructed combat floor and four clearly spaced pillars, saturated teal shadows warm light, no text, no labels, no other buildings inside arena."
+  },
+  {
+    "key": "floor",
+    "path": "Maps/Arena/TEX_ArenaFloor_01.png",
+    "width": 1024,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-76e89e65-0150-4415-8129-e047e9fc11d8.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Game BASE COLOR texture TEX_ArenaFloor_01.png 1024x1024. Seamless tileable top-down orthographic flat texture of large cracked ancient temple stone floor slabs in muted warm gray, irregular polygonal blocks with a few thin fissures, subtle moss only in cracks. Hand-painted simple color planes. Equal visual density everywhere. No light direction, no baked lighting, no shadows, no vignette, no border, no perspective. LEFT/RIGHT and TOP/BOTTOM edges must tile perfectly, continuous matching stone shapes crossing edges. Not a scene, only the uniform material. Do not include circular emblems."
+  },
+  {
+    "key": "pillar",
+    "path": "Maps/Arena/TEX_ArenaPillar_01.png",
+    "width": 1024,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-8adeeb82-0931-487d-a35b-73e1f9780d27.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Game BASE COLOR texture TEX_ArenaPillar_01.png 1024x1024. Seamless tileable front-on orthographic flat texture of large gray stone masonry with a few small carved abstract geometric runes, stacked rectangular pillar stones, restrained desaturated gray-green palette. Hand-painted simple broad flat surfaces. Rune marks are dark recess marks and do NOT emit light. No baked lighting, no shadows, no bevel illumination, no border, no perspective. All four edges match seamlessly upon repetition, even material appearance."
+  },
+  {
+    "key": "wall",
+    "path": "Maps/Arena/TEX_ArenaWall_01.png",
+    "width": 1024,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-3ee05eec-b11d-429b-8aea-74ee6bad5ed3.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Game BASE COLOR texture TEX_ArenaWall_01.png 1024x1024. Seamless tileable front-on orthographic flat texture of thick old temple perimeter wall masonry, horizontal courses of chunky uneven gray stones with simple chipped corners and subtle moss in mortar, slightly cooler and darker than floor. Hand-painted simple flat color planes. No baked lighting, no cast shadows, no specular highlights, no vignette, no border, no perspective. LEFT/RIGHT and TOP/BOTTOM edges connect perfectly, uniform visual density."
+  },
+  {
+    "key": "moss",
+    "path": "Maps/Arena/DEC_Moss_01.png",
+    "width": 1024,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-b039060c-281d-44e9-a253-9e5bef56e63f.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset DEC_Moss_01.png square1024x1024 transparent RGBA texture for a ground decal in a game. Single irregular spreading patch of soft lush moss, olive and saturated green clumps, hand-painted broad simple strokes, viewed perfectly top-down flat orthographic. Roughly circular asymmetric coverage 80 percent of canvas, small separate tufts around edges, edges feather softly into actual transparent alpha. Only moss with no soil, no ground, no stones, no shadows, no background, no checkerboard baked in, no text."
+  },
+  {
+    "key": "crack",
+    "path": "Maps/Arena/DEC_Crack_01.png",
+    "width": 1024,
+    "height": 1024,
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-150fb69a-70f6-437b-8fc2-f1311220ec83.png",
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset DEC_Crack_01.png square1024x1024 transparent RGBA ground decal. Single branching network of dark charcoal cracks in stone radiating from a small fractured center, tapered angular fissures thinner towards ends, hand-painted crisp chunky style. Top-down orthographic flat view, no substrate or stone fill: transparent everywhere except the branching cracks and very narrow gray edge chips. Occupy80percent canvas, all outer canvas edges completely transparent. No light direction, no cast shadows, no background, no text, no checkerboard baked in."
+  }
+]

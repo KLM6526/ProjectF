@@ -222,9 +222,9 @@ public class SharkKit : CharacterKit
         Vector3 at = lockOn && lockOn.Target ? lockOn.Target.transform.position : AimPoint(d.range);
         if (Vector3.Distance(at, transform.position) > d.range) at = AimPoint(d.range);
         Hud.Banner("메갈로돈");
-        Fx.Play(FxEvent.Telegraph, new Vector3(at.x, 0.1f, at.z), Flat, 8f);
+        Fx.Play(FxEvent.Telegraph, GroundSurface(at) + Vector3.up * 0.1f, Flat, 8f);
         yield return new WaitForSeconds(0.6f);
-        Fx.Play(FxEvent.Slam, new Vector3(at.x, 0.1f, at.z), Flat, 8f);
+        Fx.Play(FxEvent.Slam, GroundSurface(at) + Vector3.up * 0.1f, Flat, 8f);
         Shake(1.2f);
         HitSphere(at, 4f, SkillSlot.Ult, 1, 1.2f);
     }

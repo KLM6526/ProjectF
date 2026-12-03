@@ -1,0 +1,232 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "file": "BGM_Boss_Loop_01.wav",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_seconds": 108.0,
+      "peak_dbfs": -4.437,
+      "rms_dbfs": -18.477,
+      "sha256": "8a61ffada7cce3484635d68b379d74674cbf69c42b98feeafd31bd4d58053096"
+    },
+    {
+      "file": "SFX_Boss_Slam_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.15,
+      "peak_dbfs": -1.012,
+      "rms_dbfs": -20.283,
+      "sha256": "3bd5dd6e9ea9cef28972ba28a1297d18c8109023f854d078cce32226ca70b36c"
+    },
+    {
+      "file": "SFX_Boss_Slam_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.15,
+      "peak_dbfs": -1.012,
+      "rms_dbfs": -20.66,
+      "sha256": "ad1dbb31ce4262912aa46a8dce0f5760efc40d55688cfa4aee4a952306ec438b"
+    },
+    {
+      "file": "SFX_Boss_Stomp_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.78,
+      "peak_dbfs": -1.412,
+      "rms_dbfs": -20.377,
+      "sha256": "166ccf16294835a64514511d89c45e0a98b673be94d912f78360ef784525c1df"
+    },
+    {
+      "file": "SFX_Boss_Stomp_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.78,
+      "peak_dbfs": -1.412,
+      "rms_dbfs": -19.922,
+      "sha256": "40d3638c1fbc628fc75730475e22cb2a743c713730a2ea878b296a2d42a367a1"
+    },
+    {
+      "file": "SFX_Boss_Telegraph_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.72,
+      "peak_dbfs": -2.854,
+      "rms_dbfs": -18.424,
+      "sha256": "e56554f50eeb0c4aa42731eb04bd8bf1153ef088b48288be889583414455e38e"
+    },
+    {
+      "file": "SFX_Dash_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.26,
+      "peak_dbfs": -3.742,
+      "rms_dbfs": -19.631,
+      "sha256": "d8cdcc837b33e7a7c3c9641d4c15615215fc34edb4b34462cdd1d4fa876faa82"
+    },
+    {
+      "file": "SFX_Dash_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.26,
+      "peak_dbfs": -3.742,
+      "rms_dbfs": -20.245,
+      "sha256": "1b8217276f4da98f194b6e8d109ad29770f9892b12e35a368360d0cb8b478f16"
+    },
+    {
+      "file": "SFX_Hit_Heavy_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.52,
+      "peak_dbfs": -1.111,
+      "rms_dbfs": -19.088,
+      "sha256": "fca83d295481b30242459fd34575d1f3bd201b9eeccf7eda226bb5a184bbc2ed"
+    },
+    {
+      "file": "SFX_Hit_Heavy_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.52,
+      "peak_dbfs": -1.111,
+      "rms_dbfs": -18.889,
+      "sha256": "8dd363a18fa35b40b6c156b758e4484a5fd701d2d6442d6caf63eb2291439f8c"
+    },
+    {
+      "file": "SFX_Hit_Heavy_03.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.52,
+      "peak_dbfs": -1.111,
+      "rms_dbfs": -19.695,
+      "sha256": "4b748fcfba03918168b65f4811207da836b3f5c2845f61a9e1e977072dabb456"
+    },
+    {
+      "file": "SFX_Hit_Light_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.32,
+      "peak_dbfs": -1.619,
+      "rms_dbfs": -15.89,
+      "sha256": "48b14be6d92c5771605726a30fcfa272951272c15eb4731ff07dc9f5522bddd5"
+    },
+    {
+      "file": "SFX_Hit_Light_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.32,
+      "peak_dbfs": -1.619,
+      "rms_dbfs": -15.908,
+      "sha256": "b8f74a4c3e3264a6838e44312a20b8d8323e475013a113763c7590483983fffb"
+    },
+    {
+      "file": "SFX_Hit_Light_03.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.32,
+      "peak_dbfs": -1.619,
+      "rms_dbfs": -17.33,
+      "sha256": "cd847f8ea796b44ceb93cc196c131823273781605544a385efffd8103734e638"
+    },
+    {
+      "file": "SFX_PartBreak_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.12,
+      "peak_dbfs": -1.111,
+      "rms_dbfs": -18.516,
+      "sha256": "d9bff8272db1ffab86759c4e171602ffcd6b1f733098322b7801f43066b468d3"
+    },
+    {
+      "file": "SFX_PartBreak_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.12,
+      "peak_dbfs": -1.111,
+      "rms_dbfs": -19.159,
+      "sha256": "ea5607f007b68226963281231c3f449b06d125a35aa19647e8f7adf5895eb6b0"
+    },
+    {
+      "file": "SFX_PerfectDodge_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.48,
+      "peak_dbfs": -3.098,
+      "rms_dbfs": -18.821,
+      "sha256": "e079f2df0b118a2eee8d624a1283d5a2660aa37fc82a1acb9c5e0088fc836d00"
+    },
+    {
+      "file": "SFX_Player_Hurt_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.38,
+      "peak_dbfs": -2.384,
+      "rms_dbfs": -18.291,
+      "sha256": "d9436c85a424b791feeaf382053db0f95021b7b3f28f851ccd3ba55efac6691c"
+    },
+    {
+      "file": "SFX_Player_Hurt_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.38,
+      "peak_dbfs": -2.384,
+      "rms_dbfs": -19.469,
+      "sha256": "df9c07ef23ceb0d15a6704ba38d69351e9104f24731a487855ae0bbe6dcb8b87"
+    },
+    {
+      "file": "SFX_Swing_Heavy_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.4,
+      "peak_dbfs": -2.499,
+      "rms_dbfs": -18.375,
+      "sha256": "c9e9be70d2fcf3828aa785996d8a56b333e8b82ddc598d9ef4ab53441431ac56"
+    },
+    {
+      "file": "SFX_Swing_Heavy_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.4,
+      "peak_dbfs": -2.499,
+      "rms_dbfs": -19.414,
+      "sha256": "d522c11e43e0479e21915cb47b64a0029ce9166fa8b983ac9bf5150f2ac8fdc5"
+    },
+    {
+      "file": "SFX_Swing_Heavy_03.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.4,
+      "peak_dbfs": -2.499,
+      "rms_dbfs": -18.582,
+      "sha256": "1c2130cb3034134ddb1856693adf82f4bffe8583df395e7cb93619b5c9dbb5a7"
+    },
+    {
+      "file": "SFX_Swing_Light_01.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.24,
+      "peak_dbfs": -3.479,
+      "rms_dbfs": -19.399,
+      "sha256": "ff4fe348c2bb5d4b27b4543c5ae9a6ff228f7008b5fa2296e8bc0ef2f209f7b5"
+    },
+    {
+      "file": "SFX_Swing_Light_02.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.24,
+      "peak_dbfs": -3.479,
+      "rms_dbfs": -20.712,
+      "sha256": "4bb461a8eee5e328a4c8e7edf513f14c4246cf4aef2d397a072729688dda1474"
+    },
+    {
+      "file": "SFX_Swing_Light_03.wav",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.24,
+      "peak_dbfs": -3.479,
+      "rms_dbfs": -18.892,
+      "sha256": "0333cd34f588fef13d36f487168e597b25266c61fdaa032609621290f1743554"
+    }
+  ],
+  "bgm_loop_seconds": 108,
+  "audition": "Not auditioned in game; numerical format, signal, and seam checks only"
+}

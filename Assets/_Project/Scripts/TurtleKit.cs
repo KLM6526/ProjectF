@@ -318,7 +318,7 @@ public class TurtleKit : CharacterKit
         for (float x = 2f; x <= d.range; x += 1.5f)
         {
             Vector3 at = from + dir * x;
-            Fx.Play(FxEvent.Stomp, new Vector3(at.x, 0.1f, at.z), Flat, WaveWidth);
+            Fx.Play(FxEvent.Stomp, GroundSurface(at) + Vector3.up * 0.1f, Flat, WaveWidth);
             HitSphere(at, WaveWidth * 0.5f, SkillSlot.Ult, 1, 0.4f, once);
             yield return new WaitForSeconds(0.06f);
         }

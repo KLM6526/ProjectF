@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitDragon
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uC6A9"
+  portrait: {fileID: 21300000, guid: fba6f3516fb1679419b27e71c3320336, type: 3}
+  turnaround: {fileID: 2800000, guid: 66874d01193f4be418e0b4aff273198f, type: 3}
   role: 1
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -32,7 +34,7 @@ MonoBehaviour:
     range: 3
     duration: 0
     amount: 4
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f2a22ff9fd63567bbf184369dad57c36, type: 3}
   - name: "\uD654\uC5FC \uC228\uACB0"
     description: "\uC804\uBC29 \uBD80\uCC44\uAF34 \uBE0C\uB808\uC2A4 2\uCD08. \uC5F4\uAE30
       50 \uC774\uC0C1\uC774\uBA74 \uC18C\uBAA8\uD558\uACE0 \uD53C\uD574 2\uBC30"
@@ -48,7 +50,7 @@ MonoBehaviour:
     range: 12
     duration: 2
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0a873238e0a151ce9134a16f3fc2f35e, type: 3}
   - name: "\uB0A0\uAC1C \uAC10\uC2F8\uAE30"
     description: "2\uCD08 \uC804\uBC29\uC704 \uD53C\uD574 60% \uAC10\uC18C, \uB9C9\uC740
       \uD53C\uD574\uB9CC\uD07C \uC5F4\uAE30"
@@ -65,7 +67,7 @@ MonoBehaviour:
     range: 0
     duration: 2
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c7b8d6b96ec7511b8c5497bc44ae822f, type: 3}
   - name: "\uC6A9\uC758 \uC704\uC555"
     description: "10m \uB3C4\uBC1C 4\uCD08"
     routeA:
@@ -81,7 +83,7 @@ MonoBehaviour:
     range: 10
     duration: 4
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 10da767a938555158043928bc290858c, type: 3}
   - name: "\uC6A9\uD654"
     description: "8\uCD08 \uC6A9 \uD615\uD0DC: HP 30% \uD68C\uBCF5, \uAE30\uBCF8
       \uACF5\uACA9\uC774 \uBE0C\uB808\uC2A4, \uBC1B\uB294 \uD53C\uD574 50% \uAC10\uC18C"
@@ -98,4 +100,4 @@ MonoBehaviour:
     range: 10
     duration: 8
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fbc062ad79df56ebbcfc839397a487d3, type: 3}

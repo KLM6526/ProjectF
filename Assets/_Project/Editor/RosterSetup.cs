@@ -50,6 +50,7 @@ static class RosterSetup
 
     static readonly Spec[] Specs =
     {
+        MothSpec(),
         new()
         {
             key = "Bear", name = "곰", role = Role.Tank, color = new Color(0.45f, 0.3f, 0.2f), kit = typeof(BearKit),
@@ -73,8 +74,8 @@ static class RosterSetup
             skills = () => new[]
             {
                 S("앞발 콤보", "2타 콤보. 우클릭: 방패 전개(정면 피해 70% 감소, 스태미나 소모)", "파수꾼", "방패 전개 중에도 공격 가능, 막은 직후 공격 강화", "분쇄", "2타째가 지면 강타: 범위 피해 + 큰 경직치", 0f, 0f, 3f),
-                S("방패 돌진", "방패 전개 중 대시하면 5m 돌진, 부딪힌 적 기절 (Space, 강화 Ctrl+Space)", "밀쳐내기", "돌진 끝에 주변 잡몹을 밀쳐내고 기절", "철벽", "방패 돌진 대신 방패 전개로 막는 양 1.5배", 8f, 30f, 5f, 0.3f, 3f),
                 S("도발 포효", "8m 안 적 도발, 보스 어그로 4초 고정", "수호의 포효", "주변 아군에게 보호막 (최대 HP 15%)", "분노", "도발 중 받은 피해에 비례해 공격력 증가", 12f, 0f, 8f, 4f, 0.15f),
+                S("방패 돌진", "방패 전개 중 대시하면 5m 돌진, 부딪힌 적 기절 (Space, 강화 Ctrl+Space)", "밀쳐내기", "돌진 끝에 주변 잡몹을 밀쳐내고 기절", "철벽", "방패 돌진 대신 방패 전개로 막는 양 1.5배", 8f, 30f, 5f, 0.3f, 3f),
                 S("붙잡기", "잡몹을 붙잡아 내던져 범위 피해, 보스에게는 강한 할퀴기", "내던지기", "던진 잡몹의 착지점에 범위 기절", "곰의 포옹", "붙잡는 동안 받는 피해 50% 감소 + HP 회복", 12f, 60f, 2.5f, 1f, 3f),
                 S("대지의 수호자", "8초 동안 받는 피해 50% 감소", "수호신", "주변 아군도 받는 피해 30% 감소", "폭주", "피해 감소 대신 모든 공격에 충격파", 70f, 25f, 10f, 8f, 0.5f),
             },
@@ -524,6 +525,32 @@ static class RosterSetup
         },
     };
 
+    static Spec MothSpec() => new()
+    {
+        key = "Moth", name = "월광 나방", role = Role.Healer,
+        color = new Color(.43f, .40f, .68f), kit = typeof(MothKit), maxHp = 145f,
+        skills = () => new[]
+        {
+            S("초승침", "조준한 부위에 달빛침을 꽂아 8초간 인분을 최대 3개 남긴다.",
+                "겹날개", "같은 부위에 두 번 연속 명중하면 인분이 3개 쌓인다.",
+                "꿀이슬", "명중한 부위 주변의 아군을 조금 회복한다.", 0, 19, 34, .39f, 6),
+            S("월흔 파열", "가장 최근에 표식한 부위를 다시 타격한다. 인분을 모두 소모해 개수당 피해가 증가한다. 표식이 없으면 조준 지점에서 폭발한다.",
+                "메아리", "인분을 소모하면 잠시 후 그 자리에 작은 폭발이 한 번 더 일어난다.",
+                "달샘", "인분을 소모한 지점에서 주변 아군을 회복한다.", 6, 34, 36, .33f, 14),
+            S("비단 도약", "이동 방향으로 짧게 활공한다. 출발 순간 피격을 회피한다.",
+                "긴 항해", "활공 거리가 3m 늘어나고 회피 시간이 길어진다.",
+                "인분 꼬리", "출발 지점에 남은 인분이 아군을 즉시 회복한다.", 8, 0, 7, .32f, 21),
+            S("포근한 인분", "시전자 주위에 회복 인분을 세 번 뿌린다. 아군 영웅과 AI 모두 회복한다.",
+                "넓은 날개", "회복 반경이 2m 늘어나고 회복량이 증가한다.",
+                "화분폭풍", "각 회복 파동이 같은 범위의 적에게도 피해를 준다.", 12, 12, 6, .62f, 14),
+            S("월식 궤도", "표식 또는 조준 지점에 달 두 개가 차례로 떨어진 뒤 광선이 해당 지점을 꿰뚫는다.",
+                "삼중 궤도", "마지막 광선에 앞서 세 번째 달이 떨어진다.",
+                "은빛 보호", "달이 떨어질 때마다 궤도 안 아군도 회복한다.", 40, 68, 38, .42f, 16)
+        }
+    };
+
+    public static NetworkObject BuildMoth(AugmentLibrary augments) => Setup(MothSpec(), augments);
+
     /// <summary>Builds or updates every roster character; returns prefabs by roster key.</summary>
     public static Dictionary<string, NetworkObject> Run(AugmentLibrary augments)
     {
@@ -612,3 +639,4 @@ static class RosterSetup
         UnityEngine.Object.DestroyImmediate(go);
     }
 }
+

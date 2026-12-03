@@ -13,6 +13,7 @@ public class Hud : MonoBehaviour
     public int layoutVersion;
 
     [SerializeField] RectTransform playerHpFill, staminaFill, bossHpFill, xpFill;
+    [SerializeField] Text guardianHealth, guardianStamina;
     [SerializeField] Text levelText, phaseText;
     [SerializeField] GameObject bossBar;
     [SerializeField] RectTransform partRow;
@@ -25,6 +26,7 @@ public class Hud : MonoBehaviour
     [SerializeField] Text[] slotNames = new Text[5];
     [SerializeField] Text[] slotRanks = new Text[5];
     [SerializeField] RectTransform[] slotCooldowns = new RectTransform[5];
+    [SerializeField] Image[] slotIcons = new Image[5];
     [SerializeField] GameObject[] slotPlus = new GameObject[5];
     [SerializeField] Text pointsText;
     [SerializeField] GameObject routePanel;
@@ -41,7 +43,11 @@ public class Hud : MonoBehaviour
     [SerializeField] GameObject resultPanel;
     [SerializeField] Text resultText;
 
-    static readonly string[] SlotKeys = { "좌클릭", "Q", "E", "C", "F" };
+    static readonly string[] SlotActions = { "Attack", "SkillQ", "SkillE", "SkillC", "Ultimate", "Dash" };
+    readonly string[] _slotKeys = new string[6];
+    bool _bindingsOpen;
+    Canvas _canvas;
+    int _lastHealth = -1, _lastMaxHealth = -1, _lastStamina = -1;
     static readonly Color[] RarityColors = { Color.white, new(0.4f, 0.75f, 1f), new(1f, 0.7f, 0.25f) };
 
     static Hud _instance;
@@ -52,6 +58,7 @@ public class Hud : MonoBehaviour
     PlayerSkills _skills;
     PlayerAugments _augments;
     RifleWeapon _rifle;
+    WeaponReticle _weaponReticle;
     CharacterKit _kit;
     LockOn _lockOn;
     Boss _boss;
@@ -61,10 +68,13 @@ public class Hud : MonoBehaviour
     void Awake()
     {
         _instance = this;
+        _canvas = GetComponent<Canvas>();
         banner.text = "";
         partIconTemplate.gameObject.SetActive(false);
         resultPanel.SetActive(false);
     }
+
+    void Start() => RefreshKeys();
 
     void OnDestroy()
     {
@@ -88,6 +98,15 @@ public class Hud : MonoBehaviour
 
     void LateUpdate()
     {
+        var match = GuardianMatch.Instance;
+        bool guardianScene = gameObject.scene.name == GuardianFrontEnd.Foundry || gameObject.scene.name == GuardianFrontEnd.Ruins;
+        if (guardianScene)
+        {
+            if (_bindingsOpen && !KeyBindingsMenu.IsOpen) RefreshKeys();
+            _bindingsOpen = KeyBindingsMenu.IsOpen;
+            _canvas.enabled = match && match.Active && !_bindingsOpen;
+            if (!_canvas.enabled) return;
+        }
         if (_me != PlayerHealth.Local)
         {
             _me = PlayerHealth.Local;
@@ -102,10 +121,17 @@ public class Hud : MonoBehaviour
         {
             SetFill(playerHpFill, _me.Hp / _me.MaxHp);
             SetFill(staminaFill, _motor.Stamina / _motor.MaxStamina);
+            if (guardianHealth)
+            {
+                int hp = Mathf.CeilToInt(_me.Hp), max = Mathf.CeilToInt(_me.MaxHp), stamina = Mathf.FloorToInt(_motor.Stamina);
+                if (hp != _lastHealth || max != _lastMaxHealth) guardianHealth.text = $"체력   {hp} / {max}";
+                if (stamina != _lastStamina) guardianStamina.text = $"기력   {stamina}";
+                _lastHealth = hp; _lastMaxHealth = max; _lastStamina = stamina;
+            }
         }
 
         Run();
-        Boss();
+        if (!match) Boss(); else bossBar.SetActive(false);
         Skills();
         AugmentOffer();
         Team();
@@ -116,12 +142,21 @@ public class Hud : MonoBehaviour
         if (resultPanel.activeSelf && Time.time >= _resultUntil) resultPanel.SetActive(false);
     }
 
+    void RefreshKeys()
+    {
+        for (int i = 0; i < SlotActions.Length; i++)
+        {
+            _slotKeys[i] = KeyBindingsMenu.KeyboardLabel(SlotActions[i]);
+        }
+    }
+
     void Run()
     {
         var run = RunManager.Instance;
         if (!run) return;
         SetFill(xpFill, run.XpToNext > 0 ? (float)run.Xp / run.XpToNext : 1f);
         levelText.text = $"Lv {run.Level}";
+        phaseText.gameObject.SetActive(!GuardianMatch.Instance);
         phaseText.text = run.Phase switch
         {
             RunPhase.Lobby => "LOBBY",
@@ -130,6 +165,7 @@ public class Hud : MonoBehaviour
             RunPhase.Boss => _boss && _boss.IsAwake ? $"GUARDIAN   경직 {_boss.StaggerFraction * 100f:0}%" : "GUARDIAN",
             RunPhase.Victory => "VICTORY",
             RunPhase.Defeat => "DEFEAT",
+            RunPhase.TeamBattle => "TEAM GUARDIAN BATTLE",
             _ => "",
         };
     }
@@ -161,11 +197,20 @@ public class Hud : MonoBehaviour
             if (!has) continue;
             var slot = (SkillSlot)i;
             var def = _skills.Kit[slot];
+            if (slotIcons != null && i < slotIcons.Length && slotIcons[i])
+            {
+                slotIcons[i].sprite = def.icon;
+                slotIcons[i].enabled = def.icon;
+            }
             int rank = _skills.Rank(slot), route = _skills.Route(slot);
             string routeName = route == 1 ? def.routeA.name : route == 2 ? def.routeB.name : null;
-            string key = slot == SkillSlot.E && _skills.Kit.eSlotIsDash ? "Space" : SlotKeys[i];
-            slotNames[i].text = $"{key}  {def.name}" + (routeName != null ? $"\n<color=#8fd3ff>{routeName}</color>" : "");
-            slotRanks[i].text = new string('●', rank) + new string('○', PlayerSkills.MaxRank - rank);
+            string key = _slotKeys[slot == SkillSlot.E && _skills.Kit.eSlotIsDash ? 5 : i];
+            bool team = GuardianMatch.Instance;
+            slotNames[i].text = team ? $"<color=#91e1e4>{key}</color>\n{def.name}" :
+                $"{key}  {def.name}" + (routeName != null ? $"\n<color=#8fd3ff>{routeName}</color>" : "");
+            float left = _skills.CooldownLeft(slot);
+            slotRanks[i].text = team ? (left > 0 ? $"{Mathf.CeilToInt(left)}초" : "준비") :
+                new string('●', rank) + new string('○', PlayerSkills.MaxRank - rank);
             float cd = _skills.Cooldown(slot);
             SetFillY(slotCooldowns[i], slot == SkillSlot.Attack || cd <= 0f ? 0f : _skills.CooldownLeft(slot) / cd);
             // Locked skills (rank 0) read as dark; the basic attack is usable at rank 0.
@@ -211,6 +256,12 @@ public class Hud : MonoBehaviour
 
     void Team()
     {
+        if (GuardianMatch.Instance)
+        {
+            allyText.text = "";
+            statusText.text = "";
+            return;
+        }
         _sb.Clear();
         foreach (var p in PlayerHealth.All)
         {
@@ -248,13 +299,17 @@ public class Hud : MonoBehaviour
     void Weapon()
     {
         crosshair.SetActive(_rifle || (_kit && _kit.ShowsCrosshair));
+        if (_weaponReticle) _weaponReticle.gameObject.SetActive(_rifle);
         if (!_rifle)
         {
             ammoText.text = _kit ? _kit.GaugeText ?? "" : "";
             return;
         }
+        if (!_weaponReticle)
+            _weaponReticle = WeaponReticle.Install(crosshair.transform);
+        _weaponReticle.Display(_rifle);
         var p = _rifle.Profile;
-        ammoText.text = _rifle.Reloading ? $"{p.name}  재장전..." :
+        ammoText.text = _rifle.Reloading ? $"장전 중  {Mathf.CeilToInt(_rifle.ReloadProgress*100f)}%   {_rifle.Ammo} / {_rifle.MagazineSize}" :
             p.magazine > 0 ? $"{p.name}  {_rifle.Ammo} / {_rifle.MagazineSize}" : $"{p.name}  ∞";
     }
 

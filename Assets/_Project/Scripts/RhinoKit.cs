@@ -121,7 +121,7 @@ public class RhinoKit : CharacterKit
         for (float x = 2f; x <= reach; x += 1.5f)
         {
             Vector3 at = from + dir * x;
-            Fx.Play(FxEvent.Stomp, new Vector3(at.x, 0.1f, at.z), Flat, 2f);
+            Fx.Play(FxEvent.Stomp, GroundSurface(at) + Vector3.up * 0.1f, Flat, 2f);
             HitSphere(at, 1.3f, SkillSlot.Attack, 5, 0.2f, once);
             yield return new WaitForSeconds(0.05f);
         }

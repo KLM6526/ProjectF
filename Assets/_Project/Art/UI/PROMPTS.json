@@ -1,0 +1,44 @@
+{
+  "UI_BarFrame_Player": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset type: isolated grayscale game HUD player health bar frame PNG. Required final canvas exactly 512x64 pixels (8:1). A single long horizontal empty frame, very crisp bold polygonal stone-like ends with subtle claw motif only within 48 pixels of the left and right ends. Two straight thin parallel horizontal borders joining the ends. Central bar interior completely transparent for runtime fill. Frame and decorations white/light gray only; override saturated colors with strictly grayscale. No midspan ornaments, no text, numbers, icon, fill, backdrop, drop shadow, checkerboard or mockup. Transparent alpha background, safe border 2 pixels, clean orthographic flat UI asset, symmetric ends, 9-slice compatible with 48 pixel left/right borders and 14 pixel top/bottom borders. Exactly one asset.",
+    "source": "Sources~/UI_BarFrame_Player_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_BarFrame_Boss": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset type: game UI boss health bar border, a single isolated transparent grayscale sprite. Final target 1024x64 pixels, aspect 16:1, draw an extremely long thin horizontal frame centered on the canvas. Two thin straight stone/silver horizontal borders, angular tiny end caps, one very small faceted diamond rune at exact center of upper border as the sole center ornament. All ornament confined within total 64px height at 1024px width. Empty interior and all backdrop fully transparent alpha, white/light gray only overriding the saturated palette, no health fill, no writing, no texture background, no glow, no drop shadow, no colored pixels, no mockup. Strong readable straight silhouette for ancient stone guardian boss. Place the frame across the entire width and minimize blank padding. Exactly one asset.",
+    "source": "Sources~/UI_BarFrame_Boss_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_Icon_Part_Arm": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset type: game UI icon, UI_Icon_Part_Arm. Final target square 128x128 pixels. A single intact ancient guardian stone arm shown as a chunky hanging forearm ending in a closed blocky fist, shoulder at top-left, fist toward bottom-right. White/light grayscale only, overriding the saturated palette; two-value cel shading, a few broad chisel seams. Center the arm with 12% transparent margin on all sides. Bold simple readable silhouette at small scale. Fully transparent alpha background, no border, no badge, no base, no text, no labels, no colored pixels, no cast shadows, no extra objects. Exactly one isolated icon.",
+    "source": "Sources~/UI_Icon_Part_Arm_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_Icon_Part_Arm_Broken": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: precise-object-edit. Asset type: UI_Icon_Part_Arm_Broken, small grayscale game HUD part status icon. Input image is the intact guardian arm and is the edit target. Keep identical arm design, shoulder at top-left and fist at bottom-right, camera, position, scale, grayscale treatment and transparent background. Change only its damage state: break the forearm at its middle with an obvious broad transparent jagged gap, lower fist section displaced slightly down-right, two tiny stone fragments in the gap. Use broad jagged breaks legible after reduction to 128x128. No colored pixels, no added badge, no red cross, no text, no extra objects, no glow. Preserve alpha transparency. Exactly one asset.",
+    "source": "Sources~/UI_Icon_Part_Arm_Broken_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_Icon_Part_Core": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset type: UI_Icon_Part_Core, small grayscale game HUD part status icon. Final target 128x128 pixels. Single intact ancient guardian crystal core: large short faceted hexagonal crystal seen straight-on, set within a chunky broken-square stone collar with simple carved notches. The intact inner crystal is bright white, with bold pale-gray facets but no glow outside silhouette. Collar medium-light gray two-value cel shading. All strictly grayscale overriding the saturated palette. Icon centered in square with 12% transparent margin on each side. Few large readable shapes, no tiny detail. Fully transparent alpha background, no text, badge, border, labels, cast shadows or background. Exactly one isolated game icon.",
+    "source": "Sources~/UI_Icon_Part_Core_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_Icon_Part_Core_Broken": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: precise-object-edit. Asset type: UI_Icon_Part_Core_Broken game HUD part status icon. Input image is the intact crystal core icon edit target. Keep identical outer four-piece stone collar, front camera, centered position, size, proportions and grayscale style. Change ONLY crystal damage: the bright crystal is now split into three dim medium-gray shards separated by two broad jagged transparent gaps, with the top central crystal tip chipped away; no light or glow. Broad fractures must be readable at 128x128. Entire image strictly grayscale, transparent alpha background. Do not add text, red cross, symbols, background, shadow, badge or loose rocks outside silhouette. Exactly one asset.",
+    "source": "Sources~/UI_Icon_Part_Core_Broken_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  },
+  "UI_LockOn_01": {
+    "prompt": "Stylized 3D game art, cel-shaded toon rendering, bold clean silhouette, saturated colors, chunky exaggerated proportions, hand-painted textures, simple readable shapes for a real-time action game.\nUse case: stylized-concept. Asset type: UI_LockOn_01 small 128x128 game lock-on reticle sprite. A pure white minimalist targeting marker made from four bold identical angular chevrons pointing inward, arranged symmetrically at top bottom left right around a generous empty center. Faint short white curved corner segments suggest a broken circle, with 90-degree rotational symmetry. Flat crisp clean vector-like shape, strictly white/grayscale overriding the saturated palette. Center aligned, transparent alpha background and transparent center; 10% safe border. No crosshair line through center, no dot, letters, numbers, texture, shadows, glow, metallic shading, colored pixels or background. Exactly one isolated lock-on reticle.",
+    "source": "Sources~/UI_LockOn_01_Source.png",
+    "mode": "built-in imagegen",
+    "aiGenerated": true
+  }
+}

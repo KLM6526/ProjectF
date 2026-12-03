@@ -58,16 +58,18 @@ public class OwlKit : CharacterKit
             case SkillSlot.Q:
                 if (Skills.Route(SkillSlot.Q) == 2 && AimAlly(d.range, 8f) is var mate && mate != Health)
                 {
-                    Tracer.Draw(Muzzle, mate.transform.position + Vector3.up);
+                    Tracer.DrawWeapon(_rifle.MuzzlePosition, mate.transform.position + Vector3.up, true);
+                    Fx.Play(FxEvent.OwlBolt, _rifle.MuzzlePosition);
                     CmdAwaken(mate.NetworkObject);
                     return true;
                 }
-                var (box, point) = AimRay(d.range);
-                Tracer.Draw(Muzzle, point);
-                Fx.Play(FxEvent.ShotMark, Muzzle);
+                var (box, point, _) = _rifle.ResolveShot(Motor.Cam.forward,d.range);
+                Tracer.DrawWeapon(_rifle.MuzzlePosition, point, true);
+                Fx.Play(FxEvent.OwlBolt, _rifle.MuzzlePosition);
                 CmdDart(box ? box.Owner.NetworkObject : null, point);
                 return true;
             case SkillSlot.E:
+                Fx.Play(FxEvent.OwlWard, Muzzle);
                 CmdFeather(AimAlly(d.range).NetworkObject);
                 return true;
             case SkillSlot.C:
@@ -99,13 +101,19 @@ public class OwlKit : CharacterKit
         {
             var u = Def[SkillSlot.Ult];
             float r = moon ? MoonSplash : a.range;
+            HealBotsNear(point, r, moon ? u.amount * MoonHealMult : heal * 0.6f);
             foreach (var p in AlliesNear(point, r)) ServerHealAlly(p, moon ? u.amount * MoonHealMult : heal * 0.6f);
             ServerArea(point, r, moon ? u.damage * Skills.DamageScale(SkillSlot.Ult) : a.damage * Skills.DamageScale(SkillSlot.Attack));
             RpcBurst(point, r, moon ? FxEvent.StormHit : FxEvent.HitLight);
             return;
         }
-        if (!ally) return;
         if (profile == 1 && aimed) heal *= 2f * Skills.RouteBoost(SkillSlot.Attack);
+        if (!ally)
+        {
+            // The bolt stops on allied hurtboxes. This tight surface check also honours intervening cover.
+            HealBotsNear(point, 0.12f, heal);
+            return;
+        }
         if (ally.State == LifeState.Downed) ally.ServerAddReviveProgress(ReviveStep, 0.3f);
         else ServerHealAlly(ally, heal);
     }
@@ -201,6 +209,7 @@ public class OwlKit : CharacterKit
         RpcZone(transform.position, RainRadius, d.duration, Moon, true);
         for (float t = 0f; t < d.duration; t += 1f)
         {
+            HealBotsNear(transform.position, RainRadius, d.amount * 0.4f * Skills.RouteBoost(SkillSlot.Ult));
             foreach (var p in AlliesNear(transform.position, RainRadius))
                 ServerHealAlly(p, d.amount * 0.4f * Skills.RouteBoost(SkillSlot.Ult));
             yield return new WaitForSeconds(1f);
@@ -210,16 +219,16 @@ public class OwlKit : CharacterKit
     void Judgement(SkillDef d)
     {
         FaceAim();
-        Fx.Play(FxEvent.ShotHuge, Muzzle);
+        Fx.Play(FxEvent.OwlVolley, _rifle.MuzzlePosition);
         var mate = AimAlly(d.range, 6f);
         if (mate != Health)
         {
-            Tracer.Draw(Muzzle, mate.transform.position + Vector3.up);
+            Tracer.DrawWeapon(_rifle.MuzzlePosition, mate.transform.position + Vector3.up, true);
             CmdJudgeAlly(mate.NetworkObject);
             return;
         }
-        var (box, point) = AimRay(d.range);
-        Tracer.Draw(Muzzle, point);
+        var (box, point, _) = _rifle.ResolveShot(Motor.Cam.forward,d.range);
+        Tracer.DrawWeapon(_rifle.MuzzlePosition, point, true);
         if (!box) return;
         box.Flash(0.1f, Motor.Tuning.targetShake);
         Fx.Play(FxEvent.Explosion, point);

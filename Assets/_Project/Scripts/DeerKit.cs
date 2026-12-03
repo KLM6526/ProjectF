@@ -64,7 +64,19 @@ public class DeerKit : CasterKit
         // The nearest other ally (yourself when alone).
         var ally = PlayerHealth.All.Where(p => p != Health && p.IsAlive)
             .OrderBy(p => (p.transform.position - transform.position).sqrMagnitude).FirstOrDefault() ?? Health;
-        ServerHealAlly(ally, variant == 2 ? d.amount * 0.5f : d.amount);
+        float amount = variant == 2 ? d.amount * 0.5f : d.amount;
+        GuardianActor nearest = null;
+        float best = d.range * d.range;
+        var match = GuardianMatch.Instance;
+        if (match && match.Active)
+            foreach (var bot in match.Actors)
+            {
+                float distance = (bot.transform.position - transform.position).sqrMagnitude;
+                if (bot.team != 0 || !bot.IsHero || !bot.Alive || bot.Hp >= bot.maxHp || distance >= best) continue;
+                nearest = bot;
+                best = distance;
+            }
+        if (nearest) nearest.Heal(amount); else ServerHealAlly(ally, amount);
         if (variant == 1 && target) StartCoroutine(Bloom(target.transform.position)); // route A: life seed
     }
 
@@ -72,6 +84,7 @@ public class DeerKit : CasterKit
     {
         yield return new WaitForSeconds(SeedBloomDelay);
         float heal = Def[SkillSlot.Attack].amount * 2f * Skills.RouteBoost(SkillSlot.Attack);
+        HealBotsNear(at, SeedBloomRadius, heal);
         foreach (var p in AlliesNear(at, SeedBloomRadius)) ServerHealAlly(p, heal);
         RpcBurst(at, SeedBloomRadius, FxEvent.LevelUp);
     }
@@ -98,6 +111,7 @@ public class DeerKit : CasterKit
         for (float end = Time.time + d.duration; Time.time < end;)
         {
             Vector3 c = walking ? transform.position : at;
+            HealBotsNear(c, radius, d.amount * (growth ? GrowthHeal * boost : 1f));
             foreach (var p in AlliesNear(c, radius))
             {
                 ServerHealAlly(p, d.amount * (growth ? GrowthHeal * boost : 1f));
@@ -158,7 +172,7 @@ public class DeerKit : CasterKit
         if (Skills.Rank(SkillSlot.C) == 0) return;
         var d = Def[SkillSlot.C];
         float boost = Skills.RouteBoost(SkillSlot.C);
-        at.y = 0f;
+        at = GroundSurface(at);
         RpcZone(at, LandRadius, LandTime, Heal, false);
         StartCoroutine(Patch(at));
         if (Skills.Route(SkillSlot.C) == 1 && ally && ally.TryGetComponent<PlayerHealth>(out var p))
@@ -177,6 +191,7 @@ public class DeerKit : CasterKit
     {
         for (float end = Time.time + LandTime; Time.time < end;)
         {
+            HealBotsNear(at, LandRadius, LandHeal);
             foreach (var p in AlliesNear(at, LandRadius)) ServerHealAlly(p, LandHeal);
             yield return new WaitForSeconds(0.5f);
         }
@@ -189,7 +204,7 @@ public class DeerKit : CasterKit
     {
         if (Skills.Rank(SkillSlot.Ult) == 0) return;
         var d = Def[SkillSlot.Ult];
-        at.y = 0f;
+        at = GroundSurface(at);
         RpcBlock(PrimitiveType.Cylinder, at + Vector3.up * 2f, Quaternion.identity, new Vector3(1.2f, 2f, 1.2f), new Color(0.45f, 0.3f, 0.15f), d.duration, false);
         RpcBlock(PrimitiveType.Sphere, at + Vector3.up * 4.5f, Quaternion.identity, Vector3.one * 4f, new Color(0.3f, 0.75f, 0.3f), d.duration, false);
         RpcZone(at, d.range, d.duration, Heal, false);
@@ -203,6 +218,7 @@ public class DeerKit : CasterKit
         float boost = Skills.RouteBoost(SkillSlot.Ult);
         for (float end = Time.time + d.duration; Time.time < end;)
         {
+            HealBotsNear(at, d.range, d.amount * (route == 2 ? 0.5f : 1f));
             foreach (var p in AlliesNear(at, d.range)) ServerHealAlly(p, d.amount * (route == 2 ? 0.5f : 1f));
             foreach (var p in DownedNear(at, d.range))
                 p.ServerAddReviveProgress(route == 1 ? 1f : 0.1f * boost, 0.5f);

@@ -5,7 +5,7 @@ using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
 
-public enum RunPhase : byte { Lobby, Waves, Prep, Boss, Victory, Defeat }
+public enum RunPhase : byte { Lobby, Waves, Prep, Boss, Victory, Defeat, TeamBattle }
 
 /// <summary>
 /// Server-driven run (design doc 8-1): Lobby → 3 wave stages (augment offer after each) → Prep →
@@ -43,7 +43,7 @@ public class RunManager : NetworkBehaviour
     public int Xp => _xp.Value;
     public int XpToNext => Level >= tuning.maxLevel ? 0 : tuning.XpToNext(Level);
     public int PlayerCount => Mathf.Max(1, PlayerHealth.All.Count);
-    public bool InRun => Phase is RunPhase.Waves or RunPhase.Prep or RunPhase.Boss;
+    public bool InRun => Phase is RunPhase.Waves or RunPhase.Prep or RunPhase.Boss or RunPhase.TeamBattle;
 
     void Awake()
     {
@@ -75,13 +75,13 @@ public class RunManager : NetworkBehaviour
     void OnRemoteConnection(NetworkConnection conn, FishNet.Transporting.RemoteConnectionStateArgs args)
     {
         if (args.ConnectionState != FishNet.Transporting.RemoteConnectionState.Started) return;
-        if (InRun || ServerManager.Clients.Count > MaxPlayers)
+        if (InRun || ServerManager.Clients.Count > (GuardianMatch.Instance ? 1 : MaxPlayers))
             ServerManager.Kick(conn, FishNet.Managing.Server.KickReason.Unset);
     }
 
     void Update()
     {
-        if (!IsServerInitialized || !InRun) return;
+        if (!IsServerInitialized || !InRun || Phase == RunPhase.TeamBattle) return;
         // Defeat: everyone down or dead at once (design doc 8-1), unless a solo self-revive can still save it.
         if (PlayerHealth.All.Count > 0 && PlayerHealth.All.All(p => !p.IsAlive && !p.CanSelfRevive)) ServerEnd(victory: false);
     }
@@ -118,6 +118,13 @@ public class RunManager : NetworkBehaviour
     public void ServerStartRun()
     {
         if (Phase != RunPhase.Lobby) return;
+        if (GuardianMatch.Instance)
+        {
+            _phase.Value = RunPhase.TeamBattle;
+            _level.Value = tuning.maxLevel;
+            GuardianMatch.Instance.Begin();
+            return;
+        }
         _run = StartCoroutine(Run());
     }
 
@@ -243,6 +250,7 @@ public class RunManager : NetworkBehaviour
     [Server]
     void ServerToLobby()
     {
+        if (GuardianMatch.Instance) GuardianMatch.Instance.Clear();
         StopAllCoroutines();
         _run = null;
         foreach (var mob in Mob.Alive.ToArray()) mob.Despawn(DespawnType.Pool);
@@ -258,11 +266,17 @@ public class RunManager : NetworkBehaviour
 
     static void ResetPlayer(PlayerHealth p)
     {
-        p.ServerRevive(1f);
-        p.ServerReturnToSpawn();
         if (p.TryGetComponent<PlayerSkills>(out var skills)) skills.ServerResetRun();
         if (p.TryGetComponent<PlayerAugments>(out var aug)) aug.ServerResetRun();
         if (p.TryGetComponent<PlayerBuffs>(out var buffs)) buffs.ServerClear();
+        p.ServerRevive(1f);
+        p.ServerReturnToSpawn();
+    }
+
+    [Server]
+    public void ServerTeamResult(bool victory)
+    {
+        if (Phase == RunPhase.TeamBattle) _phase.Value = victory ? RunPhase.Victory : RunPhase.Defeat;
     }
 
     // ---------- helpers ----------

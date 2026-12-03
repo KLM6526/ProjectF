@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitBat
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uBC15\uC950"
+  portrait: {fileID: 21300000, guid: 6c8d95a1b4084b3458aef0f53217c255, type: 3}
+  turnaround: {fileID: 2800000, guid: f10d7d078cd1e06439a4aea982c2b203, type: 3}
   role: 2
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -33,7 +35,7 @@ MonoBehaviour:
     range: 18
     duration: 0.3
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 581f3983b1a3577d8cf487101788f7a7, type: 3}
   - name: "\uD761\uD608 \uB9C1\uD06C"
     description: "\uC870\uC900\uD55C \uC801\uACFC \uAC00\uC7A5 \uAC00\uAE4C\uC6B4
       \uC544\uAD70\uC744 5\uCD08 \uC5F0\uACB0, \uB9E4\uCD08 \uC801 \uD53C\uD574\uB9CC\uD07C
@@ -49,7 +51,7 @@ MonoBehaviour:
     range: 20
     duration: 5
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 907626d4e8935913a81d93586926b61a, type: 3}
   - name: "\uBC15\uC950 \uB5BC"
     description: "2\uCD08\uAC04 \uBC15\uC950 \uB5BC\uB85C \uD769\uC5B4\uC838 \uC774\uB3D9
       (\uD53C\uACA9 \uBD88\uAC00)"
@@ -65,7 +67,7 @@ MonoBehaviour:
     range: 0
     duration: 2
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 54472914d60a5afeb1d41441eae23507, type: 3}
   - name: "\uBC18\uD5A5 \uD0D0\uC9C0"
     description: "\uC801 \uC57D\uC810 \uB178\uCD9C + \uD300 \uC57D\uC810 \uD53C\uD574
       \uC99D\uAC00"
@@ -81,7 +83,7 @@ MonoBehaviour:
     range: 8
     duration: 5
     amount: 0.2
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 979b7233ba905e4890e4643d9778359b, type: 3}
   - name: "\uD54F\uBE5B \uB2EC"
     description: "\uBC18\uACBD 12m 8\uCD08: \uBAA8\uB4E0 \uC801 \uC9C0\uC18D \uD53C\uD574,
       \uCD1D \uD53C\uD574\uB9CC\uD07C \uC544\uAD70 \uC804\uC6D0 \uBD84\uBC30 \uCE58\uC720"
@@ -97,4 +99,4 @@ MonoBehaviour:
     range: 12
     duration: 8
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e3fa4608fb7f5226bf80cc7f433c7735, type: 3}

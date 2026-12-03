@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "ProjectF",
         "FishNet.Runtime",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

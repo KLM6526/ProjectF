@@ -1,0 +1,16 @@
+[
+  {
+    "name": "VFX_HitSpark_01",
+    "prompt": "Use case: precise-object-edit. Fix this 4x4 VFX sprite sheet with 16 equal cells. Keep the first 15 cells' positions and white spark style on transparent background. Modify ONLY bottom-right cell (frame16, x75%-100%,y75%-100%): erase absolutely EVERYTHING to alpha0, completely transparent, zero particles, zero dust, zero glow. Keep no grid lines no numbers. The LAST cell is invisible at every pixel. Square 1024x1024 RGBA, neutral grayscale equal RGB, true alpha.",
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-3f2c810f-36a6-4467-b4eb-02ed1bae080f.png",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "name": "VFX_Debris_01",
+    "prompt": "Use case: precise-object-edit. Fix this 4x4 VFX sprite sheet with 16 equal cells. Keep the first 15 cells' positions and neutral grayscale rock dust effect on transparent background. Modify ONLY bottom-right cell (frame16, x75%-100%,y75%-100%): erase absolutely EVERYTHING to alpha0, completely transparent, zero particles, zero dust, zero glow. Keep no grid lines no numbers. The LAST cell is invisible at every pixel. Square 1024x1024 RGBA, neutral grayscale equal RGB, true alpha.",
+    "source": "C:\\Users\\kangt\\.codex\\generated_images\\01a0ed2d-dac4-7bf3-896c-20eaaf6c4e1c\\exec-241ec3d1-a32b-4aa5-9d4a-eb02c9eb4a44.png",
+    "width": 1024,
+    "height": 1024
+  }
+]

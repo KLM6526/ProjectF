@@ -25,3 +25,16 @@
 *.aab
 *.unitypackage
 crashlytics-buildid.txt
+
+# Local editor debris and presentation working copies
+/UpgradeLog.htm
+/windows-build.log
+/Assets/InitTestScene*.unity
+/Assets/InitTestScene*.unity.meta
+/Docs/Presentations/.build/
+__pycache__/
+*.pyc
+
+# Imported separately from the Unity Asset Store (see README)
+/Assets/FreeWeaponSFX_v1.1/
+/Assets/FreeWeaponSFX_v1.1.meta

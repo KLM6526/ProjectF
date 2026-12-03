@@ -97,9 +97,11 @@ public class PandaKit : CharacterKit
     public override void ServerOnBasicHit(Damageable target)
     {
         _ki.Value = Mathf.Min(KiMax, _ki.Value + KiPerHit);
+        HealBotsNear(transform.position, PalmHealRadius, Def[SkillSlot.Attack].amount);
         foreach (var p in AlliesNear(transform.position, PalmHealRadius)) ServerHealAlly(p, Def[SkillSlot.Attack].amount);
         if (Time.time >= _serverUltUntil) return;
         // Heaven and earth: every blow is a healing wave.
+        HealBotsNear(transform.position, UltWaveRadius, Def[SkillSlot.Ult].amount * _ultHealMult);
         foreach (var p in AlliesNear(transform.position, UltWaveRadius)) ServerHealAlly(p, Def[SkillSlot.Ult].amount * _ultHealMult);
         RpcBurst(transform.position, UltWaveRadius, FxEvent.Roar);
     }
@@ -135,6 +137,7 @@ public class PandaKit : CharacterKit
             mob.Push(Vector3.ProjectOnPlane(mob.transform.position - at, Vector3.up).normalized * 2.5f);
             if (route == 2) mob.Stun(QuakeStun * Skills.RouteBoost(SkillSlot.Q));
         }, route == 2 ? QuakeStagger * Skills.RouteBoost(SkillSlot.Q) : 0f);
+        HealBotsNear(at, d.range, heal);
         foreach (var p in AlliesNear(at, d.range))
         {
             ServerHealAlly(p, heal);
@@ -196,6 +199,7 @@ public class PandaKit : CharacterKit
         RpcZone(point, TurretRadius, d.duration, Bamboo, false);
         for (float t = 0f; t < d.duration; t += 1f)
         {
+            HealBotsNear(point, TurretRadius, heal);
             foreach (var p in AlliesNear(point, TurretRadius))
             {
                 ServerHealAlly(p, heal);

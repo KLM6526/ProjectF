@@ -14,7 +14,7 @@ public static class ContextInput
     // High → low. Popups first, then situational actions, then always-available ones.
     static readonly string[] Priority =
     {
-        "Choice1", "Choice2", "Choice3", "Interact", "RankUp", "Reload", "Aim",
+        "Choice1", "Choice2", "Choice3", "Interact", "Rally", "RankUp", "Reload", "Aim",
         "SkillQ", "SkillE", "SkillC", "Ultimate", "LockOn", "LockSwitch", "Dash", "Attack",
     };
 

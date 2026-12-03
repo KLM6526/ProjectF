@@ -45,6 +45,9 @@ public class PlayerMotor : NetworkBehaviour
     float _moveStart = float.NegativeInfinity, _moveDuration, _moveSpeed;
     bool _moveCurved;
     float _iFrameEnd, _regenAt, _verticalVel, _hoverUntil;
+    Vector3 _rideOrigin, _rideLanding;
+    float _rideElapsed, _rideDuration, _rideRise;
+    public bool RidingWind { get; private set; }
 
     void Awake()
     {
@@ -74,10 +77,26 @@ public class PlayerMotor : NetworkBehaviour
         if (!IsOwner) return;
         var t = tuning;
 
-        Vector2 input = _move.ReadValue<Vector2>();
+        bool teamMenu = GuardianMatch.Instance && (GuardianMatch.Instance.SelectionOpen || ContextInput.Suspended);
+        Vector2 input = teamMenu ? Vector2.zero : _move.ReadValue<Vector2>();
         Vector3 fwd = Vector3.ProjectOnPlane(Cam.forward, Vector3.up).normalized;
         Vector3 wishDir = fwd * input.y + Cam.right * input.x;
         WishDir = Vector3.ClampMagnitude(new Vector3(wishDir.x, 0f, wishDir.z), 1f);
+
+        if (RidingWind)
+        {
+            if (GuardianMatch.Instance && GuardianMatch.Instance.Active && PlayerHealth.Local && PlayerHealth.Local.IsAlive)
+            {
+                _rideElapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(_rideElapsed / _rideDuration);
+                Vector3 next = Vector3.Lerp(_rideOrigin, _rideLanding, progress);
+                next.y += 4f * _rideRise * progress * (1f - progress);
+                _cc.Move(next - transform.position);
+                if (progress >= 1f) { RidingWind = false; _verticalVel = -2; }
+                return;
+            }
+            RidingWind = false;
+        }
 
         // Dash can be triggered at any time, cancelling whatever the character is doing.
         // Ctrl + Space ranks a dash upgrade tree instead (PlayerSkills).
@@ -93,7 +112,8 @@ public class PlayerMotor : NetworkBehaviour
                 GrantIFrames(t.iFrameDuration);
                 Dashed?.Invoke();
                 // Streak lies flat behind the player, long axis along the dash.
-                Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir));
+                Fx.Play(FxEvent.Dash, transform.position - dir * 1.5f + Vector3.down * 0.9f, Quaternion.LookRotation(Vector3.down, dir),
+                    sound: _kit is WolfKit ? FxEvent.WolfDash : _kit is FoxKit ? FxEvent.FoxDash : FxEvent.Dash);
             }
         }
 
@@ -120,6 +140,12 @@ public class PlayerMotor : NetworkBehaviour
         velocity.y = _verticalVel;
         _cc.Move(velocity * Time.deltaTime);
 
+        // Both arenas have their lowest walkable deck at y=0.
+        if (transform.position.y < -6f && GuardianMatch.Instance && GuardianMatch.Instance.Active)
+        {
+            _moveDuration = 0f;
+            Teleport(GuardianArenaMap.Base(0) + new Vector3(0f, 1f, 6f));
+        }
         if (Time.time >= _regenAt)
             Stamina = Mathf.Min(MaxStamina, Stamina + t.staminaRegen * StaminaRegenMult * Time.deltaTime);
 
@@ -150,6 +176,21 @@ public class PlayerMotor : NetworkBehaviour
 
     public void EndHover() => _hoverUntil = 0f;
 
+    public bool BeginWindRide(Vector3 landing)
+    {
+        if (!IsOwner || RidingWind || Crawling || !_cc.enabled) return false;
+        _rideOrigin = transform.position;
+        _rideLanding = landing + Vector3.up * (_cc.height * .5f - _cc.center.y + _cc.skinWidth);
+        float distance = Vector3.Distance(_rideOrigin,_rideLanding);
+        _rideDuration = Mathf.Clamp(distance / 23f, 1.25f, 3.1f);
+        _rideRise = Mathf.Max(6.5f,distance*.19f);
+        _rideElapsed = 0;
+        _moveDuration = 0;
+        _hoverUntil = 0;
+        RidingWind = true;
+        return true;
+    }
+
     public void GrantIFrames(float seconds) => _iFrameEnd = Mathf.Max(_iFrameEnd, Time.time + seconds);
 
     public void RefundStamina(float amount) => Stamina = Mathf.Min(MaxStamina, Stamina + amount);
@@ -167,10 +208,50 @@ public class PlayerMotor : NetworkBehaviour
         return true;
     }
 
+    // Resolve the entire blink in the casting frame. Small controller sweeps follow
+    // ramps, stop against walls and keep the last supported spot at a platform edge.
+    public void BlinkOnFooting(Vector3 direction,float distance)
+    {
+        direction=Vector3.ProjectOnPlane(direction,Vector3.up).normalized;
+        if (!_cc.enabled || RidingWind || distance<=0 || direction.sqrMagnitude<.5f) return;
+        Vector3 start=transform.position;
+        int steps=Mathf.CeilToInt(distance/Mathf.Max(.15f,_cc.radius*.7f));
+        float stride=distance/steps;
+        float reach=_cc.stepOffset+_cc.skinWidth+.1f;
+        var hits=new RaycastHit[16];
+        for (int i=0;i<steps;i++)
+        {
+            var foot=_cc.bounds.center-Vector3.up*_cc.bounds.extents.y;
+            var next=foot+direction*stride;
+            int count=Physics.RaycastNonAlloc(next+Vector3.up*reach,Vector3.down,hits,2f*reach,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            float ground=float.NegativeInfinity;
+            for (int j=0;j<count;j++)
+            {
+                var hit=hits[j];
+                if (hit.normal.y<Mathf.Cos(_cc.slopeLimit*Mathf.Deg2Rad) ||
+                    hit.collider.GetComponentInParent<Damageable>()) continue;
+                ground=Mathf.Max(ground,hit.point.y);
+            }
+            if (float.IsNegativeInfinity(ground)) break;
+            Vector3 before=transform.position;
+            _cc.Move(direction*stride+Vector3.up*(ground+_cc.skinWidth-foot.y));
+            if (Vector3.Dot(transform.position-before,direction)<stride*.9f) break;
+        }
+        _verticalVel=0;
+        _hoverUntil=0;
+        if (IsOwner) CinemachineCore.OnTargetObjectWarped(transform,transform.position-start);
+    }
+
     public void Teleport(Vector3 position)
     {
+        Vector3 displacement = position - transform.position;
+        RidingWind = false;
+        _verticalVel = 0;
+        _hoverUntil = 0;
         _cc.enabled = false;
         transform.position = position;
         _cc.enabled = true;
+        if (IsOwner) CinemachineCore.OnTargetObjectWarped(transform, displacement);
     }
 }

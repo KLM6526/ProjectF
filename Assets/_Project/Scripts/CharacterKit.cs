@@ -178,14 +178,30 @@ public abstract class CharacterKit : NetworkBehaviour
         if (flat.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flat);
     }
 
-    /// <summary>Owner: where the crosshair ray meets the ground (y = 0), clamped to maxDistance.</summary>
+    /// <summary>Owner: walkable ground under the crosshair, clamped to skill range.</summary>
     protected Vector3 AimPoint(float maxDistance)
     {
         Vector3 o = Motor.Cam.position, dir = Motor.Cam.forward;
-        Vector3 p = dir.y < -0.01f ? o + dir * (-o.y / dir.y) : o + dir * maxDistance;
+        Vector3 p = dir.y < -0.01f ? o + dir * ((transform.position.y - o.y) / dir.y) : o + dir * maxDistance;
+        var hits = Physics.RaycastAll(o, dir, maxDistance + Vector3.Distance(o, transform.position));
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var hit in hits)
+            if (hit.normal.y > 0.5f && !hit.collider.GetComponentInParent<Damageable>() &&
+                !hit.collider.GetComponentInParent<PlayerHealth>()) { p = hit.point; break; }
         Vector3 flat = Vector3.ProjectOnPlane(p - transform.position, Vector3.up);
+        float surfaceY = p.y;
         p = transform.position + Vector3.ClampMagnitude(flat, maxDistance);
-        p.y = 0f;
+        p.y = surfaceY;
+        return GroundSurface(p);
+    }
+
+    protected static Vector3 GroundSurface(Vector3 p)
+    {
+        var hits = Physics.RaycastAll(p + Vector3.up, Vector3.down, 60, ~0, QueryTriggerInteraction.Ignore);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var hit in hits)
+            if (hit.normal.y > 0.5f && !hit.collider.GetComponentInParent<Damageable>() &&
+                !hit.collider.GetComponentInParent<PlayerHealth>()) { p.y = hit.point.y; break; }
         return p;
     }
 
@@ -317,6 +333,15 @@ public abstract class CharacterKit : NetworkBehaviour
     [Server]
     protected void ServerArea(Vector3 center, float radius, float damage, Action<Damageable> each = null, float stagger = 0f)
     {
+        var match = GuardianMatch.Instance;
+        if (match && match.Active)
+        {
+            // A destroyed summoned creature leaves Actors immediately. Walk backwards so later targets stay valid.
+            for (int i = match.Actors.Count - 1; i >= 0; i--)
+                HitArenaTarget(match.Actors[i]);
+            HitArenaTarget(TempestWarden.Instance);
+            return;
+        }
         foreach (var mob in Mob.Alive.ToArray())
         {
             if (FlatSq(mob.transform.position, center) > radius * radius) continue;
@@ -328,6 +353,13 @@ public abstract class CharacterKit : NetworkBehaviour
         {
             each?.Invoke(boss);
             if (damage > 0f) DamageRules.PlayerHit(gameObject, boss, box, damage, stagger);
+        }
+
+        void HitArenaTarget(Damageable target)
+        {
+            if (!target || !target.CanBeHit || target.DistanceTo(center) > radius || target.NearestBox(center) is not int index) return;
+            each?.Invoke(target);
+            if (damage > 0) DamageRules.PlayerHit(gameObject, target, index, damage, stagger);
         }
     }
 
@@ -348,8 +380,18 @@ public abstract class CharacterKit : NetworkBehaviour
     [Server]
     protected void ServerHealAlly(PlayerHealth p, float amount)
     {
-        if (p == Health && Def.role == Role.Healer && PlayerHealth.All.Count > 1) amount *= 0.5f;
+        if (p == Health && Def.role == Role.Healer && (PlayerHealth.All.Count > 1 || GuardianMatch.Instance && GuardianMatch.Instance.Active))
+            amount *= 0.5f;
         p.ServerHeal(amount);
+    }
+
+    protected void HealBotsNear(Vector3 center, float radius, float amount)
+    {
+        var match = GuardianMatch.Instance;
+        if (!match || !match.Active) return;
+        foreach (var ally in match.Actors)
+            if (ally.team == 0 && ally.IsHero && ally.Alive && ally.DistanceTo(center) <= radius)
+                ally.Heal(amount);
     }
 
     [Server]
@@ -394,7 +436,7 @@ public abstract class CharacterKit : NetworkBehaviour
 
     [ObserversRpc]
     protected void RpcBurst(Vector3 center, float radius, FxEvent fx) =>
-        Fx.Play(fx, new Vector3(center.x, 0.1f, center.z), Flat, radius * 2f);
+        Fx.Play(fx, GroundSurface(center) + Vector3.up * 0.1f, Flat, radius * 2f);
 
     [ObserversRpc]
     protected void RpcBlock(PrimitiveType shape, Vector3 position, Quaternion rotation, Vector3 scale, Color color,

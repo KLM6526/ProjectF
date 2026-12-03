@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: KitRhino
   m_EditorClassIdentifier: ProjectF::KitDef
   characterName: "\uCF54\uBFD4\uC18C"
+  portrait: {fileID: 21300000, guid: 8e5ab9823039c5b488bd1e43f8d9cf7e, type: 3}
+  turnaround: {fileID: 2800000, guid: c086b50e40472b0498cfd15e594a78cb, type: 3}
   role: 1
   eSlotIsDash: 0
   reviveSpeed: 1
@@ -33,7 +35,7 @@ MonoBehaviour:
     range: 7
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9984e60de93e52019ef525d3be6e1c20, type: 3}
   - name: "\uB3CC\uACA9"
     description: "8m \uBFD4 \uB3CC\uC9C4, \uACBD\uB85C\uC0C1 \uC801\uC744 \uBC00\uCCD0\uB0B4\uACE0
       \uB3C4\uBC1C 3\uCD08"
@@ -50,7 +52,7 @@ MonoBehaviour:
     range: 8
     duration: 0.4
     amount: 3
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 95d0be13abd959e89edf5dc234a28a8e, type: 3}
   - name: "\uBC1C\uAD6C\uB974\uAE30"
     description: "\uC8FC\uBCC0 6m \uC7A1\uBAB9 \uB744\uC6B0\uAE30 + \uBCF4\uC2A4
       \uACBD\uC9C1\uCE58"
@@ -66,7 +68,7 @@ MonoBehaviour:
     range: 6
     duration: 1
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c629f190c1885300a9ff07d26731211b, type: 3}
   - name: "\uCCA0\uAC11 \uD53C\uBD80"
     description: "4\uCD08 \uBC1B\uB294 \uD53C\uD574 40% \uAC10\uC18C"
     routeA:
@@ -82,7 +84,7 @@ MonoBehaviour:
     range: 3
     duration: 4
     amount: 0.6
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 540e4ada412c5c199921cc134afc1c10, type: 3}
   - name: "\uC804\uCC28 \uB3CC\uACA9"
     description: "8\uCD08 \uC804\uCC28 \uBAA8\uB4DC: \uC774\uB3D9 \uC18D\uB3C4 \uC99D\uAC00,
       \uBD80\uB52A\uD78C \uC801 \uD53C\uD574 + \uB109\uBC31 + \uACBD\uC9C1\uCE58"
@@ -98,4 +100,4 @@ MonoBehaviour:
     range: 16
     duration: 8
     amount: 0
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1a79504132745e5bbd7fb8c7c5b7f88c, type: 3}

@@ -31,7 +31,9 @@ public class PlayerProjectile : MonoBehaviour
         Color color, float size, PlayerHealth owner = null)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Destroy(go.GetComponent<Collider>());
+        var visualCollider = go.GetComponent<Collider>();
+        visualCollider.enabled = false;
+        Destroy(visualCollider);
         go.name = "SkillProjectile";
         go.transform.position = origin;
         go.transform.localScale = Vector3.one * size;
